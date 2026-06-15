@@ -48,8 +48,8 @@ export const handle: Handle = async ({ event, resolve }) => {
   event.locals.session = session;
   event.locals.user = user;
 
-  // service-role secret is intentionally only read in dedicated server endpoints.
-  void priv.SUPABASE_SERVICE_ROLE_KEY;
+  // server-only secret is intentionally read only in dedicated server endpoints.
+  void priv.SUPABASE_SECRET_KEY;
 
   return resolve(event, {
     filterSerializedResponseHeaders: (name) => name === 'content-range' || name === 'x-supabase-api-version'

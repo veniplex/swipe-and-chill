@@ -3,51 +3,131 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { t, locale } from '$lib/i18n';
+  import { config } from '$lib/config';
   import {
     loadLocalGame,
     saveLocalGame,
+    defaultPreferences,
     type LocalGameState
   } from '$lib/stores/localGame';
   import { getHiddenSets, hidePermanent, hideTemporary } from '$lib/stores/hidden';
-  import type { ResultCard } from '$lib/types';
-  import PreferenceForm from '$lib/components/preferences/PreferenceForm.svelte';
+  import { currentUser } from '$lib/stores/auth';
+  import { getSupabase } from '$lib/supabase/client';
+  import type { ResultCard, Preferences } from '$lib/types';
+  import PreferenceWizard from '$lib/components/preferences/PreferenceWizard.svelte';
+  import ProviderPicker from '$lib/components/preferences/ProviderPicker.svelte';
   import LoadingCarousel from '$lib/components/LoadingCarousel.svelte';
   import SwipeDeck from '$lib/components/swipe/SwipeDeck.svelte';
   import Button from '$lib/components/ui/Button.svelte';
+  import ToggleCard from '$lib/components/ui/ToggleCard.svelte';
+
+  type Phase = 'init' | 'round' | 'providers' | 'players' | 'wizard' | 'loading' | 'swipe' | 'error';
 
   let sessionId = $derived($page.params.sessionId ?? '');
   let game = $state<LocalGameState | null>(null);
-  let phase = $state<'prefs' | 'loading' | 'swipe' | 'error'>('prefs');
+  let phase = $state<Phase>('init');
   let playerIndex = $state(0);
   let cards = $state<ResultCard[]>([]);
   let errorMsg = $state('');
 
-  onMount(() => {
+  onMount(async () => {
     const g = loadLocalGame(sessionId);
     if (!g) {
       goto('/');
       return;
     }
     game = g;
-    // Replay with same prefs: skip the prefs phase and refetch immediately.
-    if ($page.url.searchParams.get('replay') === '1') {
+
+    const params = $page.url.searchParams;
+    if (params.get('surprise') === '1') {
+      await startSurprise();
+    } else if (params.get('replay') === '1') {
       loadResults();
+    } else if (params.get('round') === 'new') {
+      phase = 'round';
     } else if (g.results.length && !g.finalMatch) {
-      // Results already exist (resumed round): jump straight to swipe.
       cards = g.results;
       phase = 'swipe';
+    } else {
+      await beginFlow();
     }
   });
 
-  function nextPlayer() {
+  // Surprise: no filter steps — broad picks, honouring saved prefs/providers.
+  async function startSurprise() {
+    if (!game) return;
+    const saved = await loadSavedPreferences();
+    game.preferences = [saved ?? broadPreferences()];
+    game.filters.providers = await loadSavedProviders();
+    saveLocalGame(game);
+    loadResults();
+  }
+
+  function broadPreferences(): Preferences {
+    return { ...defaultPreferences(), notability: 'any', rating: 'any' };
+  }
+
+  async function loadSavedPreferences(): Promise<Preferences | null> {
+    const sb = getSupabase();
+    if (!sb || !$currentUser) return null;
+    const { data } = await sb.from('profiles').select('last_preferences').eq('id', $currentUser.id).maybeSingle();
+    return (data?.last_preferences as Preferences) ?? null;
+  }
+
+  async function loadSavedProviders(): Promise<number[]> {
+    const sb = getSupabase();
+    if (!sb || !$currentUser) return [];
+    const { data } = await sb.from('user_streaming_providers').select('provider_id').eq('user_id', $currentUser.id);
+    return (data ?? []).map((p) => p.provider_id);
+  }
+
+  // Normal flow: provider step (skipped if saved), then player count, then wizard.
+  async function beginFlow() {
+    if (!game) return;
+    const saved = await loadSavedProviders();
+    if (saved.length) {
+      game.filters.providers = saved;
+      saveLocalGame(game);
+      phase = 'players';
+    } else {
+      phase = 'providers';
+    }
+  }
+
+  function confirmProviders() {
+    if (!game) return;
+    saveLocalGame(game);
+    phase = 'players';
+  }
+
+  function confirmPlayers() {
+    if (!game) return;
+    game.preferences = Array.from({ length: game.playerCount }, () => defaultPreferences());
+    saveLocalGame(game);
+    playerIndex = 0;
+    phase = 'wizard';
+  }
+
+  function wizardComplete() {
     if (!game) return;
     saveLocalGame(game);
     if (playerIndex < game.playerCount - 1) {
       playerIndex += 1;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       loadResults();
     }
+  }
+
+  function wizardBack() {
+    if (playerIndex > 0) playerIndex -= 1;
+    else phase = 'players';
+  }
+
+  function chooseSame() {
+    loadResults();
+  }
+  function chooseNew() {
+    beginFlow();
   }
 
   async function loadResults() {
@@ -69,6 +149,8 @@
       const data = await res.json();
       cards = data.results ?? [];
       game.results = cards;
+      game.finalMatch = null;
+      game.closeMatches = [];
       saveLocalGame(game);
       if (cards.length === 0) {
         errorMsg = $t('swipe.empty');
@@ -84,21 +166,21 @@
 
   function onDecision(card: ResultCard, d: 'match' | 'skip' | 'hide') {
     if (!game) return;
+    const item = { id: card.id, mediaType: card.mediaType, title: card.title, posterUrl: card.posterUrl };
     if (d === 'match') {
       game.finalMatch = card;
       game.closeMatches = [];
       saveLocalGame(game);
       goto(`/result/${sessionId}`);
     } else if (d === 'skip') {
-      hideTemporary(card.mediaType, card.id);
+      hideTemporary(item);
     } else if (d === 'hide') {
-      hidePermanent(card.mediaType, card.id);
+      hidePermanent(item);
     }
   }
 
   function onEmpty() {
     if (!game) return;
-    // No right-swipe happened: surface the top 3 by match score as a close match.
     game.closeMatches = [...cards].sort((a, b) => b.matchScore - a.matchScore).slice(0, 3);
     game.finalMatch = null;
     saveLocalGame(game);
@@ -109,35 +191,65 @@
 <svelte:head><title>Swipe&Chill</title></svelte:head>
 
 {#if game}
-  {#if phase === 'prefs'}
+  {#if phase === 'round'}
+    <div class="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center py-6">
+      <h1 class="mb-6 text-center text-2xl font-bold">{$t('round.title')}</h1>
+      <div class="grid gap-3">
+        <ToggleCard title={$t('round.same')} subtitle={$t('round.same.desc')} onclick={chooseSame} />
+        <ToggleCard title={$t('round.new')} subtitle={$t('round.new.desc')} onclick={chooseNew} />
+      </div>
+    </div>
+  {:else if phase === 'providers'}
     <div class="mx-auto max-w-2xl py-6">
       <div class="mb-6 flex items-center justify-between">
         <a href="/" class="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]">← {$t('common.back')}</a>
-        {#if game.playerCount > 1}
-          <span class="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
-            {$t('pref.player.turn', { i: playerIndex + 1 })}
-          </span>
-        {/if}
       </div>
-
-      {#key playerIndex}
-        <PreferenceForm
-          bind:prefs={game.preferences[playerIndex]}
-          bind:filters={game.filters}
-          showProviders={playerIndex === 0}
-        />
-      {/key}
-
+      <h1 class="mb-1 text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
+      <p class="mb-5 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
+      <ProviderPicker bind:selected={game.filters.providers} region={game.filters.region} />
       <div class="sticky bottom-4 mt-8">
-        <Button full size="lg" onclick={nextPlayer}>
-          {playerIndex < game.playerCount - 1 ? $t('common.continue') : $t('common.start')} →
-        </Button>
+        <Button full size="lg" onclick={confirmProviders}>{$t('common.continue')} →</Button>
       </div>
+    </div>
+  {:else if phase === 'players'}
+    <div class="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center py-6">
+      <h1 class="mb-8 text-center text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
+      <div class="flex items-center justify-center gap-6">
+        <button
+          type="button"
+          class="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-3xl active:scale-90 disabled:opacity-30"
+          onclick={() => game && (game.playerCount = Math.max(1, game.playerCount - 1))}
+          disabled={game.playerCount <= 1}
+          aria-label="fewer">–</button
+        >
+        <span class="w-16 text-center text-6xl font-black tabular-nums">{game.playerCount}</span>
+        <button
+          type="button"
+          class="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-3xl active:scale-90 disabled:opacity-30"
+          onclick={() => game && (game.playerCount = Math.min(config.maxLocalPlayers, game.playerCount + 1))}
+          disabled={game.playerCount >= config.maxLocalPlayers}
+          aria-label="more">+</button
+        >
+      </div>
+      <div class="sticky bottom-4 mt-10">
+        <Button full size="lg" onclick={confirmPlayers}>{$t('common.continue')} →</Button>
+      </div>
+    </div>
+  {:else if phase === 'wizard'}
+    <div class="mx-auto max-w-2xl">
+      {#if game.playerCount > 1}
+        <div class="pt-3 text-center text-sm font-semibold text-[var(--color-brand-2)]">
+          {$t('pref.player.turn', { i: playerIndex + 1 })}
+        </div>
+      {/if}
+      {#key playerIndex}
+        <PreferenceWizard bind:prefs={game.preferences[playerIndex]} oncomplete={wizardComplete} onback={wizardBack} />
+      {/key}
     </div>
   {:else if phase === 'loading'}
     <LoadingCarousel />
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-md flex-col py-4">
+    <div class="mx-auto flex min-h-[calc(100dvh-1rem)] max-w-md flex-col py-2">
       <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
     </div>
   {:else if phase === 'error'}

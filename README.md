@@ -58,8 +58,12 @@ additionally need Supabase configured.
 
 ## Environment variables
 
-See [`.env.example`](./.env.example). TMDB keys and the Supabase service-role key
-are **server-only**; only `PUBLIC_*` values reach the browser.
+See [`.env.example`](./.env.example). TMDB keys and the Supabase **secret key**
+(`SUPABASE_SECRET_KEY`, the modern `sb_secret_…` key from Dashboard → Project
+Settings → API Keys → Secret keys) are **server-only**; only `PUBLIC_*` values
+reach the browser. The legacy `SUPABASE_SERVICE_ROLE_KEY` is still accepted as a
+fallback. Rooms and any server-side writes on behalf of guests need this key set
+in **all** Vercel environments (Production, Preview, Development).
 
 ## Supabase
 

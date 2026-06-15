@@ -41,8 +41,8 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="flex h-full flex-col">
-  <div class="relative mx-auto aspect-[2/3] w-full max-w-sm flex-1">
+<div class="flex h-full flex-col justify-center">
+  <div class="relative mx-auto aspect-[2/3] max-h-[62vh] w-full max-w-sm">
     {#if next}
       <div
         class="absolute inset-0 scale-[0.94] overflow-hidden rounded-[var(--radius-card)] opacity-60"
@@ -70,8 +70,8 @@
     {/if}
   </div>
 
-  <!-- Action buttons -->
-  <div class="mt-6 flex items-center justify-center gap-5">
+  <!-- Action buttons: skip pushed left, hide centered, match pushed right -->
+  <div class="mx-auto mt-8 flex w-full max-w-sm items-center justify-between px-2">
     <button
       type="button"
       onclick={() => button('skip')}
@@ -86,7 +86,7 @@
       onclick={() => button('hide')}
       disabled={!current}
       aria-label={$t('swipe.hide')}
-      class="flex h-13 w-13 items-center justify-center rounded-full border-2 border-[var(--color-hide)] px-4 py-3 text-xs font-bold text-[var(--color-hide)] transition-all hover:bg-[var(--color-hide)]/15 active:scale-90 disabled:opacity-30"
+      class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--color-hide)] text-xl text-[var(--color-hide)] transition-all hover:bg-[var(--color-hide)]/15 active:scale-90 disabled:opacity-30"
     >
       🙈
     </button>
@@ -100,7 +100,4 @@
       ♥
     </button>
   </div>
-  <p class="mt-3 text-center text-xs text-[var(--color-faint)]">
-    {$t('swipe.skip')} · {$t('swipe.hide')} · {$t('swipe.match')}
-  </p>
 </div>

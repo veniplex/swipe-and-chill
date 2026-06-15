@@ -6,14 +6,17 @@
   import { getSupabase, supabaseEnabled } from '$lib/supabase/client';
   import {
     listPermanent,
-    getHiddenSets,
+    listTemporary,
     unhidePermanent,
-    clearTemporary
+    clearPermanent,
+    clearTemporary,
+    itemKey,
+    tmdbUrlFor,
+    type HiddenItem
   } from '$lib/stores/hidden';
   import type { ResultCard } from '$lib/types';
   import Button from '$lib/components/ui/Button.svelte';
   import ProviderPicker from '$lib/components/preferences/ProviderPicker.svelte';
-  import GitHubStars from '$lib/components/GitHubStars.svelte';
 
   interface MatchRow {
     id: string;
@@ -25,68 +28,66 @@
 
   let username = $state('');
   let providers = $state<number[]>([]);
-  let savingProfile = $state(false);
-  let savingProviders = $state(false);
   let history = $state<MatchRow[]>([]);
-  let permanentHidden = $state<string[]>([]);
-  let tempCount = $state(0);
-  let saved = $state(false);
+  let permanentHidden = $state<HiddenItem[]>([]);
+  let tempHidden = $state<HiddenItem[]>([]);
+  let ready = $state(false); // guards auto-save effects until initial load done
 
   onMount(async () => {
     refreshHidden();
     const sb = getSupabase();
-    if (!sb || !$currentUser) return;
-    username = $currentUser.username;
-
-    const { data: prof } = await sb.from('profiles').select('username').eq('id', $currentUser.id).maybeSingle();
-    if (prof?.username) username = prof.username;
-
-    const { data: prov } = await sb
-      .from('user_streaming_providers')
-      .select('provider_id')
-      .eq('user_id', $currentUser.id);
-    providers = (prov ?? []).map((p) => p.provider_id);
-
-    const { data: matches } = await sb
-      .from('matches')
-      .select('id, kind, session_type, items, created_at')
-      .eq('owner_id', $currentUser.id)
-      .order('created_at', { ascending: false });
-    history = (matches ?? []) as MatchRow[];
+    if (sb && $currentUser) {
+      username = $currentUser.username;
+      const { data: prof } = await sb.from('profiles').select('username, language').eq('id', $currentUser.id).maybeSingle();
+      if (prof?.username) username = prof.username;
+      const { data: prov } = await sb.from('user_streaming_providers').select('provider_id').eq('user_id', $currentUser.id);
+      providers = (prov ?? []).map((p) => p.provider_id);
+      const { data: matches } = await sb
+        .from('matches')
+        .select('id, kind, session_type, items, created_at')
+        .eq('owner_id', $currentUser.id)
+        .order('created_at', { ascending: false });
+      history = (matches ?? []) as MatchRow[];
+    }
+    ready = true;
   });
 
   function refreshHidden() {
     permanentHidden = listPermanent();
-    tempCount = getHiddenSets().temporary.size;
+    tempHidden = listTemporary();
   }
 
-  function flashSaved() {
-    saved = true;
-    setTimeout(() => (saved = false), 1600);
-  }
-
-  async function saveProfile() {
-    const sb = getSupabase();
-    if (!sb || !$currentUser) return;
-    savingProfile = true;
-    await sb.from('profiles').upsert({ id: $currentUser.id, username, language: $locale });
+  // ---- Instant save (no save buttons) ----
+  let usernameTimer: ReturnType<typeof setTimeout>;
+  function onUsername() {
     currentUser.update((u) => (u ? { ...u, username } : u));
-    savingProfile = false;
-    flashSaved();
+    clearTimeout(usernameTimer);
+    usernameTimer = setTimeout(async () => {
+      const sb = getSupabase();
+      if (sb && $currentUser) await sb.from('profiles').upsert({ id: $currentUser.id, username });
+    }, 600);
   }
 
-  async function saveProviders() {
+  // Persist providers whenever the selection changes (after initial load).
+  $effect(() => {
+    const ids = providers;
+    if (!ready) return;
     const sb = getSupabase();
     if (!sb || !$currentUser) return;
-    savingProviders = true;
-    await sb.from('user_streaming_providers').delete().eq('user_id', $currentUser.id);
-    if (providers.length) {
-      await sb.from('user_streaming_providers').insert(
-        providers.map((id) => ({ user_id: $currentUser!.id, provider_id: id, region: config.defaultRegion }))
-      );
-    }
-    savingProviders = false;
-    flashSaved();
+    void (async () => {
+      await sb.from('user_streaming_providers').delete().eq('user_id', $currentUser!.id);
+      if (ids.length) {
+        await sb
+          .from('user_streaming_providers')
+          .insert(ids.map((id) => ({ user_id: $currentUser!.id, provider_id: id, region: config.defaultRegion })));
+      }
+    })();
+  });
+
+  async function changeLanguage(l: 'de' | 'en') {
+    setLocale(l);
+    const sb = getSupabase();
+    if (sb && $currentUser) await sb.from('profiles').upsert({ id: $currentUser.id, language: l });
   }
 
   async function deleteMatch(id: string) {
@@ -96,11 +97,14 @@
     history = history.filter((h) => h.id !== id);
   }
 
-  function removeHidden(key: string) {
-    unhidePermanent(key);
+  function removeHidden(item: HiddenItem) {
+    unhidePermanent(itemKey(item));
     refreshHidden();
   }
-
+  function clearAllPermanent() {
+    clearPermanent();
+    refreshHidden();
+  }
   function clearTemp() {
     clearTemporary();
     refreshHidden();
@@ -111,11 +115,6 @@
     if (!sb) return;
     await sb.auth.signOut();
     location.href = '/';
-  }
-
-  function hiddenLink(key: string): string {
-    const [type, id] = key.split(':');
-    return `https://www.themoviedb.org/${type}/${id}`;
   }
 
   function fmtDate(iso: string): string {
@@ -131,10 +130,7 @@
 <svelte:head><title>Swipe&Chill — {$t('settings.title')}</title></svelte:head>
 
 <section class="mx-auto max-w-3xl py-6">
-  <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-bold">{$t('settings.title')}</h1>
-    {#if saved}<span class="text-sm text-[var(--color-match)]">✓ {$t('common.save')}</span>{/if}
-  </div>
+  <h1 class="mb-6 text-2xl font-bold">{$t('settings.title')}</h1>
 
   {#if !supabaseEnabled}
     <p class="mb-6 rounded-2xl border border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]">
@@ -142,8 +138,8 @@
     </p>
   {/if}
 
-  <!-- Profile -->
   {#if $currentUser}
+    <!-- Profile -->
     <div class="glass mb-6 rounded-3xl p-5 sm:p-6">
       <h2 class="mb-4 font-bold">{$t('settings.profile')}</h2>
       <div class="flex items-center gap-4">
@@ -159,6 +155,7 @@
           <input
             id="username"
             bind:value={username}
+            oninput={onUsername}
             maxlength="24"
             class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2 outline-none focus:border-[var(--color-brand)]"
           />
@@ -166,14 +163,13 @@
         </div>
       </div>
       <div class="mt-4 flex items-center gap-3">
-        <Button size="sm" onclick={saveProfile} disabled={savingProfile}>{$t('common.save')}</Button>
         <button onclick={signOut} class="text-sm text-[var(--color-muted)] hover:text-[var(--color-skip)]"
           >{$t('settings.signout')}</button
         >
         <div class="ml-auto flex gap-1">
           {#each ['de', 'en'] as l}
             <button
-              onclick={() => setLocale(l as 'de' | 'en')}
+              onclick={() => changeLanguage(l as 'de' | 'en')}
               class="rounded-full px-3 py-1 text-xs font-semibold uppercase {$locale === l
                 ? 'bg-[var(--color-brand)] text-white'
                 : 'text-[var(--color-muted)]'}">{l}</button
@@ -188,9 +184,6 @@
       <h2 class="mb-1 font-bold">{$t('settings.providers')}</h2>
       <p class="mb-4 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
       <ProviderPicker bind:selected={providers} />
-      <div class="mt-4">
-        <Button size="sm" onclick={saveProviders} disabled={savingProviders}>{$t('common.save')}</Button>
-      </div>
     </div>
 
     <!-- History -->
@@ -204,8 +197,7 @@
             <div class="rounded-2xl border border-[var(--color-border)] p-3">
               <div class="mb-2 flex items-center justify-between text-xs text-[var(--color-faint)]">
                 <span>
-                  {fmtDate(g.created_at)} ·
-                  {g.session_type === 'room' ? 'Room' : 'Local'} ·
+                  {fmtDate(g.created_at)} · {g.session_type === 'room' ? 'Room' : 'Local'} ·
                   {g.kind === 'final' ? $t('result.match.title') : $t('result.close.title')}
                 </span>
                 <button onclick={() => deleteMatch(g.id)} class="hover:text-[var(--color-skip)]"
@@ -233,29 +225,62 @@
   <div class="glass mb-6 rounded-3xl p-5 sm:p-6">
     <h2 class="mb-4 font-bold">{$t('settings.hidden')}</h2>
 
-    <div class="mb-4 flex items-center justify-between">
-      <span class="text-sm text-[var(--color-muted)]">{$t('settings.hidden.temp')} · {tempCount}</span>
-      <Button size="sm" variant="surface" onclick={clearTemp} disabled={tempCount === 0}>
-        {$t('settings.hidden.clearTemp')}
-      </Button>
+    <!-- 24h -->
+    <div class="mb-6">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-sm font-medium text-[var(--color-muted)]">{$t('settings.hidden.temp')} · {tempHidden.length}</span>
+        <Button size="sm" variant="surface" onclick={clearTemp} disabled={tempHidden.length === 0}>
+          {$t('settings.hidden.clearTemp')}
+        </Button>
+      </div>
+      {#if tempHidden.length}
+        {@render posterGrid(tempHidden, null)}
+      {/if}
     </div>
 
-    <p class="mb-2 text-sm text-[var(--color-muted)]">{$t('settings.hidden.permanent')}</p>
+    <!-- Permanent -->
+    <div class="mb-3 flex items-center justify-between">
+      <span class="text-sm font-medium text-[var(--color-muted)]">{$t('settings.hidden.permanent')} · {permanentHidden.length}</span>
+      <Button size="sm" variant="surface" onclick={clearAllPermanent} disabled={permanentHidden.length === 0}>
+        {$t('settings.hidden.clearAll')}
+      </Button>
+    </div>
     {#if permanentHidden.length === 0}
       <p class="text-sm text-[var(--color-faint)]">—</p>
     {:else}
-      <ul class="space-y-2">
-        {#each permanentHidden as key (key)}
-          <li class="flex items-center justify-between rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm">
-            <a href={hiddenLink(key)} target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--color-muted)] hover:text-[var(--color-text)]">
-              {key}
-            </a>
-            <button onclick={() => removeHidden(key)} class="text-[var(--color-muted)] hover:text-[var(--color-skip)]">✕</button>
-          </li>
-        {/each}
-      </ul>
+      {@render posterGrid(permanentHidden, removeHidden)}
     {/if}
   </div>
-
-  <div class="flex justify-center pb-10"><GitHubStars /></div>
 </section>
+
+{#snippet posterGrid(items: HiddenItem[], onRemove: ((i: HiddenItem) => void) | null)}
+  <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
+    {#each items as it (itemKey(it))}
+      <div class="group relative">
+        <a
+          href={tmdbUrlFor(it)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block overflow-hidden rounded-xl border border-[var(--color-border)]"
+        >
+          {#if it.posterUrl}
+            <img src={it.posterUrl} alt={it.title} class="aspect-[2/3] w-full object-cover" loading="lazy" />
+          {:else}
+            <div class="flex aspect-[2/3] items-center justify-center bg-[var(--color-surface-2)] text-2xl">🎬</div>
+          {/if}
+        </a>
+        <p class="mt-1 truncate text-[11px] text-[var(--color-muted)]">{it.title}</p>
+        {#if onRemove}
+          <button
+            type="button"
+            aria-label="Remove"
+            onclick={() => onRemove(it)}
+            class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs opacity-0 transition-opacity group-hover:opacity-100"
+          >
+            ✕
+          </button>
+        {/if}
+      </div>
+    {/each}
+  </div>
+{/snippet}

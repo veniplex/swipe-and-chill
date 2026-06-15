@@ -16,8 +16,9 @@
   import type { Preferences, ResultCard, SessionFilters } from '$lib/types';
   import Button from '$lib/components/ui/Button.svelte';
   import ProviderPicker from '$lib/components/preferences/ProviderPicker.svelte';
-  import PreferenceForm from '$lib/components/preferences/PreferenceForm.svelte';
+  import PreferenceWizard from '$lib/components/preferences/PreferenceWizard.svelte';
   import SwipeDeck from '$lib/components/swipe/SwipeDeck.svelte';
+  import CardContent from '$lib/components/CardContent.svelte';
   import LoadingCarousel from '$lib/components/LoadingCarousel.svelte';
 
   interface Participant {
@@ -49,6 +50,7 @@
   let hostFilters = $state<SessionFilters>({ providers: [], region: config.defaultRegion });
   let cards = $state<ResultCard[]>([]);
   let finalMatch = $state<ResultCard | null>(null);
+  let matchExpanded = $state(false);
   let closeMatches = $state<ResultCard[]>([]);
   let copied = $state(false);
   let errorMsg = $state('');
@@ -98,7 +100,12 @@
       body: JSON.stringify({ code, participantToken: token, displayName })
     });
     if (!res.ok) {
-      errorMsg = res.status === 409 ? $t('room.full') : $t('error.generic');
+      errorMsg =
+        res.status === 409
+          ? $t('room.full')
+          : res.status === 503
+            ? 'Räume sind noch nicht konfiguriert.'
+            : $t('error.generic');
       phase = 'error';
       return;
     }
@@ -367,12 +374,8 @@
       <p class="mt-8 text-center text-[var(--color-muted)]">{$t('room.waiting')}</p>
     {/if}
   {:else if phase === 'prefs'}
-    <div class="py-2">
-      <h1 class="mb-4 text-xl font-bold">{$t('pref.vibe.title')}</h1>
-      <PreferenceForm bind:prefs />
-      <div class="sticky bottom-4 mt-8">
-        <Button full size="lg" onclick={submitPrefs}>{$t('common.start')} →</Button>
-      </div>
+    <div class="mx-auto max-w-2xl">
+      <PreferenceWizard bind:prefs oncomplete={submitPrefs} />
     </div>
   {:else if phase === 'waiting'}
     <LoadingCarousel />
@@ -381,14 +384,16 @@
       <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
     </div>
   {:else if phase === 'matched' && finalMatch}
-    <div class="text-center">
-      <h1 class="mb-6 text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
-      <div class="mx-auto max-w-xs overflow-hidden rounded-3xl">
-        {#if finalMatch.posterUrl}<img src={finalMatch.posterUrl} alt={finalMatch.title} class="w-full" />{/if}
-      </div>
-      <p class="mt-4 text-2xl font-bold">{finalMatch.title}</p>
-      <p class="text-[var(--color-match)]">{finalMatch.matchScore}% Match</p>
-      <div class="mt-6"><Button href={finalMatch.tmdbUrl}>{$t('result.watch')} →</Button></div>
+    <div class="mx-auto flex min-h-[80dvh] max-w-md flex-col justify-center">
+      <h1 class="mb-5 text-center text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
+      <button
+        type="button"
+        onclick={() => (matchExpanded = !matchExpanded)}
+        class="relative mx-auto aspect-[2/3] max-h-[64vh] w-full"
+        aria-label={finalMatch.title}
+      >
+        <CardContent card={finalMatch} expanded={matchExpanded} />
+      </button>
     </div>
   {:else if phase === 'close'}
     <div>
