@@ -207,7 +207,7 @@
 
 {#if game}
   {#if phase === 'round'}
-    <div class="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center py-6">
+    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center py-6">
       <h1 class="mb-6 text-center text-2xl font-bold">{$t('round.title')}</h1>
       <div class="grid gap-3">
         <ToggleCard title={$t('round.same')} subtitle={$t('round.same.desc')} onclick={chooseSame} />
@@ -215,19 +215,21 @@
       </div>
     </div>
   {:else if phase === 'providers'}
-    <div class="mx-auto max-w-2xl py-6">
-      <div class="mb-6 flex items-center justify-between">
+    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-2xl flex-col">
+      <div class="shrink-0 pt-4">
         <a href="/" class="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]">← {$t('common.back')}</a>
+        <h1 class="mt-4 text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
+        <p class="mb-5 mt-1 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
       </div>
-      <h1 class="mb-1 text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
-      <p class="mb-5 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
-      <ProviderPicker bind:selected={game.filters.providers} region={game.filters.region} />
-      <div class="sticky bottom-4 mt-8">
+      <div class="min-h-0 flex-1 overflow-y-auto pb-2 no-scrollbar">
+        <ProviderPicker bind:selected={game.filters.providers} region={game.filters.region} />
+      </div>
+      <div class="shrink-0 pb-4 pt-3">
         <Button full size="lg" onclick={confirmProviders}>{$t('common.continue')} →</Button>
       </div>
     </div>
   {:else if phase === 'players'}
-    <div class="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center py-6">
+    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center py-6">
       <h1 class="mb-8 text-center text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
       <div class="flex items-center justify-center gap-6">
         <button

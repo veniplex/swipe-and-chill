@@ -116,9 +116,9 @@
   ];
 </script>
 
-<div class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col">
+<div class="flex h-[calc(100dvh-var(--nav-h))] flex-col">
   <!-- Progress + prominent player turn -->
-  <div class="pt-3">
+  <div class="shrink-0 pt-3">
     <div class="mb-2 flex items-center justify-between text-xs text-[var(--color-faint)]">
       <button type="button" onclick={back} class="hover:text-[var(--color-text)]">← {$t('common.back')}</button>
       <span>{$t('wizard.step', { i: step + 1, n: steps.length })}</span>
@@ -140,8 +140,8 @@
     {/if}
   </div>
 
-  <!-- Content, top-aligned so it doesn't jump between steps -->
-  <div class="mt-8 flex-1">
+  <!-- Content scrolls internally so the page never exceeds the viewport. -->
+  <div class="mt-6 min-h-0 flex-1 overflow-y-auto pb-2 no-scrollbar">
     <h2 class="mb-1 text-2xl font-extrabold sm:text-3xl">{$t(titleKey[current])}</h2>
 
     {#if current === 'vibe'}
@@ -225,7 +225,7 @@
     {/if}
   </div>
 
-  <div class="sticky bottom-4 mt-8">
+  <div class="shrink-0 pb-4 pt-3">
     <Button full size="lg" onclick={next}>
       {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
     </Button>

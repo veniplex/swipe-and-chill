@@ -17,7 +17,7 @@
   let tiles = $derived(posters.length ? Array.from({ length: 28 }, (_, i) => posters[i % posters.length]) : []);
 </script>
 
-<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
   {#if tiles.length}
     <div class="poster-grid">
       {#each tiles as src, i (i)}
@@ -25,25 +25,25 @@
       {/each}
     </div>
   {/if}
-  <!-- Darken + vignette so foreground stays readable. -->
-  <div class="absolute inset-0 bg-[var(--color-bg)]/80"></div>
+  <!-- Darken + vignette so foreground stays readable, but posters stay visible. -->
+  <div class="absolute inset-0 bg-[var(--color-bg)]/55"></div>
   <div
     class="absolute inset-0"
-    style="background: radial-gradient(120% 90% at 50% 30%, transparent 0%, var(--color-bg) 78%);"
+    style="background: radial-gradient(125% 95% at 50% 35%, transparent 0%, color-mix(in oklab, var(--color-bg) 85%, transparent) 95%);"
   ></div>
 </div>
 
 <style>
   .poster-grid {
     position: absolute;
-    inset: -5%;
+    inset: -6%;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     grid-auto-rows: 1fr;
     gap: 8px;
-    opacity: 0.18;
+    opacity: 0.4;
     filter: blur(1px) saturate(115%);
-    transform: rotate(-4deg) scale(1.15);
+    transform: rotate(-4deg) scale(1.2);
   }
   .poster-grid img {
     width: 100%;
