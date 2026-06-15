@@ -19,7 +19,7 @@
   }
 
   function surprise() {
-    const game = createLocalGame({ providers: [], region: config.defaultRegion }, 1);
+    const game = createLocalGame({ providers: [], region: config.defaultRegion }, 1, true);
     goto(`/match/${game.sessionId}?surprise=1`);
   }
 
@@ -33,17 +33,17 @@
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ hostToken, displayName: $currentUser?.username || getGuestName() || 'Host' })
       });
-      if (res.status === 503) throw new Error('rooms-unconfigured');
-      if (!res.ok) throw new Error('create');
+      if (res.status === 503) throw new Error('Räume sind noch nicht konfiguriert.');
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || $t('error.generic'));
+      }
       const { code } = await res.json();
       setHostToken(code, hostToken);
       goto(`/room/${code}`);
     } catch (e) {
       creating = false;
-      error =
-        e instanceof Error && e.message === 'rooms-unconfigured'
-          ? 'Räume sind noch nicht konfiguriert.'
-          : $t('error.generic');
+      error = e instanceof Error ? e.message : $t('error.generic');
     }
   }
 

@@ -10,10 +10,10 @@
   import type { ResultCard } from '$lib/types';
   import Button from '$lib/components/ui/Button.svelte';
   import CardContent from '$lib/components/CardContent.svelte';
+  import DetailSheet from '$lib/components/DetailSheet.svelte';
 
   let sessionId = $derived($page.params.sessionId ?? '');
   let game = $state<LocalGameState | null>(null);
-  let expanded = $state(false);
   let detail = $state<ResultCard | null>(null);
   let copied = $state(false);
 
@@ -43,13 +43,15 @@
   }
 
   function newRound() {
-    goto(`/match/${sessionId}?round=new`);
+    // Surprise sessions stay in the surprise loop instead of asking same/new.
+    if (game?.surprise) goto(`/match/${sessionId}?surprise=1`);
+    else goto(`/match/${sessionId}?round=new`);
   }
 
-  // Share the Swipe&Chill result (not the TMDB link).
+  // Share a link to this specific match (Open Graph preview on /m/<type>/<id>).
   async function share(card: ResultCard) {
-    const text = `Tonight's Match: ${card.title} — ${card.matchScore}% Swipe&Chill Match`;
-    const url = config.siteUrl;
+    const url = `${config.siteUrl}/m/${card.mediaType}/${card.id}?s=${card.matchScore}`;
+    const text = `${card.title} — ${card.matchScore}% Swipe&Chill Match`;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Swipe&Chill', text, url });
@@ -58,7 +60,7 @@
         /* cancelled */
       }
     }
-    await navigator.clipboard?.writeText(`${text}\n${url}`);
+    await navigator.clipboard?.writeText(url);
     copied = true;
     setTimeout(() => (copied = false), 1800);
   }
@@ -67,19 +69,27 @@
 <svelte:head><title>Swipe&Chill — {game?.finalMatch ? "It's a Match!" : 'Result'}</title></svelte:head>
 
 {#if game}
+  <!-- Home button (TopBar is hidden on this immersive route) -->
+  <a
+    href="/"
+    aria-label={$t('common.home')}
+    class="fixed left-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full glass text-lg transition-transform active:scale-90"
+  >
+    ←
+  </a>
+
   <section class="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center py-6">
     {#if game.finalMatch}
       {@const m = game.finalMatch}
       <h1 class="mb-5 text-center text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
 
-      <!-- Same combined card as the swipe phase, tap to expand -->
       <button
         type="button"
-        onclick={() => (expanded = !expanded)}
-        class="relative mx-auto aspect-[2/3] max-h-[64vh] w-full"
+        onclick={() => (detail = m)}
+        class="relative mx-auto aspect-[2/3] max-h-[62vh] w-full transition-transform active:scale-[0.99]"
         aria-label={m.title}
       >
-        <CardContent card={m} {expanded} />
+        <CardContent card={m} />
       </button>
 
       <div class="mx-auto mt-7 w-full space-y-3">
@@ -111,21 +121,7 @@
     {/if}
   </section>
 
-  <!-- Detail overlay for close-match items -->
   {#if detail}
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <button class="absolute inset-0" aria-label="Close" onclick={() => (detail = null)}></button>
-      <div class="relative aspect-[2/3] max-h-[80vh] w-full max-w-sm" role="dialog" aria-modal="true">
-        <CardContent card={detail} expanded />
-        <button
-          type="button"
-          aria-label="Close"
-          onclick={() => (detail = null)}
-          class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg backdrop-blur active:scale-90"
-        >
-          ✕
-        </button>
-      </div>
-    </div>
+    <DetailSheet item={detail} onclose={() => (detail = null)} />
   {/if}
 {/if}

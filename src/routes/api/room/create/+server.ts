@@ -35,15 +35,22 @@ export const POST: RequestHandler = async ({ request, locals }) => {
     .select('id, code')
     .single();
 
-  if (roomErr || !room) throw error(500, 'Could not create room');
+  if (roomErr || !room) {
+    console.error('room/create insert failed:', roomErr);
+    throw error(500, `Room insert failed: ${roomErr?.message ?? 'unknown'}`);
+  }
 
-  await client.from('room_participants').insert({
+  const { error: partErr } = await client.from('room_participants').insert({
     room_id: room.id,
     user_id: locals.user?.id ?? null,
     participant_token: hostToken,
     display_name: displayName,
     is_host: true
   });
+  if (partErr) {
+    console.error('room/create participant insert failed:', partErr);
+    throw error(500, `Participant insert failed: ${partErr.message}`);
+  }
 
   return json({ code: room.code, hostToken });
 };

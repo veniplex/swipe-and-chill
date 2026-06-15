@@ -20,12 +20,12 @@
 
   interface Props {
     prefs: Preferences;
+    playerLabel?: string | null;
     oncomplete?: () => void;
-    onback?: () => void; // called when pressing back on the first step
+    onback?: () => void;
   }
-  let { prefs = $bindable(), oncomplete, onback }: Props = $props();
+  let { prefs = $bindable(), playerLabel = null, oncomplete, onback }: Props = $props();
 
-  // One entry per step; `title` is the question shown at the top.
   const steps = [
     'vibe',
     'media',
@@ -82,132 +82,143 @@
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const mediaOpts: { v: MediaChoice; k: TranslationKey }[] = [
-    { v: 'movie', k: 'pref.media.movie' },
-    { v: 'tv', k: 'pref.media.tv' },
-    { v: 'any', k: 'pref.media.any' }
+  // emoji + translation key per option
+  const mediaOpts: { v: MediaChoice; e: string; k: TranslationKey }[] = [
+    { v: 'movie', e: '🎬', k: 'pref.media.movie' },
+    { v: 'tv', e: '📺', k: 'pref.media.tv' },
+    { v: 'any', e: '🎲', k: 'pref.media.any' }
   ];
-  const runtimeOpts: { v: RuntimeBucket; k: TranslationKey }[] = [
-    { v: 'short', k: 'pref.runtime.short' },
-    { v: 'normal', k: 'pref.runtime.normal' },
-    { v: 'epic', k: 'pref.runtime.epic' },
-    { v: 'any', k: 'pref.runtime.any' }
+  const runtimeOpts: { v: RuntimeBucket; e: string; k: TranslationKey }[] = [
+    { v: 'short', e: '⚡', k: 'pref.runtime.short' },
+    { v: 'normal', e: '🎞️', k: 'pref.runtime.normal' },
+    { v: 'epic', e: '🍿', k: 'pref.runtime.epic' },
+    { v: 'any', e: '🤷', k: 'pref.runtime.any' }
   ];
-  const contentOpts: { v: ContentLevel; k: TranslationKey }[] = [
-    { v: 'family', k: 'pref.content.family' },
-    { v: 'normal', k: 'pref.content.normal' },
-    { v: 'adult', k: 'pref.content.adult' },
-    { v: 'any', k: 'pref.content.any' }
+  const contentOpts: { v: ContentLevel; e: string; k: TranslationKey }[] = [
+    { v: 'family', e: '👨‍👩‍👧', k: 'pref.content.family' },
+    { v: 'normal', e: '🙂', k: 'pref.content.normal' },
+    { v: 'adult', e: '🔞', k: 'pref.content.adult' },
+    { v: 'any', e: '🤷', k: 'pref.content.any' }
   ];
-  const ratingOpts: { v: RatingChoice; k: TranslationKey }[] = [
-    { v: 'any', k: 'pref.rating.any' },
-    { v: 'average', k: 'pref.rating.average' },
-    { v: 'top', k: 'pref.rating.top' }
+  const ratingOpts: { v: RatingChoice; e: string; k: TranslationKey }[] = [
+    { v: 'any', e: '🤷', k: 'pref.rating.any' },
+    { v: 'average', e: '👍', k: 'pref.rating.average' },
+    { v: 'top', e: '🏆', k: 'pref.rating.top' }
   ];
-  const notabilityOpts: { v: NotabilityChoice; k: TranslationKey }[] = [
-    { v: 'mainstream', k: 'pref.notability.mainstream' },
-    { v: 'gem', k: 'pref.notability.gem' },
-    { v: 'any', k: 'pref.notability.any' }
+  const notabilityOpts: { v: NotabilityChoice; e: string; k: TranslationKey }[] = [
+    { v: 'mainstream', e: '🔥', k: 'pref.notability.mainstream' },
+    { v: 'gem', e: '💎', k: 'pref.notability.gem' },
+    { v: 'any', e: '🤷', k: 'pref.notability.any' }
   ];
-  const langOpts: { v: WatchLanguage; k: TranslationKey }[] = [
-    { v: 'de', k: 'pref.language.de' },
-    { v: 'en', k: 'pref.language.en' }
+  const langOpts: { v: WatchLanguage; e: string; k: TranslationKey }[] = [
+    { v: 'de', e: '🇩🇪', k: 'pref.language.de' },
+    { v: 'en', e: '🇬🇧', k: 'pref.language.en' }
   ];
 </script>
 
-<div class="flex min-h-[calc(100dvh-2rem)] flex-col">
-  <!-- Progress -->
-  <div class="mb-6 pt-2">
+<div class="flex min-h-[100dvh] flex-col">
+  <!-- Progress + prominent player turn -->
+  <div class="pt-3">
     <div class="mb-2 flex items-center justify-between text-xs text-[var(--color-faint)]">
       <button type="button" onclick={back} class="hover:text-[var(--color-text)]">← {$t('common.back')}</button>
       <span>{$t('wizard.step', { i: step + 1, n: steps.length })}</span>
     </div>
-    <div class="h-1 w-full overflow-hidden rounded-full bg-white/10">
+    <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
       <div
-        class="h-full rounded-full bg-[var(--color-brand)] transition-all duration-300"
+        class="h-full rounded-full bg-[var(--color-brand)] transition-[width] duration-300 ease-out"
         style="width: {((step + 1) / steps.length) * 100}%"
       ></div>
     </div>
+    {#if playerLabel}
+      <div class="mt-3 flex justify-center">
+        <span
+          class="rounded-full bg-[var(--color-brand)]/15 px-4 py-1.5 text-sm font-bold text-[var(--color-brand-2)]"
+        >
+          🎯 {playerLabel}
+        </span>
+      </div>
+    {/if}
   </div>
 
-  <div class="flex flex-1 flex-col justify-center">
+  <!-- Content, top-aligned so it doesn't jump between steps -->
+  <div class="mt-8 flex-1">
     <h2 class="mb-1 text-2xl font-extrabold sm:text-3xl">{$t(titleKey[current])}</h2>
 
     {#if current === 'vibe'}
       <p class="mb-5 text-sm text-[var(--color-muted)]">{$t('pref.vibe.sub', { n: config.maxMoodSelections })}</p>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2.5">
         {#each MOODS as m (m.id)}
           <Chip
             selected={prefs.moods.includes(m.id)}
             disabled={!prefs.moods.includes(m.id) && prefs.moods.length >= config.maxMoodSelections}
             onclick={() => (prefs.moods = toggleMulti(prefs.moods, m.id, config.maxMoodSelections))}
           >
-            {m.label[$locale]}
+            {m.emoji} {m.label[$locale]}
           </Chip>
         {/each}
       </div>
     {:else if current === 'media'}
-      <div class="mt-4 grid grid-cols-3 gap-2 sm:max-w-md">
+      <div class="mt-4 flex flex-wrap gap-2.5">
         {#each mediaOpts as o}
-          <Chip selected={prefs.media === o.v} onclick={() => (prefs.media = o.v)}>{$t(o.k)}</Chip>
+          <Chip selected={prefs.media === o.v} onclick={() => (prefs.media = o.v)}>{o.e} {$t(o.k)}</Chip>
         {/each}
       </div>
     {:else if current === 'genres'}
       <p class="mb-5 text-sm text-[var(--color-muted)]">{$t('pref.genres.sub', { n: config.maxGenreSelections })}</p>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2.5">
         {#each GENRES as g (g.id)}
           <Chip
             selected={prefs.genres.includes(g.id)}
             disabled={!prefs.genres.includes(g.id) && prefs.genres.length >= config.maxGenreSelections}
             onclick={() => (prefs.genres = toggleMulti(prefs.genres, g.id, config.maxGenreSelections))}
           >
-            {g.label[$locale]}
+            {g.emoji} {g.label[$locale]}
           </Chip>
         {/each}
       </div>
     {:else if current === 'runtime'}
-      <div class="mt-4 grid grid-cols-2 gap-2 sm:max-w-lg sm:grid-cols-4">
+      <div class="mt-4 flex flex-wrap gap-2.5">
         {#each runtimeOpts as o}
-          <Chip selected={prefs.runtime === o.v} onclick={() => (prefs.runtime = o.v)}>{$t(o.k)}</Chip>
+          <Chip selected={prefs.runtime === o.v} onclick={() => (prefs.runtime = o.v)}>{o.e} {$t(o.k)}</Chip>
         {/each}
       </div>
     {:else if current === 'release'}
-      <div class="mt-4 sm:max-w-lg">
+      <div class="mt-4 max-w-lg">
         <ReleaseRangeSlider bind:from={prefs.releaseFrom} bind:to={prefs.releaseTo} />
       </div>
     {:else if current === 'content'}
-      <div class="mt-4 grid grid-cols-2 gap-2 sm:max-w-lg sm:grid-cols-4">
+      <div class="mt-4 flex flex-wrap gap-2.5">
         {#each contentOpts as o}
-          <Chip selected={prefs.contentLevel === o.v} onclick={() => (prefs.contentLevel = o.v)}>{$t(o.k)}</Chip>
+          <Chip selected={prefs.contentLevel === o.v} onclick={() => (prefs.contentLevel = o.v)}>{o.e} {$t(o.k)}</Chip>
         {/each}
       </div>
     {:else if current === 'language'}
-      <div class="mt-4 grid grid-cols-2 gap-2 sm:max-w-xs">
+      <div class="mt-4 flex flex-wrap gap-2.5">
         {#each langOpts as o}
-          <Chip selected={prefs.watchLanguage === o.v} onclick={() => (prefs.watchLanguage = o.v)}>{$t(o.k)}</Chip>
+          <Chip selected={prefs.watchLanguage === o.v} onclick={() => (prefs.watchLanguage = o.v)}>{o.e} {$t(o.k)}</Chip>
         {/each}
       </div>
     {:else if current === 'notability'}
-      <div class="mt-4 grid grid-cols-3 gap-2 sm:max-w-md">
+      <div class="mt-4 flex flex-wrap gap-2.5">
         {#each notabilityOpts as o}
-          <Chip selected={prefs.notability === o.v} onclick={() => (prefs.notability = o.v)}>{$t(o.k)}</Chip>
+          <Chip selected={prefs.notability === o.v} onclick={() => (prefs.notability = o.v)}>{o.e} {$t(o.k)}</Chip>
         {/each}
       </div>
     {:else if current === 'rating'}
-      <div class="mt-4 grid grid-cols-3 gap-2 sm:max-w-md">
+      <div class="mt-4 flex flex-wrap gap-2.5">
         {#each ratingOpts as o}
-          <Chip selected={prefs.rating === o.v} onclick={() => (prefs.rating = o.v)}>{$t(o.k)}</Chip>
+          <Chip selected={prefs.rating === o.v} onclick={() => (prefs.rating = o.v)}>{o.e} {$t(o.k)}</Chip>
         {/each}
       </div>
     {:else if current === 'dealbreakers'}
       <p class="mb-5 text-sm text-[var(--color-muted)]">{$t('pref.dealbreakers.sub')}</p>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2.5">
         {#each DEALBREAKERS as d (d.id)}
           <Chip
             selected={prefs.dealbreakers.includes(d.id)}
             onclick={() => (prefs.dealbreakers = toggleMulti(prefs.dealbreakers, d.id, DEALBREAKERS.length))}
           >
-            {d.label[$locale]}
+            🚫 {d.label[$locale]}
           </Chip>
         {/each}
       </div>

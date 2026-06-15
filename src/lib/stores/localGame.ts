@@ -32,6 +32,7 @@ export interface LocalGameState {
   results: ResultCard[];
   finalMatch: ResultCard | null;
   closeMatches: ResultCard[];
+  surprise: boolean;
   createdAt: number;
 }
 
@@ -41,7 +42,7 @@ export function newSessionId(): string {
   return (browser && crypto.randomUUID?.()) || Math.random().toString(36).slice(2, 10);
 }
 
-export function createLocalGame(filters: SessionFilters, playerCount = 2): LocalGameState {
+export function createLocalGame(filters: SessionFilters, playerCount = 2, surprise = false): LocalGameState {
   const sessionId = newSessionId();
   const state: LocalGameState = {
     sessionId,
@@ -51,6 +52,7 @@ export function createLocalGame(filters: SessionFilters, playerCount = 2): Local
     results: [],
     finalMatch: null,
     closeMatches: [],
+    surprise,
     createdAt: Date.now()
   };
   saveLocalGame(state);

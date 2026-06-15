@@ -19,6 +19,7 @@
   import PreferenceWizard from '$lib/components/preferences/PreferenceWizard.svelte';
   import SwipeDeck from '$lib/components/swipe/SwipeDeck.svelte';
   import CardContent from '$lib/components/CardContent.svelte';
+  import DetailSheet from '$lib/components/DetailSheet.svelte';
   import LoadingCarousel from '$lib/components/LoadingCarousel.svelte';
 
   interface Participant {
@@ -50,7 +51,7 @@
   let hostFilters = $state<SessionFilters>({ providers: [], region: config.defaultRegion });
   let cards = $state<ResultCard[]>([]);
   let finalMatch = $state<ResultCard | null>(null);
-  let matchExpanded = $state(false);
+  let detail = $state<ResultCard | null>(null);
   let closeMatches = $state<ResultCard[]>([]);
   let copied = $state(false);
   let errorMsg = $state('');
@@ -380,7 +381,7 @@
   {:else if phase === 'waiting'}
     <LoadingCarousel />
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-md flex-col">
+    <div class="mx-auto flex h-[calc(100dvh-5rem)] max-w-md flex-col">
       <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
     </div>
   {:else if phase === 'matched' && finalMatch}
@@ -388,22 +389,24 @@
       <h1 class="mb-5 text-center text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
       <button
         type="button"
-        onclick={() => (matchExpanded = !matchExpanded)}
-        class="relative mx-auto aspect-[2/3] max-h-[64vh] w-full"
+        onclick={() => (detail = finalMatch)}
+        class="relative mx-auto aspect-[2/3] max-h-[64vh] w-full transition-transform active:scale-[0.99]"
         aria-label={finalMatch.title}
       >
-        <CardContent card={finalMatch} expanded={matchExpanded} />
+        <CardContent card={finalMatch} />
       </button>
     </div>
   {:else if phase === 'close'}
     <div>
       <h1 class="mb-6 text-center text-3xl font-black">{$t('result.close.title')}</h1>
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
         {#each closeMatches as m (m.id)}
-          <a href={m.tmdbUrl} target="_blank" rel="noopener noreferrer" class="overflow-hidden rounded-2xl border border-[var(--color-border)]">
-            {#if m.posterUrl}<img src={m.posterUrl} alt={m.title} class="aspect-[2/3] w-full object-cover" />{/if}
-            <p class="truncate p-3 font-semibold">{m.title}</p>
-          </a>
+          <button type="button" onclick={() => (detail = m)} class="text-left" aria-label={m.title}>
+            <div class="overflow-hidden rounded-2xl border border-[var(--color-border)]">
+              {#if m.posterUrl}<img src={m.posterUrl} alt={m.title} class="aspect-[2/3] w-full object-cover" loading="lazy" />{/if}
+            </div>
+            <p class="mt-1.5 truncate text-xs font-medium">{m.title}</p>
+          </button>
         {/each}
       </div>
     </div>
@@ -414,3 +417,7 @@
     </div>
   {/if}
 </section>
+
+{#if detail}
+  <DetailSheet item={detail} onclose={() => (detail = null)} />
+{/if}

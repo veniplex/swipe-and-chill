@@ -2,6 +2,7 @@
   import { t } from '$lib/i18n';
   import type { ResultCard } from '$lib/types';
   import SwipeCard from './SwipeCard.svelte';
+  import DetailSheet from '$lib/components/DetailSheet.svelte';
 
   type Decision = 'match' | 'skip' | 'hide';
 
@@ -14,6 +15,7 @@
 
   let index = $state(0);
   let topCard = $state<ReturnType<typeof SwipeCard> | null>(null);
+  let detail = $state<ResultCard | null>(null);
 
   let current = $derived(cards[index] ?? null);
   let next = $derived(cards[index + 1] ?? null);
@@ -30,9 +32,9 @@
     topCard?.fling(d);
   }
 
-  // Keyboard control: ←/→ skip/match, ↑ hide.
+  // Keyboard control: ←/→ skip/match, ↑ hide (ignored while the sheet is open).
   function onKey(e: KeyboardEvent) {
-    if (!current) return;
+    if (!current || detail) return;
     if (e.key === 'ArrowLeft') button('skip');
     else if (e.key === 'ArrowRight') button('match');
     else if (e.key === 'ArrowUp') button('hide');
@@ -41,8 +43,8 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="flex h-full flex-col justify-center">
-  <div class="relative mx-auto aspect-[2/3] max-h-[62vh] w-full max-w-sm">
+<div class="flex h-full flex-col items-center justify-center">
+  <div class="relative aspect-[2/3] w-full max-w-[min(92vw,30rem)]" style="height: min(68vh, 42rem); max-height: 68vh;">
     {#if next}
       <div
         class="absolute inset-0 scale-[0.94] overflow-hidden rounded-[var(--radius-card)] opacity-60"
@@ -59,7 +61,7 @@
 
     {#if current}
       {#key current.id}
-        <SwipeCard bind:this={topCard} card={current} ondecision={handle} />
+        <SwipeCard bind:this={topCard} card={current} ondecision={handle} onexpand={() => (detail = current)} />
       {/key}
     {:else}
       <div
@@ -71,13 +73,13 @@
   </div>
 
   <!-- Action buttons: skip pushed left, hide centered, match pushed right -->
-  <div class="mx-auto mt-8 flex w-full max-w-sm items-center justify-between px-2">
+  <div class="mt-7 flex w-full max-w-[min(92vw,24rem)] items-center justify-between px-2">
     <button
       type="button"
       onclick={() => button('skip')}
       disabled={!current}
       aria-label={$t('swipe.skip')}
-      class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-skip)] text-2xl text-[var(--color-skip)] transition-all hover:bg-[var(--color-skip)]/15 active:scale-90 disabled:opacity-30"
+      class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-skip)] text-2xl text-[var(--color-skip)] transition-colors hover:bg-[var(--color-skip)]/15 active:scale-90 disabled:opacity-30"
     >
       ✕
     </button>
@@ -86,7 +88,7 @@
       onclick={() => button('hide')}
       disabled={!current}
       aria-label={$t('swipe.hide')}
-      class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--color-hide)] text-xl text-[var(--color-hide)] transition-all hover:bg-[var(--color-hide)]/15 active:scale-90 disabled:opacity-30"
+      class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--color-hide)] text-xl text-[var(--color-hide)] transition-colors hover:bg-[var(--color-hide)]/15 active:scale-90 disabled:opacity-30"
     >
       🙈
     </button>
@@ -95,9 +97,13 @@
       onclick={() => button('match')}
       disabled={!current}
       aria-label={$t('swipe.match')}
-      class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-match)] text-2xl text-[var(--color-match)] transition-all hover:bg-[var(--color-match)]/15 active:scale-90 disabled:opacity-30"
+      class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-match)] text-2xl text-[var(--color-match)] transition-colors hover:bg-[var(--color-match)]/15 active:scale-90 disabled:opacity-30"
     >
       ♥
     </button>
   </div>
 </div>
+
+{#if detail}
+  <DetailSheet item={detail} onclose={() => (detail = null)} />
+{/if}
