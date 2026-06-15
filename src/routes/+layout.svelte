@@ -9,6 +9,7 @@
   import { preloadPosters } from '$lib/stores/posters';
   import TopBar from '$lib/components/TopBar.svelte';
   import Toast from '$lib/components/Toast.svelte';
+  import PosterBackground from '$lib/components/PosterBackground.svelte';
 
   let { data, children } = $props();
 
@@ -34,11 +35,17 @@
   });
 </script>
 
-<!-- Nav bar is always visible so there is always a way home. -->
-<TopBar />
+<!-- Subtle TMDB poster wall behind every page (fixed, -z-10). -->
+<PosterBackground />
 
-<main class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-  {@render children()}
-</main>
+<!-- Fixed-height app shell: only <main> scrolls, and only when needed. -->
+<div class="flex h-[100dvh] flex-col overflow-hidden">
+  <TopBar />
+  <main class="min-h-0 flex-1 overflow-y-auto">
+    <div class="mx-auto h-full w-full max-w-6xl px-4 sm:px-6">
+      {@render children()}
+    </div>
+  </main>
+</div>
 
 <Toast />

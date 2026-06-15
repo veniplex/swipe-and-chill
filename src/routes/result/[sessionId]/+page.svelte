@@ -69,15 +69,15 @@
 <svelte:head><title>Swipe&Chill — {game?.finalMatch ? "It's a Match!" : 'Result'}</title></svelte:head>
 
 {#if game}
-  <section class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-md flex-col justify-center py-6">
+  <section class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center overflow-hidden py-4">
     {#if game.finalMatch}
       {@const m = game.finalMatch}
-      <h1 class="mb-5 text-center text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
+      <h1 class="mb-4 text-center text-3xl font-black sm:text-4xl">{$t('result.match.title')}</h1>
 
       <button
         type="button"
         onclick={() => (detail = m)}
-        class="relative mx-auto aspect-[2/3] max-h-[62vh] w-full transition-transform active:scale-[0.99]"
+        class="relative mx-auto aspect-[2/3] max-h-[54vh] w-full transition-transform active:scale-[0.99]"
         aria-label={m.title}
       >
         <CardContent card={m} showScore={!game.surprise} />

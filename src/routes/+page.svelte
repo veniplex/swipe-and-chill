@@ -58,7 +58,7 @@
   <title>Swipe&Chill — find tonight's film, together</title>
 </svelte:head>
 
-<section class="flex min-h-[calc(100dvh-4rem)] flex-col justify-center py-8">
+<section class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col justify-center py-8">
   <div class="mx-auto w-full max-w-md">
     <div class="text-center">
       <h1 class="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">

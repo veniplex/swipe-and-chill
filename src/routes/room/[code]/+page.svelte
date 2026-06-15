@@ -46,6 +46,8 @@
   );
   let room = $state<Room | null>(null);
   let participants = $state<Participant[]>([]);
+
+
   let nameInput = $state(getGuestName());
   let prefs = $state<Preferences>(defaultPreferences());
   let hostFilters = $state<SessionFilters>({ providers: [], region: config.defaultRegion });
@@ -379,10 +381,15 @@
       <PreferenceWizard bind:prefs oncomplete={submitPrefs} />
     </div>
   {:else if phase === 'waiting'}
-    <LoadingCarousel />
+    <div class="h-[calc(100dvh-var(--nav-h))]">
+      <LoadingCarousel />
+    </div>
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex h-[calc(100dvh-5rem)] max-w-md flex-col">
-      <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
+    <!-- Full-viewport stage (below the nav) so flung cards clip at the screen edge. -->
+    <div class="fixed inset-x-0 bottom-0 top-[var(--nav-h)] overflow-hidden">
+      <div class="mx-auto flex h-full max-w-md flex-col px-3 py-2">
+        <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
+      </div>
     </div>
   {:else if phase === 'matched' && finalMatch}
     <div class="mx-auto flex min-h-[80dvh] max-w-md flex-col justify-center">

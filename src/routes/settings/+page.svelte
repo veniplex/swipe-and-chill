@@ -66,17 +66,14 @@
   }
 
   // ---- Instant save (no save buttons) ----
-  let usernameTimer: ReturnType<typeof setTimeout>;
-  function onUsername() {
+  // Username persists when the field loses focus, not on every keystroke.
+  async function saveUsername() {
+    const sb = getSupabase();
+    if (!sb || !$currentUser) return;
+    if (username === $currentUser.username) return;
     currentUser.update((u) => (u ? { ...u, username } : u));
-    clearTimeout(usernameTimer);
-    usernameTimer = setTimeout(async () => {
-      const sb = getSupabase();
-      if (sb && $currentUser) {
-        const { error } = await sb.from('profiles').upsert({ id: $currentUser.id, username });
-        saved(error);
-      }
-    }, 600);
+    const { error } = await sb.from('profiles').upsert({ id: $currentUser.id, username });
+    saved(error);
   }
 
   // Persist providers whenever the selection changes (after initial load).
@@ -180,7 +177,7 @@
           <input
             id="username"
             bind:value={username}
-            oninput={onUsername}
+            onblur={saveUsername}
             maxlength="24"
             class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2 outline-none focus:border-[var(--color-brand)]"
           />

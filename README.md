@@ -83,16 +83,6 @@ Rooms expire after 24h — schedule `select public.cleanup_expired();` via pg_cr
 Configure Google as an auth provider and add `<site>/auth/callback` as a redirect
 URL.
 
-### Auto-applying migrations
-
-`.github/workflows/supabase-migrations.yml` runs `supabase db push` on every push
-to `main` that touches `supabase/migrations/**`. Add two repo secrets:
-
-- `SUPABASE_ACCESS_TOKEN` — a personal access token (Account → Access Tokens)
-- `SUPABASE_DB_PASSWORD` — the project's database password
-
-(The project ref `ghyvtfotlypkgcgeqlab` is set in the workflow.)
-
 ## PWA & icons
 
 The app is installable (`static/manifest.webmanifest` + `src/service-worker.ts`).
