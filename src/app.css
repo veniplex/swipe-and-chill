@@ -42,22 +42,17 @@
     overflow-x: hidden;
   }
 
-  /* Locks all scrolling while the swipe game is active (set on <html>). */
-  html.swipe-lock,
-  html.swipe-lock body {
-    overflow: hidden;
-    height: 100dvh;
-  }
-
   body {
-    min-height: 100dvh;
+    /* The app shell owns the viewport height; body must not scroll itself. */
+    height: 100dvh;
+    overflow: hidden;
     overscroll-behavior: none;
-    overflow-x: hidden;
     font-family: var(--font-sans);
+    /* Transparent base so the fixed poster wall (z-index:-10) shows through;
+       only the coloured glows sit on the body. */
     background:
-      radial-gradient(1200px 800px at 50% -10%, rgba(255, 61, 113, 0.12), transparent 60%),
-      radial-gradient(1000px 700px at 90% 10%, rgba(139, 139, 255, 0.08), transparent 55%),
-      var(--color-bg);
+      radial-gradient(1200px 800px at 50% -10%, rgba(255, 61, 113, 0.1), transparent 60%),
+      radial-gradient(1000px 700px at 90% 10%, rgba(139, 139, 255, 0.07), transparent 55%);
   }
 
   ::selection {

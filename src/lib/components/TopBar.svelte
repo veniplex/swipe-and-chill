@@ -6,14 +6,6 @@
   import GitHubStars from './GitHubStars.svelte';
 
   let signingIn = $state(false);
-  let scrolled = $state(false);
-
-  $effect(() => {
-    const onScroll = () => (scrolled = window.scrollY > 4);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  });
 
   async function signIn() {
     const sb = getSupabase();
@@ -26,11 +18,7 @@
   }
 </script>
 
-<header
-  class="sticky top-0 z-40 transition-colors duration-200 {scrolled
-    ? 'glass border-b border-[var(--color-border)]'
-    : 'border-b border-transparent'}"
->
+<header class="glass z-40 shrink-0 border-b border-[var(--color-border)]">
   <div
     class="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6"
   >

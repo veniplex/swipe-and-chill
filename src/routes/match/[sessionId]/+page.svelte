@@ -30,14 +30,6 @@
   let cards = $state<ResultCard[]>([]);
   let errorMsg = $state('');
 
-  // Lock page scroll during the swipe game so flung cards never spawn scrollbars.
-  $effect(() => {
-    if (typeof document === 'undefined') return;
-    const lock = phase === 'swipe';
-    document.documentElement.classList.toggle('swipe-lock', lock);
-    return () => document.documentElement.classList.remove('swipe-lock');
-  });
-
   onMount(async () => {
     const g = loadLocalGame(sessionId);
     if (!g) {
@@ -268,8 +260,12 @@
       <LoadingCarousel />
     </div>
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] w-full max-w-md flex-col px-1 py-2">
-      <SwipeDeck {cards} showScore={!game.surprise} ondecision={onDecision} onempty={onEmpty} />
+    <!-- Full-viewport stage (below the nav) so flung cards slide to the screen
+         edge and are clipped there — never causing a scrollbar. -->
+    <div class="fixed inset-x-0 bottom-0 top-[var(--nav-h)] overflow-hidden">
+      <div class="mx-auto flex h-full max-w-md flex-col px-3 py-2">
+        <SwipeDeck {cards} showScore={!game.surprise} ondecision={onDecision} onempty={onEmpty} />
+      </div>
     </div>
   {:else if phase === 'error'}
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">

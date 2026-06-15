@@ -47,12 +47,6 @@
   let room = $state<Room | null>(null);
   let participants = $state<Participant[]>([]);
 
-  // Lock page scroll during the swipe game so flung cards never spawn scrollbars.
-  $effect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.classList.toggle('swipe-lock', phase === 'swipe');
-    return () => document.documentElement.classList.remove('swipe-lock');
-  });
 
   let nameInput = $state(getGuestName());
   let prefs = $state<Preferences>(defaultPreferences());
@@ -391,8 +385,11 @@
       <LoadingCarousel />
     </div>
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col">
-      <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
+    <!-- Full-viewport stage (below the nav) so flung cards clip at the screen edge. -->
+    <div class="fixed inset-x-0 bottom-0 top-[var(--nav-h)] overflow-hidden">
+      <div class="mx-auto flex h-full max-w-md flex-col px-3 py-2">
+        <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
+      </div>
     </div>
   {:else if phase === 'matched' && finalMatch}
     <div class="mx-auto flex min-h-[80dvh] max-w-md flex-col justify-center">
