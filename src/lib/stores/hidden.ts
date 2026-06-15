@@ -4,7 +4,20 @@
  * mirror to Supabase elsewhere, but local storage keeps guests fully functional.
  */
 import { browser } from '$app/environment';
+import { get } from 'svelte/store';
 import { hiddenKey, type HiddenSets } from '$lib/matching/filters';
+import { getSupabase } from '$lib/supabase/client';
+import { currentUser } from '$lib/stores/auth';
+
+// Best-effort mirror to Supabase for logged-in users so hides follow the account.
+function mirror(table: 'hidden_items' | 'temporary_hidden_items', mediaType: 'movie' | 'tv', id: number) {
+  const user = get(currentUser);
+  const sb = getSupabase();
+  if (!user || !sb) return;
+  sb.from(table)
+    .upsert({ user_id: user.id, tmdb_id: id, media_type: mediaType })
+    .then(undefined, () => {});
+}
 
 const PERM_KEY = 'sc:hidden:permanent';
 const TEMP_KEY = 'sc:hidden:temporary';
@@ -46,6 +59,7 @@ export function hidePermanent(mediaType: 'movie' | 'tv', id: number) {
   const set = new Set(readPerm());
   set.add(hiddenKey(mediaType, id));
   localStorage.setItem(PERM_KEY, JSON.stringify([...set]));
+  mirror('hidden_items', mediaType, id);
 }
 
 export function hideTemporary(mediaType: 'movie' | 'tv', id: number) {
@@ -53,6 +67,7 @@ export function hideTemporary(mediaType: 'movie' | 'tv', id: number) {
   const entries = readTemp();
   entries.push({ key: hiddenKey(mediaType, id), expires: Date.now() + DAY_MS });
   localStorage.setItem(TEMP_KEY, JSON.stringify(entries));
+  mirror('temporary_hidden_items', mediaType, id);
 }
 
 export function unhidePermanent(key: string) {

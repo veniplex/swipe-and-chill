@@ -29,7 +29,17 @@
   function button(d: Decision) {
     topCard?.fling(d);
   }
+
+  // Keyboard control: ←/→ skip/match, ↑ hide.
+  function onKey(e: KeyboardEvent) {
+    if (!current) return;
+    if (e.key === 'ArrowLeft') button('skip');
+    else if (e.key === 'ArrowRight') button('match');
+    else if (e.key === 'ArrowUp') button('hide');
+  }
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 <div class="flex h-full flex-col">
   <div class="relative mx-auto aspect-[2/3] w-full max-w-sm flex-1">
