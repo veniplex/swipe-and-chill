@@ -6,16 +6,17 @@ export interface ToastMessage {
   kind: 'success' | 'error';
 }
 
+// Only one toast at a time — a new save overwrites the previous one (no spam).
 export const toasts = writable<ToastMessage[]>([]);
 
 let counter = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 function push(text: string, kind: ToastMessage['kind']) {
   const id = ++counter;
-  toasts.update((list) => [...list, { id, text, kind }]);
-  setTimeout(() => {
-    toasts.update((list) => list.filter((t) => t.id !== id));
-  }, 2600);
+  toasts.set([{ id, text, kind }]);
+  clearTimeout(timer);
+  timer = setTimeout(() => toasts.set([]), 2600);
 }
 
 export const toast = {

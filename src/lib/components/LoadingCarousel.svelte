@@ -3,34 +3,32 @@
   import { t } from '$lib/i18n';
   import { trendingPosters, preloadPosters, getPosters } from '$lib/stores/posters';
 
-  // Use the globally preloaded posters immediately; trigger a load if empty.
   let posters = $state<string[]>(getPosters());
 
   onMount(() => {
     if (posters.length === 0) preloadPosters();
     const unsub = trendingPosters.subscribe((p) => {
-      if (p.length) posters = p.slice(0, 12);
+      if (p.length) posters = p.slice(0, 10);
     });
     return unsub;
   });
 
-  // Fan posters across a 3D ring; pure-CSS rotation guarantees motion.
-  let count = $derived(Math.max(posters.length, 1));
+  // Duplicate the list so the marquee loops seamlessly.
+  let strip = $derived([...posters, ...posters]);
 </script>
 
-<div class="flex min-h-[calc(100dvh-7rem)] flex-col items-center justify-center overflow-hidden">
-  <div class="scene" aria-hidden="true">
-    <div class="ring" style="--n: {count}">
-      {#each posters as src, i (src)}
-        <div class="card" style="--i: {i}">
-          <img {src} alt="" />
-        </div>
-      {/each}
-      {#if posters.length === 0}
-        {#each Array(6) as _, i}
-          <div class="card" style="--i: {i}">
-            <div class="h-full w-full animate-pulse bg-white/10"></div>
+<div class="flex h-full flex-col items-center justify-center overflow-hidden">
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {#if posters.length}
+        {#each strip as src, i (i)}
+          <div class="poster">
+            <img {src} alt="" loading="eager" />
           </div>
+        {/each}
+      {:else}
+        {#each Array(8) as _, i (i)}
+          <div class="poster"><div class="h-full w-full animate-pulse bg-white/10"></div></div>
         {/each}
       {/if}
     </div>
@@ -42,49 +40,46 @@
 </div>
 
 <style>
-  .scene {
-    width: 240px;
-    height: 320px;
-    perspective: 1100px;
-  }
-  .ring {
+  .marquee {
     position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    animation: spin 14s linear infinite;
+    width: min(92vw, 60rem);
+    height: 270px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
-  .card {
-    position: absolute;
-    inset: 0;
-    width: 150px;
-    height: 225px;
-    left: 50%;
-    top: 50%;
-    margin-left: -75px;
-    margin-top: -112px;
+  .track {
+    display: flex;
+    gap: 16px;
+    height: 100%;
+    width: max-content;
+    align-items: center;
+    animation: marquee 26s linear infinite;
+  }
+  .poster {
+    flex: 0 0 auto;
+    width: 160px;
+    height: 240px;
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.8);
-    /* Distribute each card around the ring and push it outward. */
-    transform: rotateY(calc(var(--i) * (360deg / var(--n)))) translateZ(300px);
-    backface-visibility: hidden;
+    background: var(--color-surface-2);
+    box-shadow: 0 22px 50px -16px rgba(0, 0, 0, 0.8);
   }
-  .card img {
+  .poster img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
-  @keyframes spin {
+  @keyframes marquee {
     from {
-      transform: rotateY(0deg);
+      transform: translateX(0);
     }
     to {
-      transform: rotateY(360deg);
+      transform: translateX(-50%);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ring {
+    .track {
       animation: none;
     }
   }

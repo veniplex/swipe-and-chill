@@ -46,6 +46,14 @@
   );
   let room = $state<Room | null>(null);
   let participants = $state<Participant[]>([]);
+
+  // Lock page scroll during the swipe game so flung cards never spawn scrollbars.
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.toggle('swipe-lock', phase === 'swipe');
+    return () => document.documentElement.classList.remove('swipe-lock');
+  });
+
   let nameInput = $state(getGuestName());
   let prefs = $state<Preferences>(defaultPreferences());
   let hostFilters = $state<SessionFilters>({ providers: [], region: config.defaultRegion });
@@ -379,9 +387,11 @@
       <PreferenceWizard bind:prefs oncomplete={submitPrefs} />
     </div>
   {:else if phase === 'waiting'}
-    <LoadingCarousel />
+    <div class="h-[calc(100dvh-var(--nav-h))]">
+      <LoadingCarousel />
+    </div>
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex h-[calc(100dvh-5rem)] max-w-md flex-col">
+    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col">
       <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
     </div>
   {:else if phase === 'matched' && finalMatch}

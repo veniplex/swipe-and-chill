@@ -110,9 +110,9 @@
         onclick={() => button('hide')}
         disabled={!current}
         aria-label={$t('swipe.hide')}
-        class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--color-hide)] bg-[var(--color-hide)]/15 text-[var(--color-hide)] transition-colors hover:bg-[var(--color-hide)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-hide)] bg-[var(--color-hide)]/15 text-[var(--color-hide)] transition-colors hover:bg-[var(--color-hide)]/25 active:scale-90 disabled:opacity-30"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
           <circle cx="12" cy="12" r="3" />
         </svg>

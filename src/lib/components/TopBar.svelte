@@ -32,7 +32,7 @@
     : 'border-b border-transparent'}"
 >
   <div
-    class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6"
+    class="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6"
   >
     <a href="/" class="flex items-center gap-2" aria-label="Swipe&Chill home">
       <span class="text-lg font-extrabold tracking-tight">
@@ -46,7 +46,7 @@
       <button
         type="button"
         onclick={toggleLocale}
-        class="rounded-full border border-[var(--color-border)] bg-white/[0.03] px-3 py-1.5 text-xs font-semibold uppercase text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]"
+        class="flex h-9 items-center rounded-full border border-[var(--color-border)] bg-white/[0.03] px-3 text-xs font-semibold uppercase text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]"
         aria-label="Toggle language"
       >
         {$locale}
@@ -55,10 +55,15 @@
       {#if $currentUser}
         <a
           href="/settings"
-          class="flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white/[0.03] py-1 pl-1 pr-3 transition-colors hover:border-white/25"
+          class="flex h-9 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white/[0.03] py-1 pl-1 pr-3 transition-colors hover:border-white/25"
         >
           {#if $currentUser.avatarUrl}
-            <img src={$currentUser.avatarUrl} alt="" class="h-7 w-7 rounded-full object-cover" />
+            <img
+              src={$currentUser.avatarUrl}
+              alt=""
+              referrerpolicy="no-referrer"
+              class="h-7 w-7 rounded-full object-cover"
+            />
           {:else}
             <span
               class="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-brand)] text-xs font-bold text-white"
@@ -72,7 +77,7 @@
           type="button"
           onclick={signIn}
           disabled={signingIn}
-          class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 transition-transform active:scale-95 disabled:opacity-50"
+          class="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3 text-sm font-semibold text-gray-900 transition-transform active:scale-95 disabled:opacity-50"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path
