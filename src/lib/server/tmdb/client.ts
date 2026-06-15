@@ -103,8 +103,8 @@ export function getProviders(mediaType: 'movie' | 'tv', region: string, language
   });
 }
 
-export function getTrending(language: string) {
-  return tmdb<TmdbDiscoverResponse>('/trending/all/week', { language });
+export function getTrending(language: string, page = 1) {
+  return tmdb<TmdbDiscoverResponse>('/trending/all/week', { language, page });
 }
 
 export type { TmdbDiscoverItem };

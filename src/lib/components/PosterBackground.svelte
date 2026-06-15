@@ -18,20 +18,22 @@
     if (typeof window === 'undefined' || posters.length === 0) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const base = Math.max(58, Math.min(96, vw / 12)); // poster width in px
-    const cols = Math.ceil(vw / (base * 0.86)) + 1;
-    const rows = Math.ceil(vh / (base * 1.5 * 0.82)) + 1;
+    const base = Math.max(86, Math.min(140, vw / 9)); // poster width in px (bigger)
+    const colStep = base * 1.12; // more horizontal breathing room
+    const rowStep = base * 1.5 * 1.02; // ~poster height + gap
+    const cols = Math.ceil(vw / colStep) + 1;
+    const rows = Math.ceil(vh / rowStep) + 1;
     const out: typeof tiles = [];
     let i = 0;
     for (let r = -1; r < rows; r++) {
       for (let c = -1; c < cols; c++) {
         const s = i * 7 + 3;
-        const w = base * (0.82 + rand(s) * 0.5);
-        const left = c * base * 0.86 + (rand(s + 1) - 0.5) * base * 0.7;
-        const top = r * base * 1.5 * 0.82 + (rand(s + 2) - 0.5) * base * 0.9;
-        const rot = (rand(s + 3) - 0.5) * 14;
+        const w = base * (0.88 + rand(s) * 0.32);
+        const left = c * colStep + (rand(s + 1) - 0.5) * base * 0.4;
+        const top = r * rowStep + (rand(s + 2) - 0.5) * base * 0.45;
+        const rot = (rand(s + 3) - 0.5) * 12;
         out.push({
-          src: posters[i % posters.length],
+          src: posters[Math.floor(rand(s + 5) * posters.length) % posters.length],
           left,
           top,
           w,

@@ -15,12 +15,19 @@ export const GET: RequestHandler = async ({ url }) => {
     return json({ posters: FALLBACK.map((p) => `${IMG}/w342${p}`) });
   }
   try {
-    const res = await getTrending(lang);
-    const posters = res.results
-      .filter((r) => r.poster_path)
-      .slice(0, 14)
-      .map((r) => `${IMG}/w342${r.poster_path}`);
-    return json({ posters: posters.length ? posters : FALLBACK.map((p) => `${IMG}/w342${p}`) });
+    // Pull several pages so the poster wall has enough unique titles to avoid
+    // obvious duplicates.
+    const pages = await Promise.all([getTrending(lang, 1), getTrending(lang, 2), getTrending(lang, 3)]);
+    const seen = new Set<number>();
+    const posters: string[] = [];
+    for (const res of pages) {
+      for (const r of res.results) {
+        if (!r.poster_path || seen.has(r.id)) continue;
+        seen.add(r.id);
+        posters.push(`${IMG}/w342${r.poster_path}`);
+      }
+    }
+    return json({ posters: posters.length ? posters.slice(0, 50) : FALLBACK.map((p) => `${IMG}/w342${p}`) });
   } catch {
     return json({ posters: FALLBACK.map((p) => `${IMG}/w342${p}`) });
   }
