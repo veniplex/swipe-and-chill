@@ -8,7 +8,6 @@
   import { supabaseEnabled } from '$lib/supabase/client';
   import Button from '$lib/components/ui/Button.svelte';
   import GitHubStars from '$lib/components/GitHubStars.svelte';
-  import PosterBackground from '$lib/components/PosterBackground.svelte';
 
   let joinCode = $state('');
   let creating = $state(false);
@@ -59,9 +58,7 @@
   <title>Swipe&Chill — find tonight's film, together</title>
 </svelte:head>
 
-<PosterBackground />
-
-<section class="relative z-10 flex min-h-[calc(100dvh-var(--nav-h))] flex-col justify-center py-8">
+<section class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col justify-center py-8">
   <div class="mx-auto w-full max-w-md">
     <div class="text-center">
       <h1 class="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">

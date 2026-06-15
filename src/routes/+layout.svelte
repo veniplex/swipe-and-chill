@@ -9,6 +9,7 @@
   import { preloadPosters } from '$lib/stores/posters';
   import TopBar from '$lib/components/TopBar.svelte';
   import Toast from '$lib/components/Toast.svelte';
+  import PosterBackground from '$lib/components/PosterBackground.svelte';
 
   let { data, children } = $props();
 
@@ -33,6 +34,9 @@
     return () => subscription.unsubscribe();
   });
 </script>
+
+<!-- Subtle TMDB poster wall behind every page. -->
+<PosterBackground />
 
 <!-- Nav bar is always visible so there is always a way home. -->
 <TopBar />

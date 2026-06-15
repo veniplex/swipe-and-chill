@@ -2,59 +2,102 @@
   import { onMount } from 'svelte';
   import { trendingPosters, preloadPosters, getPosters } from '$lib/stores/posters';
 
-  // Subtle, fixed grid of current TMDB posters behind the home content. Uses the
-  // already-preloaded trending posters (warm cache), so it costs no extra wait.
+  // A dense, randomly-scattered wall of current TMDB posters behind every page.
+  // Posters keep their 2:3 aspect ratio and are placed on a *jittered* grid
+  // (not a rigid raster) so they cover the viewport organically, like a collage.
   let posters = $state<string[]>(getPosters());
+  let tiles = $state<{ src: string; left: number; top: number; w: number; rot: number; z: number }[]>([]);
+
+  // Deterministic-ish PRNG so a given index is stable across recomputes.
+  function rand(seed: number) {
+    const x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function build() {
+    if (typeof window === 'undefined' || posters.length === 0) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const base = Math.max(58, Math.min(96, vw / 12)); // poster width in px
+    const cols = Math.ceil(vw / (base * 0.86)) + 1;
+    const rows = Math.ceil(vh / (base * 1.5 * 0.82)) + 1;
+    const out: typeof tiles = [];
+    let i = 0;
+    for (let r = -1; r < rows; r++) {
+      for (let c = -1; c < cols; c++) {
+        const s = i * 7 + 3;
+        const w = base * (0.82 + rand(s) * 0.5);
+        const left = c * base * 0.86 + (rand(s + 1) - 0.5) * base * 0.7;
+        const top = r * base * 1.5 * 0.82 + (rand(s + 2) - 0.5) * base * 0.9;
+        const rot = (rand(s + 3) - 0.5) * 14;
+        out.push({
+          src: posters[i % posters.length],
+          left,
+          top,
+          w,
+          rot,
+          z: Math.floor(rand(s + 4) * 10)
+        });
+        i++;
+      }
+    }
+    tiles = out;
+  }
 
   onMount(() => {
     if (posters.length === 0) preloadPosters();
-    return trendingPosters.subscribe((p) => {
-      if (p.length) posters = p;
+    const unsub = trendingPosters.subscribe((p) => {
+      if (p.length) {
+        posters = p;
+        build();
+      }
     });
+    build();
+    let t: ReturnType<typeof setTimeout>;
+    const onResize = () => {
+      clearTimeout(t);
+      t = setTimeout(build, 200);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      unsub();
+    };
   });
-
-  // Repeat to fill a generous grid without leaving gaps.
-  let tiles = $derived(posters.length ? Array.from({ length: 28 }, (_, i) => posters[i % posters.length]) : []);
 </script>
 
-<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-  {#if tiles.length}
-    <div class="poster-grid">
-      {#each tiles as src, i (i)}
-        <img {src} alt="" loading="lazy" decoding="async" />
-      {/each}
-    </div>
-  {/if}
-  <!-- Darken + vignette so foreground stays readable, but posters stay visible. -->
-  <div class="absolute inset-0 bg-[var(--color-bg)]/55"></div>
+<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+  <div class="wall">
+    {#each tiles as tile (tile.left + ':' + tile.top)}
+      <img
+        src={tile.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        style="left:{tile.left}px; top:{tile.top}px; width:{tile.w}px; transform: rotate({tile.rot}deg); z-index:{tile.z};"
+      />
+    {/each}
+  </div>
+  <!-- Darken + vignette so foreground stays readable, posters still visible. -->
+  <div class="absolute inset-0 bg-[var(--color-bg)]/60"></div>
   <div
     class="absolute inset-0"
-    style="background: radial-gradient(125% 95% at 50% 35%, transparent 0%, color-mix(in oklab, var(--color-bg) 85%, transparent) 95%);"
+    style="background: radial-gradient(130% 100% at 50% 40%, transparent 0%, color-mix(in oklab, var(--color-bg) 88%, transparent) 96%);"
   ></div>
 </div>
 
 <style>
-  .poster-grid {
+  .wall {
     position: absolute;
-    inset: -6%;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    grid-auto-rows: 1fr;
-    gap: 8px;
-    opacity: 0.4;
-    filter: blur(1px) saturate(115%);
-    transform: rotate(-4deg) scale(1.2);
+    inset: 0;
+    opacity: 0.5;
+    filter: saturate(108%);
   }
-  .poster-grid img {
-    width: 100%;
-    height: 100%;
+  .wall img {
+    position: absolute;
     aspect-ratio: 2 / 3;
     object-fit: cover;
-    border-radius: 10px;
-  }
-  @media (min-width: 768px) {
-    .poster-grid {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    }
+    border-radius: 6px;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.7);
   }
 </style>
