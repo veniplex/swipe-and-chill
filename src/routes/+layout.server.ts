@@ -13,7 +13,10 @@ export const load: LayoutServerLoad = async ({ locals }) => {
             (user.user_metadata?.name as string) ||
             user.email?.split('@')[0] ||
             'You',
-          avatarUrl: (user.user_metadata?.avatar_url as string) ?? null
+          avatarUrl:
+            (user.user_metadata?.avatar_url as string) ||
+            (user.user_metadata?.picture as string) ||
+            null
         }
       : null
   };

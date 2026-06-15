@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade } from 'svelte/transition';
-  import { t, locale } from '$lib/i18n';
-  import { config } from '$lib/config';
+  import { t } from '$lib/i18n';
+  import { fetchDetail, getCachedDetail, type ItemDetail } from '$lib/stores/detailCache';
 
   interface MinimalItem {
     id: number;
@@ -11,36 +11,26 @@
     posterUrl: string | null;
     matchScore?: number;
   }
-  interface Detail {
-    title: string;
-    overview: string;
-    posterUrl: string | null;
-    backdropUrl: string | null;
-    year: number | null;
-    rating: number;
-    runtime: number | null;
-    genres: string[];
-    providers: { id: number; name: string; logo: string | null }[];
-    tmdbUrl: string;
-  }
   interface Props {
     item: MinimalItem;
+    showScore?: boolean;
     onclose: () => void;
   }
-  let { item, onclose }: Props = $props();
+  let { item, showScore = true, onclose }: Props = $props();
 
-  let detail = $state<Detail | null>(null);
+  // Use the prefetched detail immediately when available (instant open).
+  let detail = $state<ItemDetail | null>(null);
   let loading = $state(true);
 
   onMount(async () => {
-    try {
-      const res = await fetch(`/api/tmdb/detail?type=${item.mediaType}&id=${item.id}&lang=${$locale}&region=${config.defaultRegion}`);
-      if (res.ok) detail = await res.json();
-    } catch {
-      detail = null;
-    } finally {
+    const cached = getCachedDetail(item.mediaType, item.id);
+    if (cached) {
+      detail = cached;
       loading = false;
+      return;
     }
+    detail = await fetchDetail(item.mediaType, item.id);
+    loading = false;
   });
 
   let runtimeLabel = $derived(detail?.runtime ? `${detail.runtime} min` : null);
@@ -77,7 +67,7 @@
       >
         ✕
       </button>
-      {#if item.matchScore != null}
+      {#if showScore && item.matchScore != null}
         <div class="absolute left-4 bottom-3 rounded-full bg-black/70 px-3 py-1.5 text-sm font-bold backdrop-blur">
           <span class="text-[var(--color-match)]">{item.matchScore}%</span> Match
         </div>

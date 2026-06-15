@@ -34,10 +34,14 @@
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    /* Stop horizontal/vertical drags from triggering back-forward nav or
+       pull-to-refresh on mobile while swiping cards. */
+    overscroll-behavior: none;
   }
 
   body {
     min-height: 100dvh;
+    overscroll-behavior: none;
     font-family: var(--font-sans);
     background:
       radial-gradient(1200px 800px at 50% -10%, rgba(255, 61, 113, 0.12), transparent 60%),
