@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { t, locale } from '$lib/i18n';
+  import { t } from '$lib/i18n';
   import type { ResultCard } from '$lib/types';
+  import CardContent from '$lib/components/CardContent.svelte';
 
   type Decision = 'match' | 'skip' | 'hide';
 
@@ -15,8 +16,9 @@
   let y = $state(0);
   let dragging = $state(false);
   let leaving = $state(false);
+  let expanded = $state(false);
   let start = { x: 0, y: 0 };
-  let pointerId: number | null = null;
+  let downAt = 0;
 
   const THRESHOLD = 110;
 
@@ -35,9 +37,9 @@
   let rot = $derived(x / 18);
 
   function down(e: PointerEvent) {
-    if (!interactive || leaving) return;
+    if (!interactive || leaving || expanded) return;
     dragging = true;
-    pointerId = e.pointerId;
+    downAt = Date.now();
     start = { x: e.clientX - x, y: e.clientY - y };
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   }
@@ -49,6 +51,14 @@
   function up() {
     if (!dragging) return;
     dragging = false;
+    const moved = Math.hypot(x, y);
+    // Quick tap with little movement → toggle the detail view.
+    if (moved < 8 && Date.now() - downAt < 250) {
+      expanded = true;
+      x = 0;
+      y = 0;
+      return;
+    }
     if (y < -THRESHOLD && Math.abs(y) > Math.abs(x)) fling('hide');
     else if (x > THRESHOLD) fling('match');
     else if (x < -THRESHOLD) fling('skip');
@@ -79,29 +89,10 @@
   role="group"
   aria-label={card.title}
 >
-  <div class="relative h-full w-full overflow-hidden rounded-[var(--radius-card)]">
-    {#if card.posterUrl}
-      <img
-        src={card.posterUrl}
-        alt={card.title}
-        class="h-full w-full object-cover"
-        draggable="false"
-        loading="eager"
-      />
-    {:else}
-      <div class="flex h-full w-full items-center justify-center bg-[var(--color-surface-2)] text-5xl">🎬</div>
-    {/if}
+  <CardContent {card} {expanded} />
 
-    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-
-    <!-- Match score -->
-    <div
-      class="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1.5 text-sm font-bold backdrop-blur"
-    >
-      <span class="text-[var(--color-match)]">{card.matchScore}%</span> Match
-    </div>
-
-    <!-- Intent labels -->
+  <!-- Intent labels (hidden while reading details) -->
+  {#if !expanded}
     <div
       class="pointer-events-none absolute left-4 top-5 rotate-[-12deg] rounded-xl border-4 px-4 py-1 text-2xl font-black uppercase transition-opacity"
       style="border-color: var(--color-match); color: var(--color-match); opacity: {intent === 'match' ? 1 : 0}"
@@ -120,23 +111,18 @@
     >
       {$t('swipe.hide')}
     </div>
+  {/if}
 
-    <!-- Info -->
-    <div class="absolute inset-x-0 bottom-0 p-5">
-      <div class="mb-1 flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
-        <span class="rounded bg-white/15 px-1.5 py-0.5 uppercase">
-          {card.mediaType === 'movie' ? $t('pref.media.movie') : $t('pref.media.tv')}
-        </span>
-        {#if card.year}<span>{card.year}</span>{/if}
-        <span>★ {card.rating.toFixed(1)}</span>
-      </div>
-      <h2 class="text-2xl font-extrabold leading-tight">{card.title}</h2>
-      {#if card.genres.length}
-        <p class="mt-1 text-sm text-[var(--color-brand-2)]">{card.genres.join(' · ')}</p>
-      {/if}
-      <p class="mt-2 line-clamp-3 text-sm text-[var(--color-muted)]">{card.overview}</p>
-    </div>
-  </div>
+  {#if expanded}
+    <button
+      type="button"
+      aria-label="Close details"
+      onclick={() => (expanded = false)}
+      class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg backdrop-blur active:scale-90"
+    >
+      ✕
+    </button>
+  {/if}
 </div>
 
 <style>

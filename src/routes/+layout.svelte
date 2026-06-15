@@ -31,8 +31,10 @@
     return () => subscription.unsubscribe();
   });
 
-  // Hide the top bar inside the immersive swipe view for a fullscreen feel.
-  let immersive = $derived($page.url.pathname.startsWith('/match'));
+  // Hide the top bar inside immersive views (swipe + match result) for fullscreen.
+  let immersive = $derived(
+    $page.url.pathname.startsWith('/match') || $page.url.pathname.startsWith('/result')
+  );
 </script>
 
 {#if !immersive}

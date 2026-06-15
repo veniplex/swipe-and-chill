@@ -1,13 +1,31 @@
 /**
  * Local hidden-title store backed by localStorage (guest play). Permanent hides
- * never expire; temporary hides drop off after 24h. For logged-in users these
- * mirror to Supabase elsewhere, but local storage keeps guests fully functional.
+ * never expire; temporary hides drop off after 24h. Stores full metadata
+ * (title + poster) so settings can render real cards. For logged-in users the
+ * id/type are mirrored to Supabase.
  */
 import { browser } from '$app/environment';
 import { get } from 'svelte/store';
 import { hiddenKey, type HiddenSets } from '$lib/matching/filters';
 import { getSupabase } from '$lib/supabase/client';
 import { currentUser } from '$lib/stores/auth';
+
+const PERM_KEY = 'sc:hidden:permanent';
+const TEMP_KEY = 'sc:hidden:temporary';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface HiddenItem {
+  id: number;
+  mediaType: 'movie' | 'tv';
+  title: string;
+  posterUrl: string | null;
+}
+type PermEntry = HiddenItem;
+type TempEntry = HiddenItem & { expires: number };
+
+export const itemKey = (i: { mediaType: 'movie' | 'tv'; id: number }) => hiddenKey(i.mediaType, i.id);
+export const tmdbUrlFor = (i: { mediaType: 'movie' | 'tv'; id: number }) =>
+  `https://www.themoviedb.org/${i.mediaType}/${i.id}`;
 
 // Best-effort mirror to Supabase for logged-in users so hides follow the account.
 function mirror(table: 'hidden_items' | 'temporary_hidden_items', mediaType: 'movie' | 'tv', id: number) {
@@ -19,60 +37,73 @@ function mirror(table: 'hidden_items' | 'temporary_hidden_items', mediaType: 'mo
     .then(undefined, () => {});
 }
 
-const PERM_KEY = 'sc:hidden:permanent';
-const TEMP_KEY = 'sc:hidden:temporary';
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-type TempEntry = { key: string; expires: number };
-
-function readPerm(): string[] {
-  if (!browser) return [];
+// Parse + migrate legacy string entries ("movie:123") into objects.
+function migrate(raw: string | null): HiddenItem[] {
+  if (!raw) return [];
   try {
-    return JSON.parse(localStorage.getItem(PERM_KEY) || '[]');
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .map((e): HiddenItem | null => {
+        if (typeof e === 'string') {
+          const [mediaType, id] = e.split(':');
+          if (mediaType !== 'movie' && mediaType !== 'tv') return null;
+          return { id: Number(id), mediaType, title: e, posterUrl: null };
+        }
+        if (e && typeof e === 'object' && 'id' in e && 'mediaType' in e) return e as HiddenItem;
+        return null;
+      })
+      .filter((x): x is HiddenItem => Boolean(x));
   } catch {
     return [];
   }
+}
+
+function readPerm(): PermEntry[] {
+  if (!browser) return [];
+  return migrate(localStorage.getItem(PERM_KEY));
 }
 
 function readTemp(): TempEntry[] {
   if (!browser) return [];
-  try {
-    const all: TempEntry[] = JSON.parse(localStorage.getItem(TEMP_KEY) || '[]');
-    const now = Date.now();
-    const live = all.filter((e) => e.expires > now);
-    if (live.length !== all.length) localStorage.setItem(TEMP_KEY, JSON.stringify(live));
-    return live;
-  } catch {
-    return [];
-  }
+  const all = migrate(localStorage.getItem(TEMP_KEY)) as TempEntry[];
+  const now = Date.now();
+  const live = all.filter((e) => (e.expires ?? 0) > now);
+  if (live.length !== all.length) localStorage.setItem(TEMP_KEY, JSON.stringify(live));
+  return live;
 }
 
 export function getHiddenSets(): HiddenSets {
   return {
-    permanent: new Set(readPerm()),
-    temporary: new Set(readTemp().map((e) => e.key))
+    permanent: new Set(readPerm().map(itemKey)),
+    temporary: new Set(readTemp().map(itemKey))
   };
 }
 
-export function hidePermanent(mediaType: 'movie' | 'tv', id: number) {
+export function hidePermanent(item: HiddenItem) {
   if (!browser) return;
-  const set = new Set(readPerm());
-  set.add(hiddenKey(mediaType, id));
-  localStorage.setItem(PERM_KEY, JSON.stringify([...set]));
-  mirror('hidden_items', mediaType, id);
+  const list = readPerm().filter((e) => itemKey(e) !== itemKey(item));
+  list.push(item);
+  localStorage.setItem(PERM_KEY, JSON.stringify(list));
+  mirror('hidden_items', item.mediaType, item.id);
 }
 
-export function hideTemporary(mediaType: 'movie' | 'tv', id: number) {
+export function hideTemporary(item: HiddenItem) {
   if (!browser) return;
-  const entries = readTemp();
-  entries.push({ key: hiddenKey(mediaType, id), expires: Date.now() + DAY_MS });
-  localStorage.setItem(TEMP_KEY, JSON.stringify(entries));
-  mirror('temporary_hidden_items', mediaType, id);
+  const list = readTemp().filter((e) => itemKey(e) !== itemKey(item));
+  list.push({ ...item, expires: Date.now() + DAY_MS });
+  localStorage.setItem(TEMP_KEY, JSON.stringify(list));
+  mirror('temporary_hidden_items', item.mediaType, item.id);
 }
 
 export function unhidePermanent(key: string) {
   if (!browser) return;
-  localStorage.setItem(PERM_KEY, JSON.stringify(readPerm().filter((k) => k !== key)));
+  localStorage.setItem(PERM_KEY, JSON.stringify(readPerm().filter((e) => itemKey(e) !== key)));
+}
+
+export function clearPermanent() {
+  if (!browser) return;
+  localStorage.removeItem(PERM_KEY);
 }
 
 export function clearTemporary() {
@@ -80,6 +111,10 @@ export function clearTemporary() {
   localStorage.removeItem(TEMP_KEY);
 }
 
-export function listPermanent(): string[] {
+export function listPermanent(): HiddenItem[] {
   return readPerm();
+}
+
+export function listTemporary(): HiddenItem[] {
+  return readTemp();
 }
