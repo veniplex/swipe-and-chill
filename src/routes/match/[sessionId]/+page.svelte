@@ -237,19 +237,19 @@
     </div>
   {:else if phase === 'wizard'}
     <div class="mx-auto max-w-2xl">
-      {#if game.playerCount > 1}
-        <div class="pt-3 text-center text-sm font-semibold text-[var(--color-brand-2)]">
-          {$t('pref.player.turn', { i: playerIndex + 1 })}
-        </div>
-      {/if}
       {#key playerIndex}
-        <PreferenceWizard bind:prefs={game.preferences[playerIndex]} oncomplete={wizardComplete} onback={wizardBack} />
+        <PreferenceWizard
+          bind:prefs={game.preferences[playerIndex]}
+          playerLabel={game.playerCount > 1 ? $t('pref.player.turn', { i: playerIndex + 1 }) : null}
+          oncomplete={wizardComplete}
+          onback={wizardBack}
+        />
       {/key}
     </div>
   {:else if phase === 'loading'}
     <LoadingCarousel />
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex min-h-[calc(100dvh-1rem)] max-w-md flex-col py-2">
+    <div class="mx-auto flex h-[100dvh] w-full max-w-md flex-col px-1 py-2">
       <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
     </div>
   {:else if phase === 'error'}

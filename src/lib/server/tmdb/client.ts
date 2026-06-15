@@ -88,6 +88,14 @@ export function getDetail(mediaType: 'movie' | 'tv', id: number, language: strin
   return tmdb<TmdbDetail>(`/${mediaType}/${id}`, { language });
 }
 
+/** Full detail plus this region's flatrate watch providers in one request. */
+export function getDetailWithProviders(mediaType: 'movie' | 'tv', id: number, language: string) {
+  return tmdb<TmdbDetail & { 'watch/providers'?: { results: Record<string, { flatrate?: { provider_id: number; provider_name: string; logo_path: string | null }[] }> } }>(
+    `/${mediaType}/${id}`,
+    { language, append_to_response: 'watch/providers' }
+  );
+}
+
 export function getProviders(mediaType: 'movie' | 'tv', region: string, language: string) {
   return tmdb<TmdbProvidersResponse>(`/watch/providers/${mediaType}`, {
     watch_region: region,

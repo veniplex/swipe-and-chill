@@ -11,12 +11,12 @@
     clearPermanent,
     clearTemporary,
     itemKey,
-    tmdbUrlFor,
     type HiddenItem
   } from '$lib/stores/hidden';
   import type { ResultCard } from '$lib/types';
   import Button from '$lib/components/ui/Button.svelte';
   import ProviderPicker from '$lib/components/preferences/ProviderPicker.svelte';
+  import DetailSheet from '$lib/components/DetailSheet.svelte';
 
   interface MatchRow {
     id: string;
@@ -31,6 +31,7 @@
   let history = $state<MatchRow[]>([]);
   let permanentHidden = $state<HiddenItem[]>([]);
   let tempHidden = $state<HiddenItem[]>([]);
+  let detail = $state<HiddenItem | null>(null);
   let ready = $state(false); // guards auto-save effects until initial load done
 
   onMount(async () => {
@@ -253,22 +254,26 @@
   </div>
 </section>
 
+{#if detail}
+  <DetailSheet item={detail} onclose={() => (detail = null)} />
+{/if}
+
 {#snippet posterGrid(items: HiddenItem[], onRemove: ((i: HiddenItem) => void) | null)}
   <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
     {#each items as it (itemKey(it))}
       <div class="group relative">
-        <a
-          href={tmdbUrlFor(it)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="block overflow-hidden rounded-xl border border-[var(--color-border)]"
+        <button
+          type="button"
+          onclick={() => (detail = it)}
+          aria-label={it.title}
+          class="block w-full overflow-hidden rounded-xl border border-[var(--color-border)] transition-transform active:scale-95"
         >
           {#if it.posterUrl}
             <img src={it.posterUrl} alt={it.title} class="aspect-[2/3] w-full object-cover" loading="lazy" />
           {:else}
             <div class="flex aspect-[2/3] items-center justify-center bg-[var(--color-surface-2)] text-2xl">🎬</div>
           {/if}
-        </a>
+        </button>
         <p class="mt-1 truncate text-[11px] text-[var(--color-muted)]">{it.title}</p>
         {#if onRemove}
           <button
