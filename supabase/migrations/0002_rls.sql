@@ -1,0 +1,71 @@
+-- Row Level Security policies (spec §16).
+-- Rooms + their child tables are readable by anyone holding the code (public
+-- play with anonymous guests); trusted writes for orchestration go through the
+-- service-role key on the server, which bypasses RLS.
+
+alter table public.profiles enable row level security;
+alter table public.user_streaming_providers enable row level security;
+alter table public.rooms enable row level security;
+alter table public.room_participants enable row level security;
+alter table public.game_sessions enable row level security;
+alter table public.preferences enable row level security;
+alter table public.swipes enable row level security;
+alter table public.matches enable row level security;
+alter table public.hidden_items enable row level security;
+alter table public.temporary_hidden_items enable row level security;
+
+-- profiles: owner-only
+create policy "profiles_select_own" on public.profiles
+  for select using (auth.uid () = id);
+create policy "profiles_upsert_own" on public.profiles
+  for insert with check (auth.uid () = id);
+create policy "profiles_update_own" on public.profiles
+  for update using (auth.uid () = id);
+
+-- user_streaming_providers: owner-only
+create policy "usp_all_own" on public.user_streaming_providers
+  for all using (auth.uid () = user_id) with check (auth.uid () = user_id);
+
+-- matches: owner-only
+create policy "matches_select_own" on public.matches
+  for select using (auth.uid () = owner_id);
+create policy "matches_insert_own" on public.matches
+  for insert with check (auth.uid () = owner_id);
+create policy "matches_delete_own" on public.matches
+  for delete using (auth.uid () = owner_id);
+
+-- hidden_items / temporary_hidden_items: owner-only
+create policy "hidden_all_own" on public.hidden_items
+  for all using (auth.uid () = user_id) with check (auth.uid () = user_id);
+create policy "temp_hidden_all_own" on public.temporary_hidden_items
+  for all using (auth.uid () = user_id) with check (auth.uid () = user_id);
+
+-- rooms: anyone may read (join via code). Writes happen server-side (service role).
+create policy "rooms_select_all" on public.rooms
+  for select using (true);
+
+-- room_participants: readable by anyone; a participant may update/delete their
+-- own row (e.g. set display name, leave). Inserts go through the server.
+create policy "rp_select_all" on public.room_participants
+  for select using (true);
+create policy "rp_update_self" on public.room_participants
+  for update using (user_id is null or auth.uid () = user_id);
+create policy "rp_delete_self" on public.room_participants
+  for delete using (user_id is null or auth.uid () = user_id);
+
+-- game_sessions / preferences / swipes: readable by anyone in the room context;
+-- preferences + swipes are inserted/updated by participants for realtime play.
+create policy "gs_select_all" on public.game_sessions
+  for select using (true);
+
+create policy "pref_select_all" on public.preferences
+  for select using (true);
+create policy "pref_insert_all" on public.preferences
+  for insert with check (true);
+create policy "pref_update_all" on public.preferences
+  for update using (true);
+
+create policy "swipes_select_all" on public.swipes
+  for select using (true);
+create policy "swipes_insert_all" on public.swipes
+  for insert with check (true);

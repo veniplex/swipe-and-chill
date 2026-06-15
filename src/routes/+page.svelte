@@ -3,6 +3,8 @@
   import { t } from '$lib/i18n';
   import { config } from '$lib/config';
   import { createLocalGame } from '$lib/stores/localGame';
+  import { getParticipantToken, getGuestName, setHostToken } from '$lib/stores/guest';
+  import { currentUser } from '$lib/stores/auth';
   import { supabaseEnabled } from '$lib/supabase/client';
   import Button from '$lib/components/ui/Button.svelte';
   import GitHubStars from '$lib/components/GitHubStars.svelte';
@@ -21,9 +23,18 @@
   async function createRoom() {
     creating = true;
     try {
-      const res = await fetch('/api/room/create', { method: 'POST' });
+      const hostToken = getParticipantToken();
+      const res = await fetch('/api/room/create', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          hostToken,
+          displayName: $currentUser?.username || getGuestName() || 'Host'
+        })
+      });
       if (!res.ok) throw new Error('create failed');
       const { code } = await res.json();
+      setHostToken(code, hostToken);
       goto(`/room/${code}`);
     } catch {
       creating = false;
