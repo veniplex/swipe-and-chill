@@ -116,7 +116,7 @@
   ];
 </script>
 
-<div class="flex min-h-[100dvh] flex-col">
+<div class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col">
   <!-- Progress + prominent player turn -->
   <div class="pt-3">
     <div class="mb-2 flex items-center justify-between text-xs text-[var(--color-faint)]">

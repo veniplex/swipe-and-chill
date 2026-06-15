@@ -4,22 +4,45 @@
   import { trendingPosters, preloadPosters, getPosters } from '$lib/stores/posters';
 
   let posters = $state<string[]>(getPosters());
+  let track = $state<HTMLDivElement | null>(null);
+
+  // Duplicate the list so the strip loops seamlessly.
+  let strip = $derived([...posters, ...posters]);
 
   onMount(() => {
     if (posters.length === 0) preloadPosters();
     const unsub = trendingPosters.subscribe((p) => {
       if (p.length) posters = p.slice(0, 10);
     });
-    return unsub;
-  });
 
-  // Duplicate the list so the marquee loops seamlessly.
-  let strip = $derived([...posters, ...posters]);
+    // Drive the marquee with rAF — robust against the global reduced-motion CSS
+    // override and any keyframe-scoping quirks, so it always visibly moves.
+    let raf = 0;
+    let pos = 0;
+    let last = 0;
+    const speed = 55; // px per second
+    const frame = (now: number) => {
+      if (last) {
+        pos -= (speed * (now - last)) / 1000;
+        const half = track ? track.scrollWidth / 2 : 0;
+        if (half && pos <= -half) pos += half;
+        if (track) track.style.transform = `translate3d(${pos}px, 0, 0)`;
+      }
+      last = now;
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      unsub();
+    };
+  });
 </script>
 
 <div class="flex h-full flex-col items-center justify-center overflow-hidden">
   <div class="marquee" aria-hidden="true">
-    <div class="track">
+    <div class="track" bind:this={track}>
       {#if posters.length}
         {#each strip as src, i (i)}
           <div class="poster">
@@ -34,7 +57,7 @@
     </div>
   </div>
 
-  <p class="mt-10 animate-pulse text-lg font-semibold text-[var(--color-muted)]">
+  <p class="mt-10 text-lg font-semibold text-[var(--color-muted)]">
     {$t('loading.title')}
   </p>
 </div>
@@ -53,7 +76,7 @@
     height: 100%;
     width: max-content;
     align-items: center;
-    animation: marquee 26s linear infinite;
+    will-change: transform;
   }
   .poster {
     flex: 0 0 auto;
@@ -69,18 +92,5 @@
     height: 100%;
     object-fit: cover;
     display: block;
-  }
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track {
-      animation: none;
-    }
   }
 </style>

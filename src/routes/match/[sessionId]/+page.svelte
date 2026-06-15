@@ -145,7 +145,8 @@
     phase = 'loading';
     const hidden = getHiddenSets();
     try {
-      // Keep the cinematic loading carousel visible for at least 3s.
+      // Show the loading carousel for real load time, with a short floor so it
+      // doesn't flash on fast responses.
       const [res] = await Promise.all([
         fetch('/api/match/results', {
           method: 'POST',
@@ -157,7 +158,7 @@
             locale: $locale
           })
         }),
-        delay(3000)
+        delay(1500)
       ]);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
