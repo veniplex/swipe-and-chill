@@ -69,16 +69,7 @@
 <svelte:head><title>Swipe&Chill — {game?.finalMatch ? "It's a Match!" : 'Result'}</title></svelte:head>
 
 {#if game}
-  <!-- Home button (TopBar is hidden on this immersive route) -->
-  <a
-    href="/"
-    aria-label={$t('common.home')}
-    class="fixed left-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full glass text-lg transition-transform active:scale-90"
-  >
-    ←
-  </a>
-
-  <section class="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center py-6">
+  <section class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-md flex-col justify-center py-6">
     {#if game.finalMatch}
       {@const m = game.finalMatch}
       <h1 class="mb-5 text-center text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
@@ -89,7 +80,7 @@
         class="relative mx-auto aspect-[2/3] max-h-[62vh] w-full transition-transform active:scale-[0.99]"
         aria-label={m.title}
       >
-        <CardContent card={m} />
+        <CardContent card={m} showScore={!game.surprise} />
       </button>
 
       <div class="mx-auto mt-7 w-full space-y-3">
@@ -108,9 +99,11 @@
               {#if m.posterUrl}
                 <img src={m.posterUrl} alt={m.title} class="h-full w-full object-cover" loading="lazy" />
               {/if}
-              <span class="absolute right-1.5 top-1.5 rounded-full bg-black/70 px-2 py-0.5 text-xs font-bold text-[var(--color-match)]"
-                >{m.matchScore}%</span
-              >
+              {#if !game.surprise}
+                <span class="absolute right-1.5 top-1.5 rounded-full bg-black/70 px-2 py-0.5 text-xs font-bold text-[var(--color-match)]"
+                  >{m.matchScore}%</span
+                >
+              {/if}
             </div>
             <p class="mt-1.5 truncate text-xs font-medium">{m.title}</p>
           </button>
@@ -122,6 +115,6 @@
   </section>
 
   {#if detail}
-    <DetailSheet item={detail} onclose={() => (detail = null)} />
+    <DetailSheet item={detail} showScore={!game.surprise} onclose={() => (detail = null)} />
   {/if}
 {/if}

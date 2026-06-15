@@ -67,18 +67,36 @@ in **all** Vercel environments (Production, Preview, Development).
 
 ## Supabase
 
-Apply the SQL migrations in [`supabase/migrations`](./supabase/migrations):
+Apply the single consolidated migration on a fresh database:
 
 ```bash
-supabase db push   # or paste the files into the SQL editor, in order
+supabase db push   # or paste supabase/migrations/0001_init.sql into the SQL editor
 ```
 
-`0001_init.sql` creates the schema, triggers (auto profile on signup, expiry
-cleanup) and indexes; `0002_rls.sql` enables Row Level Security. Rooms expire
-after 24h — schedule `select public.cleanup_expired();` via pg_cron.
+`0001_init.sql` creates the schema + indexes, triggers (auto profile on signup,
+expiry cleanup), Row Level Security policies, **and the table GRANTs** the API
+roles need. The GRANTs are essential — without them every request fails with
+`permission denied for table …` (a privilege error, not RLS) for both the
+service-role/secret key and authenticated users.
 
+Rooms expire after 24h — schedule `select public.cleanup_expired();` via pg_cron.
 Configure Google as an auth provider and add `<site>/auth/callback` as a redirect
 URL.
+
+### Auto-applying migrations
+
+`.github/workflows/supabase-migrations.yml` runs `supabase db push` on every push
+to `main` that touches `supabase/migrations/**`. Add two repo secrets:
+
+- `SUPABASE_ACCESS_TOKEN` — a personal access token (Account → Access Tokens)
+- `SUPABASE_DB_PASSWORD` — the project's database password
+
+(The project ref `ghyvtfotlypkgcgeqlab` is set in the workflow.)
+
+## PWA & icons
+
+The app is installable (`static/manifest.webmanifest` + `src/service-worker.ts`).
+Regenerate the icon set with `node scripts/gen-icons.mjs`.
 
 ## Matching engine
 

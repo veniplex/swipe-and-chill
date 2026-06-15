@@ -8,11 +8,13 @@
     listPermanent,
     listTemporary,
     unhidePermanent,
+    unhideTemporary,
     clearPermanent,
     clearTemporary,
     itemKey,
     type HiddenItem
   } from '$lib/stores/hidden';
+  import { toast } from '$lib/stores/toast';
   import type { ResultCard } from '$lib/types';
   import Button from '$lib/components/ui/Button.svelte';
   import ProviderPicker from '$lib/components/preferences/ProviderPicker.svelte';
@@ -58,6 +60,11 @@
     tempHidden = listTemporary();
   }
 
+  function saved(error: unknown) {
+    if (error) toast.error($t('settings.saveError'));
+    else toast.success($t('settings.saved'));
+  }
+
   // ---- Instant save (no save buttons) ----
   let usernameTimer: ReturnType<typeof setTimeout>;
   function onUsername() {
@@ -65,7 +72,10 @@
     clearTimeout(usernameTimer);
     usernameTimer = setTimeout(async () => {
       const sb = getSupabase();
-      if (sb && $currentUser) await sb.from('profiles').upsert({ id: $currentUser.id, username });
+      if (sb && $currentUser) {
+        const { error } = await sb.from('profiles').upsert({ id: $currentUser.id, username });
+        saved(error);
+      }
     }, 600);
   }
 
@@ -76,30 +86,44 @@
     const sb = getSupabase();
     if (!sb || !$currentUser) return;
     void (async () => {
-      await sb.from('user_streaming_providers').delete().eq('user_id', $currentUser!.id);
+      const del = await sb.from('user_streaming_providers').delete().eq('user_id', $currentUser!.id);
+      let insErr = null;
       if (ids.length) {
-        await sb
+        const { error } = await sb
           .from('user_streaming_providers')
           .insert(ids.map((id) => ({ user_id: $currentUser!.id, provider_id: id, region: config.defaultRegion })));
+        insErr = error;
       }
+      saved(del.error || insErr);
     })();
   });
 
   async function changeLanguage(l: 'de' | 'en') {
     setLocale(l);
     const sb = getSupabase();
-    if (sb && $currentUser) await sb.from('profiles').upsert({ id: $currentUser.id, language: l });
+    if (sb && $currentUser) {
+      const { error } = await sb.from('profiles').upsert({ id: $currentUser.id, language: l });
+      saved(error);
+    }
   }
 
   async function deleteMatch(id: string) {
     const sb = getSupabase();
     if (!sb) return;
-    await sb.from('matches').delete().eq('id', id);
+    const { error } = await sb.from('matches').delete().eq('id', id);
+    if (error) {
+      toast.error($t('settings.saveError'));
+      return;
+    }
     history = history.filter((h) => h.id !== id);
   }
 
   function removeHidden(item: HiddenItem) {
     unhidePermanent(itemKey(item));
+    refreshHidden();
+  }
+  function removeTemp(item: HiddenItem) {
+    unhideTemporary(itemKey(item));
     refreshHidden();
   }
   function clearAllPermanent() {
@@ -235,7 +259,7 @@
         </Button>
       </div>
       {#if tempHidden.length}
-        {@render posterGrid(tempHidden, null)}
+        {@render posterGrid(tempHidden, removeTemp)}
       {/if}
     </div>
 
@@ -278,9 +302,9 @@
         {#if onRemove}
           <button
             type="button"
-            aria-label="Remove"
+            aria-label={$t('common.delete')}
             onclick={() => onRemove(it)}
-            class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs opacity-0 transition-opacity group-hover:opacity-100"
+            class="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/70 text-sm backdrop-blur transition-transform active:scale-90"
           >
             ✕
           </button>

@@ -37,6 +37,18 @@ function mirror(table: 'hidden_items' | 'temporary_hidden_items', mediaType: 'mo
     .then(undefined, () => {});
 }
 
+function unmirror(table: 'hidden_items' | 'temporary_hidden_items', mediaType: 'movie' | 'tv', id: number) {
+  const user = get(currentUser);
+  const sb = getSupabase();
+  if (!user || !sb) return;
+  sb.from(table)
+    .delete()
+    .eq('user_id', user.id)
+    .eq('tmdb_id', id)
+    .eq('media_type', mediaType)
+    .then(undefined, () => {});
+}
+
 // Parse + migrate legacy string entries ("movie:123") into objects.
 function migrate(raw: string | null): HiddenItem[] {
   if (!raw) return [];
@@ -98,7 +110,16 @@ export function hideTemporary(item: HiddenItem) {
 
 export function unhidePermanent(key: string) {
   if (!browser) return;
+  const entry = readPerm().find((e) => itemKey(e) === key);
   localStorage.setItem(PERM_KEY, JSON.stringify(readPerm().filter((e) => itemKey(e) !== key)));
+  if (entry) unmirror('hidden_items', entry.mediaType, entry.id);
+}
+
+export function unhideTemporary(key: string) {
+  if (!browser) return;
+  const entry = readTemp().find((e) => itemKey(e) === key);
+  localStorage.setItem(TEMP_KEY, JSON.stringify(readTemp().filter((e) => itemKey(e) !== key)));
+  if (entry) unmirror('temporary_hidden_items', entry.mediaType, entry.id);
 }
 
 export function clearPermanent() {

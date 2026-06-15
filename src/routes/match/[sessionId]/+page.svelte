@@ -130,21 +130,27 @@
     beginFlow();
   }
 
+  const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
   async function loadResults() {
     if (!game) return;
     phase = 'loading';
     const hidden = getHiddenSets();
     try {
-      const res = await fetch('/api/match/results', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          preferences: game.preferences,
-          filters: game.filters,
-          hidden: { permanent: [...hidden.permanent], temporary: [...hidden.temporary] },
-          locale: $locale
-        })
-      });
+      // Keep the cinematic loading carousel visible for at least 3s.
+      const [res] = await Promise.all([
+        fetch('/api/match/results', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            preferences: game.preferences,
+            filters: game.filters,
+            hidden: { permanent: [...hidden.permanent], temporary: [...hidden.temporary] },
+            locale: $locale
+          })
+        }),
+        delay(3000)
+      ]);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       cards = data.results ?? [];
@@ -249,8 +255,8 @@
   {:else if phase === 'loading'}
     <LoadingCarousel />
   {:else if phase === 'swipe'}
-    <div class="mx-auto flex h-[100dvh] w-full max-w-md flex-col px-1 py-2">
-      <SwipeDeck {cards} ondecision={onDecision} onempty={onEmpty} />
+    <div class="mx-auto flex h-[calc(100dvh-3.5rem)] w-full max-w-md flex-col overflow-hidden px-1 py-2">
+      <SwipeDeck {cards} showScore={!game.surprise} ondecision={onDecision} onempty={onEmpty} />
     </div>
   {:else if phase === 'error'}
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">

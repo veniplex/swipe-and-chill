@@ -1,13 +1,14 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
   import { invalidateAll } from '$app/navigation';
   import { injectAnalytics } from '@vercel/analytics/sveltekit';
   import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
   import { currentUser } from '$lib/stores/auth';
   import { getSupabase } from '$lib/supabase/client';
+  import { preloadPosters } from '$lib/stores/posters';
   import TopBar from '$lib/components/TopBar.svelte';
+  import Toast from '$lib/components/Toast.svelte';
 
   let { data, children } = $props();
 
@@ -20,6 +21,7 @@
   });
 
   onMount(() => {
+    preloadPosters();
     const sb = getSupabase();
     if (!sb) return;
     const {
@@ -30,17 +32,13 @@
     });
     return () => subscription.unsubscribe();
   });
-
-  // Hide the top bar inside immersive views (swipe + match result) for fullscreen.
-  let immersive = $derived(
-    $page.url.pathname.startsWith('/match') || $page.url.pathname.startsWith('/result')
-  );
 </script>
 
-{#if !immersive}
-  <TopBar />
-{/if}
+<!-- Nav bar is always visible so there is always a way home. -->
+<TopBar />
 
 <main class="mx-auto w-full max-w-6xl px-4 sm:px-6">
   {@render children()}
 </main>
+
+<Toast />

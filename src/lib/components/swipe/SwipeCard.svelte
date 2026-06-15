@@ -8,10 +8,11 @@
   interface Props {
     card: ResultCard;
     interactive?: boolean;
+    showScore?: boolean;
     ondecision?: (d: Decision) => void;
     onexpand?: () => void;
   }
-  let { card, interactive = true, ondecision, onexpand }: Props = $props();
+  let { card, interactive = true, showScore = true, ondecision, onexpand }: Props = $props();
 
   let x = $state(0);
   let y = $state(0);
@@ -88,25 +89,29 @@
   role="group"
   aria-label={card.title}
 >
-  <CardContent {card} />
+  <CardContent {card} {showScore} />
 
-  <div
-    class="pointer-events-none absolute left-4 top-5 rotate-[-12deg] rounded-xl border-4 px-4 py-1 text-2xl font-black uppercase transition-opacity"
-    style="border-color: var(--color-match); color: var(--color-match); opacity: {intent === 'match' ? 1 : 0}"
-  >
-    {$t('swipe.match')}
-  </div>
-  <div
-    class="pointer-events-none absolute right-4 top-5 rotate-[12deg] rounded-xl border-4 px-4 py-1 text-2xl font-black uppercase transition-opacity"
-    style="border-color: var(--color-skip); color: var(--color-skip); opacity: {intent === 'skip' ? 1 : 0}"
-  >
-    {$t('swipe.skip')}
-  </div>
-  <div
-    class="pointer-events-none absolute left-1/2 top-5 -translate-x-1/2 rounded-xl border-4 px-4 py-1 text-2xl font-black uppercase transition-opacity"
-    style="border-color: var(--color-hide); color: var(--color-hide); opacity: {intent === 'hide' ? 1 : 0}"
-  >
-    {$t('swipe.hide')}
+  <!-- Centered intent label with a subtle translucent backdrop (readable on any swipe). -->
+  <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+    <div
+      class="rounded-2xl border-2 px-6 py-2 text-3xl font-black uppercase tracking-wide backdrop-blur-sm transition-opacity duration-150"
+      style="
+        opacity: {intent ? 1 : 0};
+        background: rgba(0, 0, 0, 0.35);
+        border-color: {intent === 'match'
+        ? 'var(--color-match)'
+        : intent === 'skip'
+          ? 'var(--color-skip)'
+          : 'var(--color-hide)'};
+        color: {intent === 'match'
+        ? 'var(--color-match)'
+        : intent === 'skip'
+          ? 'var(--color-skip)'
+          : 'var(--color-hide)'};
+      "
+    >
+      {intent === 'match' ? $t('swipe.match') : intent === 'skip' ? $t('swipe.skip') : $t('swipe.hide')}
+    </div>
   </div>
 </div>
 
