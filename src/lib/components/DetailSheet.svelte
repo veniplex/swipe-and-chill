@@ -1,7 +1,24 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade } from 'svelte/transition';
+  import { cubicOut, cubicIn } from 'svelte/easing';
   import { t } from '$lib/i18n';
+
+  function sheetIn(node: Element) {
+    return {
+      duration: 260,
+      easing: cubicOut,
+      css: (t: number) => `transform: translateY(${(1 - t) * 20}px) scale(${0.98 + 0.02 * t}); opacity: ${t};`
+    };
+  }
+
+  function sheetOut(node: Element) {
+    return {
+      duration: 160,
+      easing: cubicIn,
+      css: (t: number) => `transform: translateY(${(1 - t) * 12}px) scale(${0.98 + 0.02 * t}); opacity: ${t};`
+    };
+  }
   import { fetchDetail, getCachedDetail, type ItemDetail } from '$lib/stores/detailCache';
 
   interface MinimalItem {
@@ -38,11 +55,12 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
 
-<div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center" transition:fade={{ duration: 150 }}>
-  <button class="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-label="Close" onclick={onclose}></button>
+<div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+  <button transition:fade={{ duration: 150 }} class="absolute inset-0 bg-black/80 backdrop-blur-sm" aria-label="Close" onclick={onclose}></button>
 
   <div
-    class="sheet relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[var(--color-border)] bg-[var(--color-surface)] no-scrollbar sm:rounded-3xl"
+    in:sheetIn out:sheetOut
+    class="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[var(--color-border)] bg-[var(--color-surface)] no-scrollbar sm:rounded-3xl"
     role="dialog"
     aria-modal="true"
     aria-label={item.title}
@@ -128,23 +146,3 @@
   </div>
 </div>
 
-<style>
-  .sheet {
-    animation: sheet-in 0.26s var(--ease-out-soft);
-  }
-  @keyframes sheet-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .sheet {
-      animation: none;
-    }
-  }
-</style>
