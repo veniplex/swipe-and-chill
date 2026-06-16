@@ -110,6 +110,7 @@ export const dictionaries = {
     'settings.empty.history': 'Noch keine Matches. Zeit zu swipen!',
     'error.generic': 'Etwas ist schiefgelaufen.',
     'error.retry': 'Erneut versuchen',
+    'error.room.gone': 'Raum nicht mehr vorhanden.',
     'github.stars': 'Sterne',
     'home.rejoin': 'Raum {code} wieder beitreten',
     'home.rejoin.dismiss': 'Verwerfen'
@@ -222,6 +223,7 @@ export const dictionaries = {
     'settings.empty.history': 'No matches yet. Time to swipe!',
     'error.generic': 'Something went wrong.',
     'error.retry': 'Try again',
+    'error.room.gone': 'Room no longer exists.',
     'github.stars': 'stars',
     'home.rejoin': 'Rejoin room {code}',
     'home.rejoin.dismiss': 'Dismiss'
