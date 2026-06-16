@@ -4,8 +4,8 @@ import type { Locale } from '$lib/types';
 export const dictionaries = {
   de: {
     'app.tagline': 'Finde heute Abend etwas, das allen gefällt.',
-    'home.local': 'Lokal starten',
-    'home.local.desc': 'Auf diesem Gerät, ganz ohne Anmeldung.',
+    'home.local': 'Auf diesem Gerät spielen',
+    'home.local.desc': 'Ein Bildschirm, alle swipen zusammen.',
     'home.create': 'Raum erstellen',
     'home.create.desc': 'Lade Freunde per Link oder Code ein.',
     'home.join': 'Raum beitreten',
@@ -114,8 +114,8 @@ export const dictionaries = {
   },
   en: {
     'app.tagline': 'Find something everyone’s into tonight.',
-    'home.local': 'Start locally',
-    'home.local.desc': 'On this device, no sign-in needed.',
+    'home.local': 'Play on this device',
+    'home.local.desc': 'One screen, everyone swipes together.',
     'home.create': 'Create a room',
     'home.create.desc': 'Invite friends via link or code.',
     'home.join': 'Join a room',

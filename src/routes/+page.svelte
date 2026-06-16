@@ -47,10 +47,22 @@
     }
   }
 
+  const CODE_LENGTH = 6;
+  let trimmedCode = $derived(joinCode.trim());
+  let codeComplete = $derived(trimmedCode.length === CODE_LENGTH);
+
+  $effect(() => {
+    if (codeComplete) goto(`/room/${trimmedCode.toUpperCase()}`);
+  });
+
   function joinRoom(e: Event) {
     e.preventDefault();
-    const code = joinCode.trim().toUpperCase();
-    if (code.length >= 4) goto(`/room/${code}`);
+    if (codeComplete) goto(`/room/${trimmedCode.toUpperCase()}`);
+  }
+
+  function retryCreate() {
+    error = '';
+    createRoom();
   }
 </script>
 
@@ -71,12 +83,15 @@
 
     <!-- Primary: start instantly on this device -->
     <div class="mt-9 space-y-3">
-      <Button full size="lg" onclick={startLocal}>{$t('home.local')} →</Button>
+      <div class="space-y-1.5">
+        <Button full size="lg" onclick={startLocal}>{$t('home.local')} →</Button>
+        <p class="text-center text-xs text-[var(--color-muted)]">{$t('home.local.desc')}</p>
+      </div>
       <Button full size="lg" variant="surface" onclick={surprise}>🎲 {$t('home.surprise')}</Button>
     </div>
 
     <!-- Divider -->
-    <div class="my-7 flex items-center gap-3 text-xs uppercase tracking-widest text-[var(--color-faint)]">
+    <div class="my-7 flex items-center gap-3 text-xs uppercase tracking-wider text-[var(--color-faint)]">
       <span class="h-px flex-1 bg-[var(--color-border)]"></span>
       {$t('home.friends')}
       <span class="h-px flex-1 bg-[var(--color-border)]"></span>
@@ -84,29 +99,49 @@
 
     <!-- Rooms: create + always-visible join field -->
     <div class="space-y-3">
-      <Button full variant="surface" onclick={createRoom} disabled={creating || !supabaseEnabled}>
-        {creating ? $t('common.loading') : $t('home.create')}
-      </Button>
+      <div class="space-y-1.5">
+        <Button full variant="surface" onclick={createRoom} disabled={creating || !supabaseEnabled}>
+          {creating ? $t('common.loading') : $t('home.create')}
+        </Button>
+        <p class="text-center text-xs text-[var(--color-muted)]">{$t('home.create.desc')}</p>
+        {#if !supabaseEnabled}
+          <p class="text-center text-xs text-[var(--color-muted)]">
+            Rooms need Supabase configured — local play works right now.
+          </p>
+        {/if}
+      </div>
 
       <form onsubmit={joinRoom} class="flex gap-2">
-        <input
-          bind:value={joinCode}
-          placeholder={$t('home.join.placeholder')}
-          maxlength="6"
-          class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2.5 text-center font-mono uppercase tracking-widest outline-none placeholder:tracking-normal focus:border-[var(--color-brand)]"
-          aria-label={$t('home.join')}
-        />
-        <Button type="submit" variant="ghost" disabled={joinCode.trim().length < 4}>{$t('home.join.cta')}</Button>
+        <div class="relative w-full">
+          <input
+            bind:value={joinCode}
+            placeholder={$t('home.join.placeholder')}
+            maxlength="6"
+            inputmode="text"
+            autocapitalize="characters"
+            class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2.5 text-center font-mono uppercase tracking-widest outline-none placeholder:tracking-normal placeholder:text-[var(--color-faint)] focus:border-[var(--color-brand)]"
+            aria-label={$t('home.join')}
+          />
+          {#if trimmedCode.length > 0 && !codeComplete}
+            <span
+              class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--color-faint)]"
+              aria-hidden="true"
+            >
+              {trimmedCode.length}/{CODE_LENGTH}
+            </span>
+          {/if}
+        </div>
+        <Button type="submit" variant="ghost" disabled={!codeComplete}>{$t('home.join.cta')}</Button>
       </form>
     </div>
 
     {#if error}
-      <p class="mt-4 text-center text-sm text-[var(--color-skip)]">{error}</p>
-    {/if}
-    {#if !supabaseEnabled}
-      <p class="mt-4 text-center text-xs text-[var(--color-faint)]">
-        Rooms need Supabase configured — local play works right now.
-      </p>
+      <div class="mt-4 flex flex-col items-center gap-2">
+        <p class="text-center text-sm text-[var(--color-skip)]">{error}</p>
+        <Button size="sm" variant="surface" onclick={retryCreate} disabled={creating}>
+          {$t('error.retry')}
+        </Button>
+      </div>
     {/if}
 
     <div class="mt-9 flex justify-center sm:hidden">
