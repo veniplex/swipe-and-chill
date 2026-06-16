@@ -314,7 +314,7 @@
 <section class="mx-auto max-w-2xl py-6">
   {#if phase === 'name'}
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">
-      <h1 class="text-2xl font-bold">{$t('home.join')} · {code}</h1>
+      <h1 class="font-display text-2xl font-bold">{$t('home.join')} · {code}</h1>
       <input
         bind:value={nameInput}
         placeholder={$t('room.name.placeholder')}
@@ -393,7 +393,7 @@
     </div>
   {:else if phase === 'matched' && finalMatch}
     <div class="mx-auto flex min-h-[80dvh] max-w-md flex-col justify-center">
-      <h1 class="mb-5 text-center text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
+      <h1 class="mb-5 text-center font-display text-4xl font-black sm:text-5xl">{$t('result.match.title')}</h1>
       <button
         type="button"
         onclick={() => (detail = finalMatch)}
@@ -405,7 +405,7 @@
     </div>
   {:else if phase === 'close'}
     <div>
-      <h1 class="mb-6 text-center text-3xl font-black">{$t('result.close.title')}</h1>
+      <h1 class="mb-6 text-center font-display text-3xl font-black">{$t('result.close.title')}</h1>
       <div class="grid grid-cols-3 gap-3 sm:gap-4">
         {#each closeMatches as m (m.id)}
           <button type="button" onclick={() => (detail = m)} class="text-left" aria-label={m.title}>

@@ -23,7 +23,7 @@
     class="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6"
   >
     <a href="/" class="flex items-center gap-2" aria-label="Swipe&Chill home">
-      <span class="text-lg font-extrabold tracking-tight">
+      <span class="font-display text-lg font-extrabold tracking-tight">
         Swipe<span class="text-gradient">&amp;</span>Chill
       </span>
     </a>

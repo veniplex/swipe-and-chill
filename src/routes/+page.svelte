@@ -85,7 +85,7 @@
 <section class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col justify-center py-8">
   <div class="mx-auto w-full max-w-md">
     <div class="text-center">
-      <h1 class="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+      <h1 class="font-display text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
         Swipe<span class="text-gradient">&amp;</span>Chill
       </h1>
       <p class="mx-auto mt-3 max-w-sm text-balance text-[var(--color-muted)] sm:text-lg">

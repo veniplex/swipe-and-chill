@@ -17,13 +17,13 @@ colors:
   faint: "#6a6a85"
 typography:
   display:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Bricolage Grotesque Variable, Bricolage Grotesque, Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(3rem, 8vw, 3.75rem)"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "Bricolage Grotesque Variable, Bricolage Grotesque, Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
@@ -150,19 +150,20 @@ A near-black void anchors the system; two lit-from-within warm accents cut throu
 
 ## 3. Typography
 
-**Display / Body Font:** Inter (with `ui-sans-serif, system-ui, -apple-system, sans-serif` fallback)
+**Display Font:** Bricolage Grotesque (variable) — the wordmark and page-level headlines.
+**Body / UI Font:** Inter (variable, with `ui-sans-serif, system-ui, -apple-system, sans-serif` fallback) — everything else.
 
-**Character:** A single family carries everything — headings at extreme weight, labels at tight size, metadata at muted tone. Inter's legibility at small sizes and strong weight contrast between 400 and 800 makes one-family feel intentional rather than economical. No serif pairing; this is a gesture-driven tool, not an editorial surface.
+**Character:** Two families on a deliberate contrast axis. Bricolage Grotesque is a warm, slightly irregular display grotesk: it gives the brand moments — the "Swipe&Chill" wordmark, "It's a Match!", the celebratory headers — the lit-from-within presence the Social Lobby calls for, without drifting into editorial serif (which this gesture-driven tool rejects). Inter carries the working surface: film titles, body, metadata, labels — chosen for legibility at small sizes and strong 400→800 weight contrast. Both fonts are self-hosted (`@fontsource-variable/*`); nothing loads from an external CDN at runtime.
 
 ### Hierarchy
-- **Display** (800 weight, clamp 3–3.75rem, line-height 1.02, tracking −0.03em): The wordmark "Swipe&Chill" only. One instance per session. Never used for section headings.
-- **Headline** (700 weight, 1.5rem, line-height 1.2, tracking −0.01em): Film titles on cards (2xl/font-extrabold), room headings, result headers.
+- **Display** (Bricolage Grotesque, 800 weight, clamp 3–3.75rem, line-height 1.02, tracking −0.03em): The wordmark "Swipe&Chill" and the celebratory result headers ("It's a Match!", "It's a close Match!"). The brand's voice, used sparingly.
+- **Headline** (Bricolage Grotesque, 700–900 weight, 1.5rem+, line-height 1.2, tracking −0.01em): Page-level section headers — preference wizard titles, player-count, providers, settings, room join. Film titles on cards stay in Inter (the poster is the hero; chrome stays thin).
 - **Title** (600 weight, 1.125rem, line-height 1.3): Toggle card labels, preference section headings, named options.
 - **Body** (400 weight, 0.875rem, line-height 1.5): Card overviews, preference descriptions, instructional copy. Max 65ch for prose; compact UI can run denser.
 - **Label** (600 weight, 0.75rem, letter-spacing 0.06em, uppercase): Media type badges, intent stamps (MATCH / SKIP / HIDE), status indicators, nav locale switcher. Uppercase + wide tracking separates labels from body without a size step.
 
 ### Named Rules
-**The One Family Rule.** Inter carries every size and weight across the system. Don't introduce a second typeface to add "warmth" or "personality" — the warmth is in the color palette and the motion, not the type. A second font would break the spare, focused voice.
+**The Two-Family Pairing Rule.** Exactly two typefaces, each with a fixed job. **Bricolage Grotesque** (display) is reserved for brand moments: the wordmark and page-level headlines (the `font-display` utility). **Inter** carries everything else — film/media titles, body, metadata, labels, inputs, the room code. Never use the display face for body, labels, or in-card film titles; never introduce a third typeface. The discipline keeps the display face a deliberate accent rather than decoration.
 
 **The Weight Contrast Rule.** Weight is the primary hierarchy signal: 800 for brand, 700 for titles, 600 for interactive labels, 400 for reading. Never fill intermediate weights (500) for decorative reasons; use them only when a genuine third-level signal is needed.
 
@@ -253,7 +254,7 @@ Used for room join code entry.
 - **Don't** use border-left as a colored stripe accent on cards or list items. This is a side-stripe ban. Use background tints or full borders.
 - **Don't** use gradient text anywhere except the single `&` character in the brand wordmark. Gradient text is decorative and meaningless; the design system uses it in exactly one character.
 - **Don't** use the glass utility on cards, modals, preference sheets, or any surface below the TopBar. Glassmorphism as a default surface treatment is an absolute ban.
-- **Don't** introduce a second typeface. Inter at multiple weights is the entire typographic vocabulary.
+- **Don't** introduce a third typeface, and don't use the display face (Bricolage Grotesque) for body, labels, metadata, or in-card film titles. Two families only: Bricolage for brand moments, Inter for everything else.
 - **Don't** use Match green, Skip red, or Indigo hide outside their swipe-outcome contexts. Repurposing outcome colors breaks the product's fairness signal.
 - **Don't** add loading spinners in the middle of content. Use skeleton states that reflect the shape of the loading content.
 - **Don't** build cluttered carousel rows or grid-of-posters browsing surfaces. One card at a time is the product's core promise. Multiple simultaneous choices contradict the design principle.

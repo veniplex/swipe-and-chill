@@ -72,7 +72,7 @@
   <section class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center overflow-hidden py-4">
     {#if game.finalMatch}
       {@const m = game.finalMatch}
-      <h1 class="mb-4 text-center text-3xl font-black sm:text-4xl">{$t('result.match.title')}</h1>
+      <h1 class="mb-4 text-center font-display text-3xl font-black sm:text-4xl">{$t('result.match.title')}</h1>
 
       <button
         type="button"
@@ -90,7 +90,7 @@
         </Button>
       </div>
     {:else}
-      <h1 class="mb-6 text-center text-3xl font-black sm:text-4xl">{$t('result.close.title')}</h1>
+      <h1 class="mb-6 text-center font-display text-3xl font-black sm:text-4xl">{$t('result.close.title')}</h1>
 
       <div class="grid grid-cols-3 gap-3">
         {#each game.closeMatches as m (m.id)}

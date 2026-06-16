@@ -210,7 +210,7 @@
     <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-2xl flex-col">
       <div class="shrink-0 pt-4">
         <a href="/" class="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]">← {$t('common.back')}</a>
-        <h1 class="mt-4 text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
+        <h1 class="mt-4 font-display text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
         <p class="mb-5 mt-1 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto pb-2 no-scrollbar">
@@ -222,7 +222,7 @@
     </div>
   {:else if phase === 'players'}
     <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center py-6">
-      <h1 class="mb-8 text-center text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
+      <h1 class="mb-8 text-center font-display text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
       <div class="flex items-center justify-center gap-6">
         <button
           type="button"

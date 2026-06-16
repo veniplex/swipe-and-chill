@@ -152,7 +152,7 @@
 <svelte:head><title>Swipe&Chill — {$t('settings.title')}</title></svelte:head>
 
 <section class="mx-auto max-w-3xl py-6">
-  <h1 class="mb-6 text-2xl font-bold">{$t('settings.title')}</h1>
+  <h1 class="mb-6 font-display text-2xl font-bold">{$t('settings.title')}</h1>
 
   {#if !supabaseEnabled}
     <p class="mb-6 rounded-2xl border border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]">

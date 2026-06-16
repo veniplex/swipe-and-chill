@@ -142,7 +142,7 @@
 
   <!-- Content scrolls internally so the page never exceeds the viewport. -->
   <div class="mt-6 min-h-0 flex-1 overflow-y-auto pb-2 no-scrollbar">
-    <h2 class="mb-1 text-2xl font-extrabold sm:text-3xl">{$t(titleKey[current])}</h2>
+    <h2 class="mb-1 font-display text-2xl font-extrabold sm:text-3xl">{$t(titleKey[current])}</h2>
 
     {#if current === 'vibe'}
       <p class="mb-5 text-sm text-[var(--color-muted)]">{$t('pref.vibe.sub', { n: config.maxMoodSelections })}</p>
