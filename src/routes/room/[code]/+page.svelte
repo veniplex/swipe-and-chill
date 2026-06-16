@@ -110,7 +110,7 @@
       } else if (res.status === 409) {
         errorMsg = $t('room.full');
       } else if (res.status === 503) {
-        errorMsg = 'Räume sind noch nicht konfiguriert.';
+        errorMsg = $t('error.generic');
       } else {
         errorMsg = $t('error.generic');
       }
@@ -320,7 +320,9 @@
   {#if phase === 'name'}
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">
       <h1 class="text-2xl font-bold">{$t('home.join')} · {code}</h1>
+      <label for="display-name" class="sr-only">{$t('room.name.placeholder')}</label>
       <input
+        id="display-name"
         bind:value={nameInput}
         placeholder={$t('room.name.placeholder')}
         maxlength="24"
@@ -334,9 +336,9 @@
       <span class="text-sm text-[var(--color-faint)]">{$t('room.lobby')}</span>
     </div>
 
-    <div class="glass rounded-3xl p-6 text-center">
-      <p class="text-sm uppercase tracking-widest text-[var(--color-faint)]">{$t('room.code')}</p>
-      <p class="my-2 font-mono text-5xl font-black tracking-[0.2em] text-gradient">{code}</p>
+    <div class="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
+      <p class="text-sm text-[var(--color-faint)]">{$t('room.code')}</p>
+      <p class="my-2 font-mono text-5xl font-black tracking-[0.2em] text-[var(--color-text)]">{code}</p>
       <button
         type="button"
         onclick={copyInvite}
@@ -424,7 +426,7 @@
     </div>
   {:else if phase === 'error'}
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">
-      <p class="text-[var(--color-muted)]">{errorMsg}</p>
+      <h1 class="text-xl font-bold text-[var(--color-muted)]">{errorMsg}</h1>
       <Button onclick={() => goto('/')}>{$t('common.back')}</Button>
     </div>
   {/if}
