@@ -21,10 +21,21 @@
   interface Props {
     prefs: Preferences;
     playerLabel?: string | null;
+    playerIndex?: number;
     oncomplete?: () => void;
     onback?: () => void;
   }
-  let { prefs = $bindable(), playerLabel = null, oncomplete, onback }: Props = $props();
+  let { prefs = $bindable(), playerLabel = null, playerIndex = 0, oncomplete, onback }: Props = $props();
+
+  const PLAYER_COLORS = [
+    { bg: 'rgba(255,61,113,0.15)', text: 'var(--color-brand)' },
+    { bg: 'rgba(255,138,91,0.15)', text: 'var(--color-brand-2)' },
+    { bg: 'rgba(46,230,166,0.15)', text: 'var(--color-match)' },
+    { bg: 'rgba(139,139,255,0.15)', text: 'var(--color-hide)' },
+    { bg: 'rgba(255,200,60,0.15)', text: '#ffc83c' },
+    { bg: 'rgba(60,180,255,0.15)', text: '#3cb4ff' },
+  ];
+  let playerColor = $derived(PLAYER_COLORS[playerIndex % PLAYER_COLORS.length]);
 
   const steps = [
     'vibe',
@@ -142,7 +153,8 @@
     {#if playerLabel}
       <div class="mt-3 flex justify-center">
         <span
-          class="rounded-full bg-[var(--color-brand)]/15 px-4 py-1.5 text-sm font-bold text-[var(--color-brand-2)]"
+          class="rounded-full px-4 py-1.5 text-sm font-bold"
+          style="background: {playerColor.bg}; color: {playerColor.text};"
         >
           🎯 {playerLabel}
         </span>

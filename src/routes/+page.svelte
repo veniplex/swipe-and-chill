@@ -82,7 +82,7 @@
   <title>Swipe&Chill — find tonight's film, together</title>
 </svelte:head>
 
-<section class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col items-center justify-center px-5 py-6">
+<section class="flex h-[calc(100dvh-var(--nav-h))] flex-col items-center justify-center overflow-y-auto no-scrollbar px-5 py-6">
 
   <!-- Wordmark -->
   <div class="animate-enter text-center" style="--delay: 0ms">
@@ -95,7 +95,7 @@
   </div>
 
   <!-- Solo actions -->
-  <div class="animate-enter mt-8 w-full max-w-sm" style="--delay: 120ms">
+  <div class="animate-enter mt-5 w-full max-w-sm" style="--delay: 120ms">
     <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-2.5">
       <div class="space-y-1.5">
         <Button full size="lg" onclick={startLocal}>{$t('home.local')} →</Button>
@@ -106,14 +106,14 @@
   </div>
 
   <!-- Divider -->
-  <div class="animate-enter my-5 flex w-full max-w-sm items-center gap-3" style="--delay: 200ms">
+  <div class="animate-enter my-3 flex w-full max-w-sm items-center gap-3" style="--delay: 200ms">
     <span class="h-px flex-1 bg-[var(--color-border)]"></span>
     <span class="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--color-faint)]">{$t('home.friends')}</span>
     <span class="h-px flex-1 bg-[var(--color-border)]"></span>
   </div>
 
   <!-- Multiplayer actions -->
-  <div class="animate-enter w-full max-w-sm" style="--delay: 280ms">
+  <div class="animate-enter mt-5 w-full max-w-sm" style="--delay: 280ms">
     <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
       <div class="space-y-1.5">
         <Button full variant="surface" onclick={createRoom} disabled={creating || !supabaseEnabled}>
@@ -182,7 +182,7 @@
     </div>
   </div>
 
-  <div class="animate-enter mt-8 flex justify-center sm:hidden" style="--delay: 340ms">
+  <div class="animate-enter mt-4 flex justify-center sm:hidden" style="--delay: 340ms">
     <GitHubStars />
   </div>
 </section>

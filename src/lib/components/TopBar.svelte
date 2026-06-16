@@ -5,6 +5,8 @@
   import { config } from '$lib/config';
   import GitHubStars from './GitHubStars.svelte';
 
+  interface Props { scrolled?: boolean; }
+  let { scrolled = false }: Props = $props();
   let signingIn = $state(false);
 
   async function signIn() {
@@ -18,7 +20,13 @@
   }
 </script>
 
-<header class="nav-glass z-40 shrink-0 border-b border-[var(--color-border)]">
+<header
+  class="z-40 shrink-0 border-b border-[var(--color-border)] transition-all duration-300"
+  class:nav-glass={scrolled}
+  style:background={scrolled ? undefined : 'transparent'}
+  style:backdrop-filter={scrolled ? undefined : 'none'}
+  style="padding-top: env(safe-area-inset-top, 0px)"
+>
   <div
     class="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6"
   >

@@ -48,6 +48,8 @@
     overflow: hidden;
     overscroll-behavior: none;
     font-family: var(--font-sans);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     /* Transparent base so the fixed poster wall (z-index:-10) shows through;
        only the coloured glows sit on the body. */
     background:

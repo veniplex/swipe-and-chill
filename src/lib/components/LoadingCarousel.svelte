@@ -5,8 +5,8 @@
 
   let posters = $state<string[]>(getPosters());
   let track = $state<HTMLDivElement | null>(null);
+  let marquee = $state<HTMLDivElement | null>(null);
 
-  // Duplicate the list so the strip loops seamlessly.
   let strip = $derived([...posters, ...posters]);
 
   onMount(() => {
@@ -15,18 +15,34 @@
       if (p.length) posters = p.slice(0, 10);
     });
 
-    // Drive the marquee with rAF — robust against the global reduced-motion CSS
-    // override and any keyframe-scoping quirks, so it always visibly moves.
     let raf = 0;
     let pos = 0;
     let last = 0;
-    const speed = 55; // px per second
+    const speed = 55;
     const frame = (now: number) => {
       if (last) {
         pos -= (speed * (now - last)) / 1000;
         const half = track ? track.scrollWidth / 2 : 0;
         if (half && pos <= -half) pos += half;
         if (track) track.style.transform = `translate3d(${pos}px, 0, 0)`;
+
+        // 3D depth: scale each poster based on distance from center
+        if (marquee && track) {
+          const centerX = marquee.offsetWidth / 2;
+          const posterEls = track.querySelectorAll<HTMLElement>('.poster');
+          posterEls.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            const marRect = marquee!.getBoundingClientRect();
+            const elCenterX = rect.left - marRect.left + rect.width / 2;
+            const dist = Math.abs(elCenterX - centerX);
+            const maxDist = centerX + rect.width;
+            const t = Math.min(dist / maxDist, 1);
+            const scale = 1 - t * 0.28;
+            const ty = t * 12;
+            el.style.transform = `scale(${scale}) translateY(${ty}px)`;
+            el.style.opacity = String(0.55 + (1 - t) * 0.45);
+          });
+        }
       }
       last = now;
       raf = requestAnimationFrame(frame);
@@ -41,7 +57,7 @@
 </script>
 
 <div class="flex h-full flex-col items-center justify-center overflow-hidden">
-  <div class="marquee" aria-hidden="true">
+  <div class="marquee" bind:this={marquee} aria-hidden="true">
     <div class="track" bind:this={track}>
       {#if posters.length}
         {#each strip as src, i (i)}
@@ -66,13 +82,13 @@
   .marquee {
     position: relative;
     width: min(92vw, 60rem);
-    height: 270px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    height: 300px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   }
   .track {
     display: flex;
-    gap: 16px;
+    gap: 20px;
     height: 100%;
     width: max-content;
     align-items: center;
@@ -86,6 +102,8 @@
     overflow: hidden;
     background: var(--color-surface-2);
     box-shadow: 0 22px 50px -16px rgba(0, 0, 0, 0.8);
+    transition: none;
+    transform-origin: center bottom;
   }
   .poster img {
     width: 100%;
