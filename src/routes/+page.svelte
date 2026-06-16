@@ -51,6 +51,10 @@
   let trimmedCode = $derived(joinCode.trim());
   let codeComplete = $derived(trimmedCode.length === CODE_LENGTH);
 
+  $effect(() => {
+    if (codeComplete) goto(`/room/${trimmedCode.toUpperCase()}`);
+  });
+
   function joinRoom(e: Event) {
     e.preventDefault();
     if (codeComplete) goto(`/room/${trimmedCode.toUpperCase()}`);
@@ -87,7 +91,7 @@
     </div>
 
     <!-- Divider -->
-    <div class="my-7 flex items-center gap-3 text-xs uppercase tracking-widest text-[var(--color-faint)]">
+    <div class="my-7 flex items-center gap-3 text-xs uppercase tracking-wider text-[var(--color-faint)]">
       <span class="h-px flex-1 bg-[var(--color-border)]"></span>
       {$t('home.friends')}
       <span class="h-px flex-1 bg-[var(--color-border)]"></span>
@@ -115,7 +119,7 @@
             maxlength="6"
             inputmode="text"
             autocapitalize="characters"
-            class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2.5 text-center font-mono uppercase tracking-widest outline-none placeholder:tracking-normal focus:border-[var(--color-brand)]"
+            class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2.5 text-center font-mono uppercase tracking-widest outline-none placeholder:tracking-normal placeholder:text-[var(--color-faint)] focus:border-[var(--color-brand)]"
             aria-label={$t('home.join')}
           />
           {#if trimmedCode.length > 0 && !codeComplete}
