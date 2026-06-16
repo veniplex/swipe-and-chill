@@ -18,7 +18,7 @@
   }
 </script>
 
-<header class="glass z-40 shrink-0 border-b border-[var(--color-border)]">
+<header class="nav-glass z-40 shrink-0 border-b border-[var(--color-border)]">
   <div
     class="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6"
   >

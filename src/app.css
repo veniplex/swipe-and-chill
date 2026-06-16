@@ -8,10 +8,10 @@
   --color-bg-soft: #0e0e15;
   --color-surface: #14141f;
   --color-surface-2: #1c1c2b;
-  --color-border: #26263a;
+  --color-border: #34344f;
   --color-text: #f4f4fb;
   --color-muted: #9a9ab5;
-  --color-faint: #6a6a85;
+  --color-faint: #8585a8;
 
   --color-brand: #ff3d71;
   --color-brand-2: #ff8a5b;
@@ -72,6 +72,14 @@
     background: color-mix(in oklab, var(--color-surface) 70%, transparent);
     backdrop-filter: blur(16px) saturate(150%);
     border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+  }
+
+  /* Navigation glass: tinted toward the void and more transparent than the
+     button glass, so the cinematic poster wall shows through the bar instead
+     of reading as a solid slab. */
+  .nav-glass {
+    background: color-mix(in oklab, var(--color-bg) 58%, transparent);
+    backdrop-filter: blur(24px) saturate(160%);
   }
 
   .text-gradient {

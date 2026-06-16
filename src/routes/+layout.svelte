@@ -41,7 +41,7 @@
 <!-- Fixed-height app shell: only <main> scrolls, and only when needed. -->
 <div class="flex h-[100dvh] flex-col overflow-hidden">
   <TopBar />
-  <main class="min-h-0 flex-1 overflow-y-auto">
+  <main class="min-h-0 flex-1 overflow-y-auto no-scrollbar">
     <div class="mx-auto h-full w-full max-w-6xl px-4 sm:px-6">
       {@render children()}
     </div>

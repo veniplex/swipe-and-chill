@@ -82,7 +82,7 @@
   <title>Swipe&Chill — find tonight's film, together</title>
 </svelte:head>
 
-<section class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col items-center justify-center px-5 py-10">
+<section class="flex min-h-[calc(100dvh-var(--nav-h))] flex-col items-center justify-center px-5 py-6">
 
   <!-- Wordmark -->
   <div class="animate-enter text-center" style="--delay: 0ms">

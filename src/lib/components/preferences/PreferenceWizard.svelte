@@ -119,9 +119,19 @@
 <div class="flex h-[calc(100dvh-var(--nav-h))] flex-col">
   <!-- Progress + prominent player turn -->
   <div class="shrink-0 pt-3">
-    <div class="mb-2 flex items-center justify-between text-xs text-[var(--color-faint)]">
-      <button type="button" onclick={back} class="hover:text-[var(--color-text)]">← {$t('common.back')}</button>
-      <span>{$t('wizard.step', { i: step + 1, n: steps.length })}</span>
+    <div class="mb-2 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick={back}
+        class="text-xs text-[var(--color-faint)] transition-colors hover:text-[var(--color-text)]"
+        >← {$t('common.back')}</button
+      >
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-[var(--color-faint)]">{$t('wizard.step', { i: step + 1, n: steps.length })}</span>
+        <Button size="sm" onclick={next}>
+          {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
+        </Button>
+      </div>
     </div>
     <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
       <div
@@ -225,9 +235,5 @@
     {/if}
   </div>
 
-  <div class="shrink-0 pb-4 pt-3">
-    <Button full size="lg" onclick={next}>
-      {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
-    </Button>
-  </div>
+  <div class="shrink-0 pb-3"></div>
 </div>

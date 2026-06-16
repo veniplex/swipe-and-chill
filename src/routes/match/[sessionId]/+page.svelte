@@ -209,15 +209,15 @@
   {:else if phase === 'providers'}
     <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-2xl flex-col">
       <div class="shrink-0 pt-4">
-        <a href="/" class="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]">← {$t('common.back')}</a>
+        <div class="flex items-center justify-between gap-3">
+          <a href="/" class="text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]">← {$t('common.back')}</a>
+          <Button size="sm" onclick={confirmProviders}>{$t('common.continue')} →</Button>
+        </div>
         <h1 class="mt-4 text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
         <p class="mb-5 mt-1 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
       </div>
-      <div class="min-h-0 flex-1 overflow-y-auto pb-2 no-scrollbar">
+      <div class="min-h-0 flex-1 overflow-y-auto pb-3 no-scrollbar">
         <ProviderPicker bind:selected={game.filters.providers} region={game.filters.region} />
-      </div>
-      <div class="shrink-0 pb-4 pt-3">
-        <Button full size="lg" onclick={confirmProviders}>{$t('common.continue')} →</Button>
       </div>
     </div>
   {:else if phase === 'players'}
