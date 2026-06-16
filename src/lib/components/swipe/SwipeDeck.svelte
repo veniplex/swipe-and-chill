@@ -80,9 +80,18 @@
       {/key}
     {:else}
       <div
-        class="flex h-full items-center justify-center rounded-[var(--radius-card)] border border-dashed border-[var(--color-border)] text-center text-[var(--color-muted)]"
+        class="flex h-full flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] border border-dashed border-[var(--color-border)] p-6 text-center"
       >
-        {$t('swipe.empty')}
+        <p class="text-[var(--color-muted)]">{$t('swipe.empty')}</p>
+        {#if onempty}
+          <button
+            type="button"
+            onclick={onempty}
+            class="rounded-full border border-[var(--color-border)] bg-white/[0.03] px-5 py-2 text-sm font-semibold text-[var(--color-text)] transition-[background-color,border-color] duration-150 ease-out hover:border-white/20 hover:bg-white/[0.06]"
+          >
+            {$t('swipe.results')} →
+          </button>
+        {/if}
       </div>
     {/if}
   </div>
@@ -95,7 +104,7 @@
         onclick={() => button('skip')}
         disabled={!current}
         aria-label={$t('swipe.skip')}
-        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-skip)] bg-[var(--color-skip)]/15 text-[var(--color-skip)] transition-colors hover:bg-[var(--color-skip)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-skip)] bg-[var(--color-skip)]/15 text-[var(--color-skip)] transition-[background-color] duration-150 ease-out hover:bg-[var(--color-skip)]/25 active:scale-[0.95] disabled:opacity-30"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
@@ -110,11 +119,13 @@
         onclick={() => button('hide')}
         disabled={!current}
         aria-label={$t('swipe.hide')}
-        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-hide)] bg-[var(--color-hide)]/15 text-[var(--color-hide)] transition-colors hover:bg-[var(--color-hide)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-hide)] bg-[var(--color-hide)]/15 text-[var(--color-hide)] transition-[background-color] duration-150 ease-out hover:bg-[var(--color-hide)]/25 active:scale-[0.95] disabled:opacity-30"
       >
+        <!-- Eye-slash: "don't show me this" -->
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-          <circle cx="12" cy="12" r="3" />
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+          <line x1="1" y1="1" x2="23" y2="23" />
         </svg>
       </button>
       <span class="text-xs font-semibold text-[var(--color-hide)]">{$t('swipe.hide')}</span>
@@ -126,7 +137,7 @@
         onclick={() => button('match')}
         disabled={!current}
         aria-label={$t('swipe.match')}
-        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-match)] bg-[var(--color-match)]/15 text-[var(--color-match)] transition-colors hover:bg-[var(--color-match)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-match)] bg-[var(--color-match)]/15 text-[var(--color-match)] transition-[background-color] duration-150 ease-out hover:bg-[var(--color-match)]/25 active:scale-[0.95] disabled:opacity-30"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 21s-6.7-4.35-9.33-8.07C.9 10.2 1.5 6.9 4.2 5.6c1.9-.9 4.1-.2 5.3 1.4L12 9.9l2.5-2.9c1.2-1.6 3.4-2.3 5.3-1.4 2.7 1.3 3.3 4.6 1.53 7.33C18.7 16.65 12 21 12 21Z" />
@@ -135,8 +146,36 @@
       <span class="text-xs font-semibold text-[var(--color-match)]">{$t('swipe.match')}</span>
     </div>
   </div>
+
+  <!-- Keyboard shortcut legend — shown only on pointer:fine (mouse/trackpad) devices -->
+  {#if current}
+    <p class="kbd-legend mt-3 text-[11px] text-[var(--color-faint)]" aria-hidden="true">
+      <kbd>←</kbd> {$t('swipe.skip')} · <kbd>→</kbd> {$t('swipe.match')} · <kbd>↑</kbd> {$t('swipe.hide')}
+    </p>
+  {/if}
 </div>
 
 {#if detail}
   <DetailSheet item={detail} {showScore} onclose={() => (detail = null)} />
 {/if}
+
+
+<style>
+  /* Only show keyboard legend on fine-pointer (mouse/trackpad) devices */
+  .kbd-legend {
+    display: none;
+  }
+  @media (pointer: fine) {
+    .kbd-legend {
+      display: block;
+    }
+  }
+  kbd {
+    font-family: inherit;
+    font-size: inherit;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+</style>

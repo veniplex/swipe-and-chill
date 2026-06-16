@@ -92,26 +92,27 @@
   <CardContent {card} {showScore} />
 
   <!-- Centered intent label with a subtle translucent backdrop (readable on any swipe). -->
-  <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-    <div
-      class="rounded-2xl border-2 px-6 py-2 text-3xl font-black uppercase tracking-wide backdrop-blur-sm transition-opacity duration-150"
-      style="
-        opacity: {intent ? 1 : 0};
-        background: rgba(0, 0, 0, 0.35);
-        border-color: {intent === 'match'
-        ? 'var(--color-match)'
-        : intent === 'skip'
-          ? 'var(--color-skip)'
-          : 'var(--color-hide)'};
-        color: {intent === 'match'
-        ? 'var(--color-match)'
-        : intent === 'skip'
-          ? 'var(--color-skip)'
-          : 'var(--color-hide)'};
-      "
-    >
-      {intent === 'match' ? $t('swipe.match') : intent === 'skip' ? $t('swipe.skip') : $t('swipe.hide')}
-    </div>
+  <div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-live="polite">
+    {#if intent}
+      <div
+        class="rounded-2xl border-2 px-6 py-2 text-3xl font-black uppercase tracking-wide backdrop-blur-sm"
+        style="
+          background: rgba(0, 0, 0, 0.35);
+          border-color: {intent === 'match'
+          ? 'var(--color-match)'
+          : intent === 'skip'
+            ? 'var(--color-skip)'
+            : 'var(--color-hide)'};
+          color: {intent === 'match'
+          ? 'var(--color-match)'
+          : intent === 'skip'
+            ? 'var(--color-skip)'
+            : 'var(--color-hide)'};
+        "
+      >
+        {intent === 'match' ? $t('swipe.match') : intent === 'skip' ? $t('swipe.skip') : $t('swipe.hide')}
+      </div>
+    {/if}
   </div>
 </div>
 

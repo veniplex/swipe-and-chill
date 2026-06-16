@@ -47,6 +47,6 @@
 
     <p class="mt-2 line-clamp-2 text-sm text-[var(--color-muted)]">{card.overview}</p>
 
-    <p class="mt-2 text-[11px] font-medium uppercase tracking-wide text-[var(--color-faint)]">ⓘ {$t('card.tap')}</p>
+    <p class="mt-2 text-[12px] font-medium uppercase tracking-wide text-[var(--color-faint)]">ⓘ {$t('card.tap')}</p>
   </div>
 </div>
