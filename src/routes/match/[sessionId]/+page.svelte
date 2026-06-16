@@ -150,7 +150,7 @@
             locale: $locale
           })
         }),
-        delay(1500)
+        delay(3000)
       ]);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
@@ -209,39 +209,45 @@
   {:else if phase === 'providers'}
     <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-2xl flex-col">
       <div class="shrink-0 pt-4">
-        <a href="/" class="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)]">← {$t('common.back')}</a>
+        <div class="flex items-center justify-between gap-3">
+          <a href="/" class="text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]">← {$t('common.back')}</a>
+          <Button size="sm" onclick={confirmProviders}>{$t('common.continue')} →</Button>
+        </div>
         <h1 class="mt-4 text-2xl font-extrabold sm:text-3xl">{$t('pref.providers.title')}</h1>
         <p class="mb-5 mt-1 text-sm text-[var(--color-muted)]">{$t('pref.providers.sub')}</p>
       </div>
-      <div class="min-h-0 flex-1 overflow-y-auto pb-2 no-scrollbar">
+      <div class="min-h-0 flex-1 overflow-y-auto pb-3 no-scrollbar">
         <ProviderPicker bind:selected={game.filters.providers} region={game.filters.region} />
-      </div>
-      <div class="shrink-0 pb-4 pt-3">
-        <Button full size="lg" onclick={confirmProviders}>{$t('common.continue')} →</Button>
       </div>
     </div>
   {:else if phase === 'players'}
-    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center py-6">
-      <h1 class="mb-8 text-center text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
-      <div class="flex items-center justify-center gap-6">
-        <button
-          type="button"
-          class="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-3xl active:scale-90 disabled:opacity-30"
-          onclick={() => game && (game.playerCount = Math.max(1, game.playerCount - 1))}
-          disabled={game.playerCount <= 1}
-          aria-label="fewer">–</button
-        >
-        <span class="w-16 text-center text-6xl font-black tabular-nums">{game.playerCount}</span>
-        <button
-          type="button"
-          class="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-3xl active:scale-90 disabled:opacity-30"
-          onclick={() => game && (game.playerCount = Math.min(config.maxLocalPlayers, game.playerCount + 1))}
-          disabled={game.playerCount >= config.maxLocalPlayers}
-          aria-label="more">+</button
-        >
+    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-2xl flex-col">
+      <div class="shrink-0 pt-4">
+        <div class="flex items-center justify-between gap-3">
+          <button type="button" onclick={() => (phase = 'providers')} class="text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]">← {$t('common.back')}</button>
+          <Button size="sm" onclick={confirmPlayers}>{$t('common.continue')} →</Button>
+        </div>
+        <h1 class="mt-4 text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
+        <p class="mb-5 mt-1 text-sm text-[var(--color-muted)]">{$t('players.sub')}</p>
       </div>
-      <div class="sticky bottom-4 mt-10">
-        <Button full size="lg" onclick={confirmPlayers}>{$t('common.continue')} →</Button>
+      <div class="flex min-h-0 flex-1 flex-col items-center justify-center">
+        <div class="flex items-center justify-center gap-6">
+          <button
+            type="button"
+            class="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-3xl transition-colors hover:border-white/25 active:scale-90 disabled:opacity-30"
+            onclick={() => game && (game.playerCount = Math.max(1, game.playerCount - 1))}
+            disabled={game.playerCount <= 1}
+            aria-label="fewer">–</button
+          >
+          <span class="w-16 text-center text-6xl font-black tabular-nums">{game.playerCount}</span>
+          <button
+            type="button"
+            class="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-3xl transition-colors hover:border-white/25 active:scale-90 disabled:opacity-30"
+            onclick={() => game && (game.playerCount = Math.min(config.maxLocalPlayers, game.playerCount + 1))}
+            disabled={game.playerCount >= config.maxLocalPlayers}
+            aria-label="more">+</button
+          >
+        </div>
       </div>
     </div>
   {:else if phase === 'wizard'}
@@ -250,6 +256,7 @@
         <PreferenceWizard
           bind:prefs={game.preferences[playerIndex]}
           playerLabel={game.playerCount > 1 ? $t('pref.player.turn', { i: playerIndex + 1 }) : null}
+          {playerIndex}
           oncomplete={wizardComplete}
           onback={wizardBack}
         />

@@ -21,10 +21,21 @@
   interface Props {
     prefs: Preferences;
     playerLabel?: string | null;
+    playerIndex?: number;
     oncomplete?: () => void;
     onback?: () => void;
   }
-  let { prefs = $bindable(), playerLabel = null, oncomplete, onback }: Props = $props();
+  let { prefs = $bindable(), playerLabel = null, playerIndex = 0, oncomplete, onback }: Props = $props();
+
+  const PLAYER_COLORS = [
+    { bg: 'rgba(255,61,113,0.15)', text: 'var(--color-brand)' },
+    { bg: 'rgba(255,138,91,0.15)', text: 'var(--color-brand-2)' },
+    { bg: 'rgba(46,230,166,0.15)', text: 'var(--color-match)' },
+    { bg: 'rgba(139,139,255,0.15)', text: 'var(--color-hide)' },
+    { bg: 'rgba(255,200,60,0.15)', text: '#ffc83c' },
+    { bg: 'rgba(60,180,255,0.15)', text: '#3cb4ff' },
+  ];
+  let playerColor = $derived(PLAYER_COLORS[playerIndex % PLAYER_COLORS.length]);
 
   const steps = [
     'vibe',
@@ -117,11 +128,22 @@
 </script>
 
 <div class="flex h-[calc(100dvh-var(--nav-h))] flex-col">
-  <!-- Progress + prominent player turn -->
+  <!-- Progress + player badge + desktop nav row -->
   <div class="shrink-0 pt-3">
-    <div class="mb-2 flex items-center justify-between text-xs text-[var(--color-faint)]">
-      <button type="button" onclick={back} class="hover:text-[var(--color-text)]">← {$t('common.back')}</button>
-      <span>{$t('wizard.step', { i: step + 1, n: steps.length })}</span>
+    <!-- Desktop: back | step counter | continue — hidden on mobile -->
+    <div class="mb-2 hidden items-center justify-between gap-3 sm:flex">
+      <button
+        type="button"
+        onclick={back}
+        class="text-xs text-[var(--color-faint)] transition-colors hover:text-[var(--color-text)]"
+        >← {$t('common.back')}</button
+      >
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-[var(--color-faint)]">{$t('wizard.step', { i: step + 1, n: steps.length })}</span>
+        <Button size="sm" onclick={next}>
+          {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
+        </Button>
+      </div>
     </div>
     <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
       <div
@@ -132,7 +154,8 @@
     {#if playerLabel}
       <div class="mt-3 flex justify-center">
         <span
-          class="rounded-full bg-[var(--color-brand)]/15 px-4 py-1.5 text-sm font-bold text-[var(--color-brand-2)]"
+          class="rounded-full px-4 py-1.5 text-sm font-bold"
+          style="background: {playerColor.bg}; color: {playerColor.text};"
         >
           🎯 {playerLabel}
         </span>
@@ -225,9 +248,21 @@
     {/if}
   </div>
 
-  <div class="shrink-0 pb-4 pt-3">
-    <Button full size="lg" onclick={next}>
-      {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
-    </Button>
+  <!-- Mobile bottom CTA — thumb-reachable, hidden on sm+ -->
+  <div class="shrink-0 border-t border-[var(--color-border)] pb-4 pt-3 sm:hidden">
+    <div class="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick={back}
+        class="text-sm text-[var(--color-faint)] transition-colors hover:text-[var(--color-text)]"
+        >← {$t('common.back')}</button
+      >
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-[var(--color-faint)]">{step + 1}/{steps.length}</span>
+        <Button size="sm" onclick={next}>
+          {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
+        </Button>
+      </div>
+    </div>
   </div>
 </div>

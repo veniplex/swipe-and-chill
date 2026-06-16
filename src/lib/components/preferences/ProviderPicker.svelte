@@ -53,7 +53,7 @@
         class="relative aspect-square overflow-hidden rounded-2xl border transition-[border-color,opacity,transform,box-shadow] duration-200 ease-out active:scale-95
           {selected.includes(p.id)
           ? 'border-[var(--color-brand)] ring-2 ring-[var(--color-brand)]'
-          : 'border-[var(--color-border)] opacity-60 hover:opacity-100'}"
+          : 'border-[var(--color-border)] grayscale-[0.45] hover:grayscale-0'}"
       >
         {#if p.logo}
           <img src={p.logo} alt={p.name} class="h-full w-full object-cover" loading="lazy" />

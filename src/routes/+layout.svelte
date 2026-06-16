@@ -12,6 +12,10 @@
   import PosterBackground from '$lib/components/PosterBackground.svelte';
 
   let { data, children } = $props();
+  let scrolled = $state(false);
+  function onMainScroll(e: Event) {
+    scrolled = (e.currentTarget as HTMLElement).scrollTop > 4;
+  }
 
   injectAnalytics();
   injectSpeedInsights();
@@ -40,8 +44,8 @@
 
 <!-- Fixed-height app shell: only <main> scrolls, and only when needed. -->
 <div class="flex h-[100dvh] flex-col overflow-hidden">
-  <TopBar />
-  <main class="min-h-0 flex-1 overflow-y-auto">
+  <TopBar {scrolled} />
+  <main class="min-h-0 flex-1 overflow-y-auto no-scrollbar" onscroll={onMainScroll} style="padding-bottom: env(safe-area-inset-bottom, 0px)">
     <div class="mx-auto h-full w-full max-w-6xl px-4 sm:px-6">
       {@render children()}
     </div>

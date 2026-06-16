@@ -19,7 +19,7 @@
   href={`https://github.com/${config.githubRepo}`}
   target="_blank"
   rel="noopener noreferrer"
-  class="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-white/[0.03] px-3 text-xs text-[var(--color-muted)] transition-colors hover:border-white/25 hover:text-[var(--color-text)]"
+  class="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 text-xs text-[var(--color-muted)] transition-colors hover:border-white/25 hover:text-[var(--color-text)]"
   aria-label="GitHub repository"
 >
   <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
