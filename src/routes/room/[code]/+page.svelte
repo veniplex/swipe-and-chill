@@ -10,7 +10,8 @@
     getParticipantToken,
     getGuestName,
     setGuestName,
-    getHostToken
+    getHostToken,
+    clearLastRoom
   } from '$lib/stores/guest';
   import { defaultPreferences } from '$lib/stores/localGame';
   import type { Preferences, ResultCard, SessionFilters } from '$lib/types';
@@ -103,12 +104,16 @@
       body: JSON.stringify({ code, participantToken: token, displayName })
     });
     if (!res.ok) {
-      errorMsg =
-        res.status === 409
-          ? $t('room.full')
-          : res.status === 503
-            ? 'Räume sind noch nicht konfiguriert.'
-            : $t('error.generic');
+      if (res.status === 404) {
+        clearLastRoom();
+        errorMsg = $t('error.room.gone');
+      } else if (res.status === 409) {
+        errorMsg = $t('room.full');
+      } else if (res.status === 503) {
+        errorMsg = 'Räume sind noch nicht konfiguriert.';
+      } else {
+        errorMsg = $t('error.generic');
+      }
       phase = 'error';
       return;
     }
