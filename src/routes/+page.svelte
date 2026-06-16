@@ -93,24 +93,27 @@
       </p>
     </div>
 
-    <!-- Primary: start instantly on this device -->
-    <div class="mt-9 space-y-3">
+  <!-- Solo actions -->
+  <div class="animate-enter mt-8 w-full max-w-sm" style="--delay: 120ms">
+    <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-2.5">
       <div class="space-y-1.5">
         <Button full size="lg" onclick={startLocal}>{$t('home.local')} →</Button>
         <p class="text-center text-xs text-[var(--color-muted)]">{$t('home.local.desc')}</p>
       </div>
       <Button full size="lg" variant="surface" onclick={surprise}>🎲 {$t('home.surprise')}</Button>
     </div>
+  </div>
 
-    <!-- Divider -->
-    <div class="my-7 flex items-center gap-3 text-xs uppercase tracking-wider text-[var(--color-faint)]">
-      <span class="h-px flex-1 bg-[var(--color-border)]"></span>
-      {$t('home.friends')}
-      <span class="h-px flex-1 bg-[var(--color-border)]"></span>
-    </div>
+  <!-- Divider -->
+  <div class="animate-enter my-5 flex w-full max-w-sm items-center gap-3" style="--delay: 200ms">
+    <span class="h-px flex-1 bg-[var(--color-border)]"></span>
+    <span class="text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--color-faint)]">{$t('home.friends')}</span>
+    <span class="h-px flex-1 bg-[var(--color-border)]"></span>
+  </div>
 
-    <!-- Rooms: create + always-visible join field -->
-    <div class="space-y-3">
+  <!-- Multiplayer actions -->
+  <div class="animate-enter w-full max-w-sm" style="--delay: 280ms">
+    <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
       <div class="space-y-1.5">
         <Button full variant="surface" onclick={createRoom} disabled={creating || !supabaseEnabled}>
           {creating ? $t('common.loading') : $t('home.create')}
@@ -131,7 +134,7 @@
             maxlength="6"
             inputmode="text"
             autocapitalize="characters"
-            class="w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2.5 text-center font-mono uppercase tracking-widest outline-none placeholder:tracking-normal placeholder:text-[var(--color-faint)] focus:border-[var(--color-brand)]"
+            class="join-input w-full rounded-full border border-[var(--color-border)] bg-black/30 px-4 py-2.5 text-center font-mono uppercase tracking-widest outline-none placeholder:tracking-normal placeholder:text-[var(--color-faint)] focus:border-[var(--color-brand)]"
             aria-label={$t('home.join')}
           />
           {#if trimmedCode.length > 0 && !codeComplete}
@@ -145,40 +148,74 @@
         </div>
         <Button type="submit" variant="ghost" disabled={!codeComplete}>{$t('home.join.cta')}</Button>
       </form>
-    </div>
 
-    {#if lastRoom && !error && supabaseEnabled}
-      <div class="mt-4 flex items-center justify-center gap-2">
-        <button
-          onclick={() => goto(`/room/${lastRoom}`)}
-          class="flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-muted)] transition-colors hover:border-white/20 hover:text-[var(--color-text)]"
-        >
-          <span aria-hidden="true">↩</span>
-          {$t('home.rejoin', { code: lastRoom })}
-        </button>
-        <button
-          onclick={() => { clearLastRoom(); lastRoom = null; }}
-          class="text-[var(--color-faint)] transition-colors hover:text-[var(--color-muted)]"
-          aria-label={$t('home.rejoin.dismiss')}
-        >
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-    {/if}
+      {#if lastRoom && !error && supabaseEnabled}
+        <div class="flex items-center justify-center gap-2">
+          <button
+            onclick={() => goto(`/room/${lastRoom}`)}
+            class="rejoin-pill flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-muted)]"
+          >
+            <span aria-hidden="true">↩</span>
+            {$t('home.rejoin', { code: lastRoom })}
+          </button>
+          <button
+            onclick={() => { clearLastRoom(); lastRoom = null; }}
+            class="text-[var(--color-faint)] transition-[color] duration-150 ease-out hover:text-[var(--color-muted)]"
+            aria-label={$t('home.rejoin.dismiss')}
+          >
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      {/if}
 
-    {#if error}
-      <div class="mt-4 flex flex-col items-center gap-2">
-        <p class="text-center text-sm text-[var(--color-skip)]">{error}</p>
-        <Button size="sm" variant="surface" onclick={retryCreate} disabled={creating}>
-          {$t('error.retry')}
-        </Button>
-      </div>
-    {/if}
-
-    <div class="mt-9 flex justify-center sm:hidden">
-      <GitHubStars />
+      {#if error}
+        <div class="flex flex-col items-center gap-2">
+          <p class="text-center text-sm text-[var(--color-skip)]">{error}</p>
+          <Button size="sm" variant="surface" onclick={retryCreate} disabled={creating}>
+            {$t('error.retry')}
+          </Button>
+        </div>
+      {/if}
     </div>
   </div>
+
+  <div class="animate-enter mt-8 flex justify-center sm:hidden" style="--delay: 340ms">
+    <GitHubStars />
+  </div>
 </section>
+
+<style>
+  /* ── Entrance animation: opacity + translateY, GPU-compositable ── */
+  .animate-enter {
+    animation: fadeUp 0.55s cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Join input brand focus glow ── */
+  .join-input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 18%, transparent);
+    transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+                box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* ── Rejoin pill hover ── */
+  .rejoin-pill {
+    transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+                color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .rejoin-pill:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--color-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-enter { animation: none; }
+  }
+</style>

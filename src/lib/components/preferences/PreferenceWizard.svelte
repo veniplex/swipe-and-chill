@@ -125,8 +125,8 @@
     </div>
     <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
       <div
-        class="h-full rounded-full bg-[var(--color-brand)] transition-[width] duration-300 ease-out"
-        style="width: {((step + 1) / steps.length) * 100}%"
+        class="h-full w-full origin-left rounded-full bg-[var(--color-brand)] transition-transform duration-300 ease-out"
+        style="transform: scaleX({((step + 1) / steps.length)})"
       ></div>
     </div>
     {#if playerLabel}

@@ -10,7 +10,8 @@
     getParticipantToken,
     getGuestName,
     setGuestName,
-    getHostToken
+    getHostToken,
+    clearLastRoom
   } from '$lib/stores/guest';
   import { defaultPreferences } from '$lib/stores/localGame';
   import type { Preferences, ResultCard, SessionFilters } from '$lib/types';
@@ -103,12 +104,16 @@
       body: JSON.stringify({ code, participantToken: token, displayName })
     });
     if (!res.ok) {
-      errorMsg =
-        res.status === 409
-          ? $t('room.full')
-          : res.status === 503
-            ? 'Räume sind noch nicht konfiguriert.'
-            : $t('error.generic');
+      if (res.status === 404) {
+        clearLastRoom();
+        errorMsg = $t('error.room.gone');
+      } else if (res.status === 409) {
+        errorMsg = $t('room.full');
+      } else if (res.status === 503) {
+        errorMsg = $t('error.generic');
+      } else {
+        errorMsg = $t('error.generic');
+      }
       phase = 'error';
       return;
     }
@@ -316,6 +321,7 @@
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">
       <h1 class="font-display text-2xl font-bold">{$t('home.join')} · {code}</h1>
       <input
+        id="display-name"
         bind:value={nameInput}
         placeholder={$t('room.name.placeholder')}
         maxlength="24"
@@ -329,9 +335,9 @@
       <span class="text-sm text-[var(--color-faint)]">{$t('room.lobby')}</span>
     </div>
 
-    <div class="glass rounded-3xl p-6 text-center">
-      <p class="text-sm uppercase tracking-widest text-[var(--color-faint)]">{$t('room.code')}</p>
-      <p class="my-2 font-mono text-5xl font-black tracking-[0.2em] text-gradient">{code}</p>
+    <div class="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
+      <p class="text-sm text-[var(--color-faint)]">{$t('room.code')}</p>
+      <p class="my-2 font-mono text-5xl font-black tracking-[0.2em] text-[var(--color-text)]">{code}</p>
       <button
         type="button"
         onclick={copyInvite}
@@ -419,7 +425,7 @@
     </div>
   {:else if phase === 'error'}
     <div class="flex min-h-[60dvh] flex-col items-center justify-center gap-4 text-center">
-      <p class="text-[var(--color-muted)]">{errorMsg}</p>
+      <h1 class="text-xl font-bold text-[var(--color-muted)]">{errorMsg}</h1>
       <Button onclick={() => goto('/')}>{$t('common.back')}</Button>
     </div>
   {/if}

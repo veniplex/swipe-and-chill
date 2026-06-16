@@ -15,7 +15,7 @@
   type="button"
   aria-pressed={selected}
   {onclick}
-  class="group relative flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-all duration-200 active:scale-[0.98]
+  class="group relative flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.98]
     {selected
     ? 'border-[var(--color-brand)] bg-[var(--color-brand)]/10'
     : 'border-[var(--color-border)] bg-white/[0.02] hover:border-white/25'}"

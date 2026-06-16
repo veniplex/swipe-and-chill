@@ -81,6 +81,8 @@ export const dictionaries = {
     'settings.saved': 'Gespeichert',
     'settings.saveError': 'Speichern fehlgeschlagen',
     'swipe.empty': 'Keine Ergebnisse mehr',
+    'swipe.results': 'Ergebnisse ansehen',
+    'swipe.undo': 'Rückgängig',
     'result.match.title': 'It’s a Match!',
     'result.close.title': 'It’s a close Match!',
     'result.watch': 'Ansehen',
@@ -110,6 +112,7 @@ export const dictionaries = {
     'settings.empty.history': 'Noch keine Matches. Zeit zu swipen!',
     'error.generic': 'Etwas ist schiefgelaufen.',
     'error.retry': 'Erneut versuchen',
+    'error.room.gone': 'Raum nicht mehr vorhanden.',
     'github.stars': 'Sterne',
     'home.rejoin': 'Raum {code} wieder beitreten',
     'home.rejoin.dismiss': 'Verwerfen'
@@ -193,6 +196,8 @@ export const dictionaries = {
     'settings.saved': 'Saved',
     'settings.saveError': 'Could not save',
     'swipe.empty': 'No more results',
+    'swipe.results': 'See results',
+    'swipe.undo': 'Undo',
     'result.match.title': 'It’s a Match!',
     'result.close.title': 'It’s a close Match!',
     'result.watch': 'Watch',
@@ -222,6 +227,7 @@ export const dictionaries = {
     'settings.empty.history': 'No matches yet. Time to swipe!',
     'error.generic': 'Something went wrong.',
     'error.retry': 'Try again',
+    'error.room.gone': 'Room no longer exists.',
     'github.stars': 'stars',
     'home.rejoin': 'Rejoin room {code}',
     'home.rejoin.dismiss': 'Dismiss'
