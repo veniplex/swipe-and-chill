@@ -147,7 +147,7 @@
       </form>
     </div>
 
-    {#if lastRoom && !error}
+    {#if lastRoom && !error && supabaseEnabled}
       <div class="mt-4 flex items-center justify-center gap-2">
         <button
           onclick={() => goto(`/room/${lastRoom}`)}
