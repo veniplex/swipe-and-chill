@@ -18,7 +18,7 @@
   class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out active:scale-95 disabled:opacity-30
     {selected
     ? 'border-transparent bg-[var(--color-brand)] text-white shadow-[0_6px_20px_-8px_var(--color-brand)]'
-    : 'border-[var(--color-border)] bg-white/[0.03] text-[var(--color-muted)] hover:border-white/25 hover:text-[var(--color-text)]'}"
+    : 'border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-muted)] hover:border-white/25 hover:text-[var(--color-text)]'}"
 >
   {@render children()}
 </button>

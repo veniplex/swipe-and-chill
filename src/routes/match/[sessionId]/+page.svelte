@@ -221,19 +221,20 @@
       </div>
     </div>
   {:else if phase === 'players'}
-    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col py-4">
-      <div class="shrink-0">
+    <div class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-2xl flex-col">
+      <div class="shrink-0 pt-4">
         <div class="flex items-center justify-between gap-3">
           <button type="button" onclick={() => (phase = 'providers')} class="text-sm text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)]">← {$t('common.back')}</button>
           <Button size="sm" onclick={confirmPlayers}>{$t('common.continue')} →</Button>
         </div>
+        <h1 class="mt-4 text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
+        <p class="mb-5 mt-1 text-sm text-[var(--color-muted)]">{$t('players.sub')}</p>
       </div>
-      <div class="flex flex-1 flex-col items-center justify-center">
-        <h1 class="mb-8 text-center text-2xl font-extrabold sm:text-3xl">{$t('players.count')}</h1>
+      <div class="flex min-h-0 flex-1 flex-col items-center justify-center">
         <div class="flex items-center justify-center gap-6">
           <button
             type="button"
-            class="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-3xl active:scale-90 disabled:opacity-30"
+            class="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-3xl transition-colors hover:border-white/25 active:scale-90 disabled:opacity-30"
             onclick={() => game && (game.playerCount = Math.max(1, game.playerCount - 1))}
             disabled={game.playerCount <= 1}
             aria-label="fewer">–</button
@@ -241,7 +242,7 @@
           <span class="w-16 text-center text-6xl font-black tabular-nums">{game.playerCount}</span>
           <button
             type="button"
-            class="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-3xl active:scale-90 disabled:opacity-30"
+            class="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] text-3xl transition-colors hover:border-white/25 active:scale-90 disabled:opacity-30"
             onclick={() => game && (game.playerCount = Math.min(config.maxLocalPlayers, game.playerCount + 1))}
             disabled={game.playerCount >= config.maxLocalPlayers}
             aria-label="more">+</button

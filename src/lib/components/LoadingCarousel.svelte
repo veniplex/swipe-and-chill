@@ -19,15 +19,16 @@
     let pos = 0;
     let last = 0;
     let startTime = 0;
-    const fastSpeed = 260;  // px/s at start
-    const slowSpeed = 16;   // px/s after deceleration — "found it" crawl
-    const decelMs = 2600;   // ms to go from fast → slow
+    const fastSpeed = 520;  // px/s at start — fast blur
+    const slowSpeed = 14;   // px/s at the end — "found it" crawl
+    const decelMs = 2800;   // ms over which the slowdown happens
     const frame = (now: number) => {
       if (last) {
         if (!startTime) startTime = now;
         const progress = Math.min((now - startTime) / decelMs, 1);
-        // ease-out-quart: rapid initial decel, soft landing
-        const eased = 1 - Math.pow(1 - progress, 4);
+        // ease-in-quint: stays fast for most of the run, then drops sharply
+        // only at the very end — like a wheel locking onto its result.
+        const eased = Math.pow(progress, 5);
         const speed = fastSpeed - (fastSpeed - slowSpeed) * eased;
         pos -= (speed * (now - last)) / 1000;
         const half = track ? track.scrollWidth / 2 : 0;
