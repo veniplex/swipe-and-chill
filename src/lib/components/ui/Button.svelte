@@ -26,7 +26,7 @@
   }: Props = $props();
 
   const base =
-    'inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-200 active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none select-none';
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-[background-color,transform,box-shadow,filter,opacity] duration-200 ease-out active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none select-none';
   const variants = {
     primary:
       'bg-[var(--color-brand)] text-white shadow-[0_8px_30px_-8px_var(--color-brand)] hover:brightness-110',
