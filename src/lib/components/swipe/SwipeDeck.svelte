@@ -82,7 +82,7 @@
   <div class="relative aspect-[2/3] w-full max-w-[min(92vw,30rem)]" style="height: min(64vh, 40rem); max-height: 64vh;">
     {#if next}
       <div
-        class="absolute inset-0 scale-[0.94] overflow-hidden rounded-[var(--radius-card)] opacity-60"
+        class="absolute inset-0 scale-[0.94] overflow-hidden rounded-[var(--radius-card)]"
         aria-hidden="true"
       >
         {#if next.posterUrl}
@@ -90,7 +90,6 @@
         {:else}
           <div class="h-full w-full bg-[var(--color-surface-2)]"></div>
         {/if}
-        <div class="absolute inset-0 bg-black/40"></div>
       </div>
     {/if}
 

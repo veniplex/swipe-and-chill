@@ -150,7 +150,7 @@
             locale: $locale
           })
         }),
-        delay(1500)
+        delay(3000)
       ]);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
