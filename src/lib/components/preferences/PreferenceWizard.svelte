@@ -128,9 +128,10 @@
 </script>
 
 <div class="flex h-[calc(100dvh-var(--nav-h))] flex-col">
-  <!-- Progress + prominent player turn -->
+  <!-- Progress + player badge + desktop nav row -->
   <div class="shrink-0 pt-3">
-    <div class="mb-2 flex items-center justify-between gap-3">
+    <!-- Desktop: back | step counter | continue — hidden on mobile -->
+    <div class="mb-2 hidden items-center justify-between gap-3 sm:flex">
       <button
         type="button"
         onclick={back}
@@ -247,5 +248,21 @@
     {/if}
   </div>
 
-  <div class="shrink-0 pb-3"></div>
+  <!-- Mobile bottom CTA — thumb-reachable, hidden on sm+ -->
+  <div class="shrink-0 border-t border-[var(--color-border)] pb-4 pt-3 sm:hidden">
+    <div class="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        onclick={back}
+        class="text-sm text-[var(--color-faint)] transition-colors hover:text-[var(--color-text)]"
+        >← {$t('common.back')}</button
+      >
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-[var(--color-faint)]">{step + 1}/{steps.length}</span>
+        <Button size="sm" onclick={next}>
+          {step < steps.length - 1 ? $t('common.continue') : $t('common.start')} →
+        </Button>
+      </div>
+    </div>
+  </div>
 </div>
