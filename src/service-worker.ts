@@ -35,7 +35,17 @@ sw.addEventListener('fetch', (event) => {
     event.respondWith(caches.match(req).then((c) => c ?? fetch(req)));
     return;
   }
+
+  // For HTML navigations: network-first, fall back to cached app shell so the
+  // client router can handle the error rather than producing a blank offline page.
+  const isNavigation = req.mode === 'navigate';
   event.respondWith(
-    fetch(req).catch(() => caches.match(req).then((c) => c ?? Promise.reject(new Error('offline'))))
+    fetch(req).catch(() =>
+      caches.match(req).then((c) => {
+        if (c) return c;
+        if (isNavigation) return caches.match('/') ?? Promise.reject(new Error('offline'));
+        return Promise.reject(new Error('offline'));
+      })
+    )
   );
 });
