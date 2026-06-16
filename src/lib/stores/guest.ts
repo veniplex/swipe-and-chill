@@ -31,3 +31,29 @@ export function getHostToken(code: string): string | null {
 export function setHostToken(code: string, token: string) {
   if (browser) localStorage.setItem(`sc:host:${code}`, token);
 }
+
+const LAST_ROOM_KEY = 'sc:last-room';
+const LAST_ROOM_TTL = 8 * 60 * 60 * 1000; // 8 hours — one film night
+
+/** Store the last room code visited so the home screen can offer quick rejoin. */
+export function setLastRoom(code: string) {
+  if (!browser) return;
+  localStorage.setItem(LAST_ROOM_KEY, JSON.stringify({ code, ts: Date.now() }));
+}
+
+/** Return the code if stored within TTL, otherwise null. */
+export function getLastRoom(): string | null {
+  if (!browser) return null;
+  try {
+    const raw = localStorage.getItem(LAST_ROOM_KEY);
+    if (!raw) return null;
+    const { code, ts } = JSON.parse(raw) as { code: string; ts: number };
+    return Date.now() - ts < LAST_ROOM_TTL ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearLastRoom() {
+  if (browser) localStorage.removeItem(LAST_ROOM_KEY);
+}
