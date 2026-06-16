@@ -95,7 +95,7 @@
         onclick={() => button('skip')}
         disabled={!current}
         aria-label={$t('swipe.skip')}
-        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-skip)] bg-[var(--color-skip)]/15 text-[var(--color-skip)] transition-colors hover:bg-[var(--color-skip)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-skip)] bg-[var(--color-skip)]/15 text-[var(--color-skip)] transition-colors hover:bg-[var(--color-skip)]/25 active:scale-[0.95] disabled:opacity-30"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
@@ -110,7 +110,7 @@
         onclick={() => button('hide')}
         disabled={!current}
         aria-label={$t('swipe.hide')}
-        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-hide)] bg-[var(--color-hide)]/15 text-[var(--color-hide)] transition-colors hover:bg-[var(--color-hide)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-hide)] bg-[var(--color-hide)]/15 text-[var(--color-hide)] transition-colors hover:bg-[var(--color-hide)]/25 active:scale-[0.95] disabled:opacity-30"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -126,7 +126,7 @@
         onclick={() => button('match')}
         disabled={!current}
         aria-label={$t('swipe.match')}
-        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-match)] bg-[var(--color-match)]/15 text-[var(--color-match)] transition-colors hover:bg-[var(--color-match)]/25 active:scale-90 disabled:opacity-30"
+        class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-match)] bg-[var(--color-match)]/15 text-[var(--color-match)] transition-colors hover:bg-[var(--color-match)]/25 active:scale-[0.95] disabled:opacity-30"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 21s-6.7-4.35-9.33-8.07C.9 10.2 1.5 6.9 4.2 5.6c1.9-.9 4.1-.2 5.3 1.4L12 9.9l2.5-2.9c1.2-1.6 3.4-2.3 5.3-1.4 2.7 1.3 3.3 4.6 1.53 7.33C18.7 16.65 12 21 12 21Z" />

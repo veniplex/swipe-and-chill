@@ -50,7 +50,7 @@
         aria-pressed={selected.includes(p.id)}
         aria-label={p.name}
         onclick={() => toggle(p.id)}
-        class="relative aspect-square overflow-hidden rounded-2xl border transition-all duration-200 active:scale-95
+        class="relative aspect-square overflow-hidden rounded-2xl border transition-[border-color,opacity,transform,box-shadow] duration-200 ease-out active:scale-95
           {selected.includes(p.id)
           ? 'border-[var(--color-brand)] ring-2 ring-[var(--color-brand)]'
           : 'border-[var(--color-border)] opacity-60 hover:opacity-100'}"
