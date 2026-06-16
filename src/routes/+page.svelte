@@ -3,7 +3,7 @@
   import { t } from '$lib/i18n';
   import { config } from '$lib/config';
   import { createLocalGame } from '$lib/stores/localGame';
-  import { getParticipantToken, getGuestName, setHostToken } from '$lib/stores/guest';
+  import { getParticipantToken, getGuestName, setHostToken, getLastRoom, setLastRoom, clearLastRoom } from '$lib/stores/guest';
   import { currentUser } from '$lib/stores/auth';
   import { supabaseEnabled } from '$lib/supabase/client';
   import Button from '$lib/components/ui/Button.svelte';
@@ -12,6 +12,11 @@
   let joinCode = $state('');
   let creating = $state(false);
   let error = $state('');
+  let lastRoom = $state<string | null>(null);
+
+  $effect(() => {
+    lastRoom = getLastRoom();
+  });
 
   function startLocal() {
     const game = createLocalGame({ providers: [], region: config.defaultRegion });
@@ -40,6 +45,7 @@
       }
       const { code } = await res.json();
       setHostToken(code, hostToken);
+      setLastRoom(code);
       goto(`/room/${code}`);
     } catch (e) {
       creating = false;
@@ -52,12 +58,18 @@
   let codeComplete = $derived(trimmedCode.length === CODE_LENGTH);
 
   $effect(() => {
-    if (codeComplete) goto(`/room/${trimmedCode.toUpperCase()}`);
+    if (codeComplete) {
+      setLastRoom(trimmedCode.toUpperCase());
+      goto(`/room/${trimmedCode.toUpperCase()}`);
+    }
   });
 
   function joinRoom(e: Event) {
     e.preventDefault();
-    if (codeComplete) goto(`/room/${trimmedCode.toUpperCase()}`);
+    if (codeComplete) {
+      setLastRoom(trimmedCode.toUpperCase());
+      goto(`/room/${trimmedCode.toUpperCase()}`);
+    }
   }
 
   function retryCreate() {
@@ -134,6 +146,27 @@
         <Button type="submit" variant="ghost" disabled={!codeComplete}>{$t('home.join.cta')}</Button>
       </form>
     </div>
+
+    {#if lastRoom && !error && supabaseEnabled}
+      <div class="mt-4 flex items-center justify-center gap-2">
+        <button
+          onclick={() => goto(`/room/${lastRoom}`)}
+          class="flex items-center gap-1.5 rounded-full border border-[var(--color-border)] px-3 py-1.5 text-xs text-[var(--color-muted)] transition-colors hover:border-white/20 hover:text-[var(--color-text)]"
+        >
+          <span aria-hidden="true">↩</span>
+          {$t('home.rejoin', { code: lastRoom })}
+        </button>
+        <button
+          onclick={() => { clearLastRoom(); lastRoom = null; }}
+          class="text-[var(--color-faint)] transition-colors hover:text-[var(--color-muted)]"
+          aria-label={$t('home.rejoin.dismiss')}
+        >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    {/if}
 
     {#if error}
       <div class="mt-4 flex flex-col items-center gap-2">

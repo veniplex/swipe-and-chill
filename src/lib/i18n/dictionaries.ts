@@ -110,7 +110,9 @@ export const dictionaries = {
     'settings.empty.history': 'Noch keine Matches. Zeit zu swipen!',
     'error.generic': 'Etwas ist schiefgelaufen.',
     'error.retry': 'Erneut versuchen',
-    'github.stars': 'Sterne'
+    'github.stars': 'Sterne',
+    'home.rejoin': 'Raum {code} wieder beitreten',
+    'home.rejoin.dismiss': 'Verwerfen'
   },
   en: {
     'app.tagline': 'Find something everyone’s into tonight.',
@@ -220,7 +222,9 @@ export const dictionaries = {
     'settings.empty.history': 'No matches yet. Time to swipe!',
     'error.generic': 'Something went wrong.',
     'error.retry': 'Try again',
-    'github.stars': 'stars'
+    'github.stars': 'stars',
+    'home.rejoin': 'Rejoin room {code}',
+    'home.rejoin.dismiss': 'Dismiss'
   }
 } as const;
 
