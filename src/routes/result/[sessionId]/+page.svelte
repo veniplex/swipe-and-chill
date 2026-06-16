@@ -72,29 +72,37 @@
   <section class="mx-auto flex h-[calc(100dvh-var(--nav-h))] max-w-md flex-col justify-center overflow-hidden py-4">
     {#if game.finalMatch}
       {@const m = game.finalMatch}
-      <h1 class="mb-4 text-center text-3xl font-black sm:text-4xl">{$t('result.match.title')}</h1>
+      <h1 class="reveal-title mb-4 text-center text-3xl font-black sm:text-4xl">{$t('result.match.title')}</h1>
 
-      <button
-        type="button"
-        onclick={() => (detail = m)}
-        class="relative mx-auto aspect-[2/3] max-h-[54vh] w-full transition-transform active:scale-[0.99]"
-        aria-label={m.title}
-      >
-        <CardContent card={m} showScore={!game.surprise} />
-      </button>
+      <div class="poster-stage relative mx-auto w-full">
+        <!-- Celebration bloom: brand glow that blossoms behind the poster on reveal -->
+        <span class="match-bloom" aria-hidden="true"></span>
+        <button
+          type="button"
+          onclick={() => (detail = m)}
+          class="reveal-poster relative z-10 mx-auto block aspect-[2/3] max-h-[54vh] w-full transition-transform active:scale-[0.99]"
+          aria-label={m.title}
+        >
+          <CardContent card={m} showScore={!game.surprise} />
+        </button>
+      </div>
 
       <div class="mx-auto mt-7 w-full space-y-3">
-        <Button full size="lg" onclick={newRound}>{$t('round.title')}</Button>
-        <Button full variant="ghost" onclick={() => share(m)}>
-          {copied ? $t('room.copied') : $t('result.share')}
-        </Button>
+        <div class="reveal-cta" style="--i: 0">
+          <Button full size="lg" onclick={newRound}>{$t('round.title')}</Button>
+        </div>
+        <div class="reveal-cta" style="--i: 1">
+          <Button full variant="ghost" onclick={() => share(m)}>
+            {copied ? $t('room.copied') : $t('result.share')}
+          </Button>
+        </div>
       </div>
     {:else}
-      <h1 class="mb-6 text-center text-3xl font-black sm:text-4xl">{$t('result.close.title')}</h1>
+      <h1 class="reveal-title mb-6 text-center text-3xl font-black sm:text-4xl">{$t('result.close.title')}</h1>
 
       <div class="grid grid-cols-3 gap-3">
-        {#each game.closeMatches as m (m.id)}
-          <button type="button" onclick={() => (detail = m)} class="group text-left" aria-label={m.title}>
+        {#each game.closeMatches as m, i (m.id)}
+          <button type="button" onclick={() => (detail = m)} class="reveal-cta group text-left" style="--i: {i}" aria-label={m.title}>
             <div class="relative aspect-[2/3] overflow-hidden rounded-2xl border border-[var(--color-border)]">
               {#if m.posterUrl}
                 <img src={m.posterUrl} alt={m.title} class="h-full w-full object-cover" loading="lazy" />
@@ -110,7 +118,7 @@
         {/each}
       </div>
 
-      <div class="mt-8"><Button full size="lg" onclick={newRound}>{$t('round.title')}</Button></div>
+      <div class="reveal-cta mt-8" style="--i: 3"><Button full size="lg" onclick={newRound}>{$t('round.title')}</Button></div>
     {/if}
   </section>
 
@@ -118,3 +126,129 @@
     <DetailSheet item={detail} showScore={!game.surprise} onclose={() => (detail = null)} />
   {/if}
 {/if}
+
+<style>
+  /*
+    Match-reveal choreography — the product's one signature "celebration" moment.
+    Title rises → poster blooms up with a brand glow burst → CTAs stagger in.
+    Everything runs on transform/opacity/filter only and plays once on mount.
+  */
+  .reveal-title {
+    animation: title-rise 600ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  .poster-stage {
+    /* Isolate the bloom's blur to this subtree so it never repaints siblings. */
+    contain: layout paint;
+  }
+
+  .reveal-poster {
+    transform-origin: center 65%;
+    animation: poster-bloom 720ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) 120ms both;
+  }
+
+  /* The celebratory glow that blossoms behind the poster and settles. */
+  .match-bloom {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    margin: auto;
+    width: 78%;
+    height: 62%;
+    border-radius: 9999px;
+    background:
+      radial-gradient(
+        circle at center,
+        color-mix(in oklab, var(--color-match) 70%, transparent),
+        transparent 70%
+      );
+    filter: blur(44px);
+    opacity: 0;
+    transform: scale(0.6);
+    animation: bloom-burst 1100ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) 140ms both;
+    pointer-events: none;
+  }
+
+  .reveal-cta {
+    animation: cta-rise 520ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    animation-delay: calc(360ms + var(--i, 0) * 70ms);
+  }
+
+  @keyframes title-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes poster-bloom {
+    0% {
+      opacity: 0;
+      transform: translateY(22px) scale(0.9);
+      filter: blur(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes bloom-burst {
+    0% {
+      opacity: 0;
+      transform: scale(0.55);
+    }
+    45% {
+      opacity: 0.85;
+      transform: scale(1.08);
+    }
+    100% {
+      opacity: 0.4;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes cta-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /*
+    Reduced motion: no rise, no bloom, no blur — content is present instantly.
+    The global token reset zeroes durations, but we hard-guarantee the visible
+    end-state and suppress the decorative glow entirely.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-title,
+    .reveal-poster,
+    .reveal-cta {
+      animation: fade-in 200ms ease both;
+    }
+    .match-bloom {
+      animation: none;
+      opacity: 0.32;
+      transform: scale(1);
+    }
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  }
+</style>
