@@ -35,24 +35,42 @@
   let tempHidden = $state<HiddenItem[]>([]);
   let detail = $state<HiddenItem | null>(null);
   let ready = $state(false); // guards auto-save effects until initial load done
+  let loadedFor = ''; // user id whose profile we've already loaded
 
-  onMount(async () => {
+  onMount(() => {
     refreshHidden();
+    if (!$currentUser) ready = true; // signed-out: nothing to fetch
+  });
+
+  // Load the signed-in profile as soon as the user is available. After a fresh
+  // sign-in the auth store populates a tick after mount, so this must be
+  // reactive rather than a one-shot onMount fetch — otherwise the username and
+  // history never appear until a manual reload.
+  $effect(() => {
+    const user = $currentUser;
+    if (!user || loadedFor === user.id) return;
+    loadedFor = user.id;
     const sb = getSupabase();
-    if (sb && $currentUser) {
-      username = $currentUser.username;
-      const { data: prof } = await sb.from('profiles').select('username, language').eq('id', $currentUser.id).maybeSingle();
+    if (!sb) {
+      ready = true;
+      return;
+    }
+    // Seed from the auth store immediately (Google full name) so the field is
+    // never blank while the profile row is fetched.
+    username = user.username;
+    void (async () => {
+      const { data: prof } = await sb.from('profiles').select('username, language').eq('id', user.id).maybeSingle();
       if (prof?.username) username = prof.username;
-      const { data: prov } = await sb.from('user_streaming_providers').select('provider_id').eq('user_id', $currentUser.id);
+      const { data: prov } = await sb.from('user_streaming_providers').select('provider_id').eq('user_id', user.id);
       providers = (prov ?? []).map((p) => p.provider_id);
       const { data: matches } = await sb
         .from('matches')
         .select('id, kind, session_type, items, created_at')
-        .eq('owner_id', $currentUser.id)
+        .eq('owner_id', user.id)
         .order('created_at', { ascending: false });
       history = (matches ?? []) as MatchRow[];
-    }
-    ready = true;
+      ready = true;
+    })();
   });
 
   function refreshHidden() {
@@ -166,7 +184,12 @@
       <h2 class="mb-4 font-bold">{$t('settings.profile')}</h2>
       <div class="flex items-center gap-4">
         {#if $currentUser.avatarUrl}
-          <img src={$currentUser.avatarUrl} alt="" class="h-16 w-16 rounded-full object-cover" />
+          <img
+            src={$currentUser.avatarUrl}
+            alt=""
+            referrerpolicy="no-referrer"
+            class="h-16 w-16 rounded-full object-cover"
+          />
         {:else}
           <span class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-brand)] text-2xl font-bold"
             >{username.slice(0, 1).toUpperCase()}</span
