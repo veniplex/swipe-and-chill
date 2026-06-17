@@ -6,7 +6,7 @@
   import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit';
   import { currentUser } from '$lib/stores/auth';
   import { getSupabase } from '$lib/supabase/client';
-  import { preloadPosters } from '$lib/stores/posters';
+  import { preloadAll } from '$lib/stores/posters';
   import TopBar from '$lib/components/TopBar.svelte';
   import Toast from '$lib/components/Toast.svelte';
   import PosterBackground from '$lib/components/PosterBackground.svelte';
@@ -26,7 +26,9 @@
   });
 
   onMount(() => {
-    preloadPosters();
+    // Warm trending posters (background + loading carousel) and provider logos
+    // up front so every screen after the home page renders without waiting.
+    preloadAll();
     const sb = getSupabase();
     if (!sb) return;
     const {

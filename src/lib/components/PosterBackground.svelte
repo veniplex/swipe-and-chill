@@ -1,17 +1,32 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { trendingPosters, preloadPosters, getPosters } from '$lib/stores/posters';
+  import { trendingPosters, preloadPosters, getPosters, dailySeed } from '$lib/stores/posters';
 
   // A dense, randomly-scattered wall of current TMDB posters behind every page.
   // Posters keep their 2:3 aspect ratio and are placed on a *jittered* grid
   // (not a rigid raster) so they cover the viewport organically, like a collage.
+  // The arrangement is reseeded once per calendar day (stable within the day).
   let posters = $state<string[]>(getPosters());
   let tiles = $state<{ src: string; left: number; top: number; w: number; rot: number; z: number }[]>([]);
 
-  // Deterministic-ish PRNG so a given index is stable across recomputes.
-  function rand(seed: number) {
-    const x = Math.sin(seed * 12.9898) * 43758.5453;
+  // Today's seed mixes into every PRNG draw so the wall changes daily but is
+  // identical across reloads on the same day.
+  const seed = dailySeed();
+
+  // Deterministic PRNG so a given (seed,index) is stable across recomputes.
+  function rand(n: number) {
+    const x = Math.sin((n + seed * 0.6180339887) * 12.9898) * 43758.5453;
     return x - Math.floor(x);
+  }
+
+  // Seeded Fisher–Yates shuffle of [0..n) — the daily "deck" order.
+  function shuffledIndices(n: number): number[] {
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(rand(i * 2.7 + 11) * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
   }
 
   function build() {
@@ -21,19 +36,48 @@
     const base = Math.max(86, Math.min(140, vw / 9)); // poster width in px (bigger)
     const colStep = base * 1.12; // more horizontal breathing room
     const rowStep = base * 1.5 * 1.02; // ~poster height + gap
-    const cols = Math.ceil(vw / colStep) + 1;
-    const rows = Math.ceil(vh / rowStep) + 1;
+    const cols = Math.ceil(vw / colStep) + 1 + 1; // +1 for the leading r=-1/c=-1 ring
+    const rows = Math.ceil(vh / rowStep) + 1 + 1;
+
+    // Draw posters from a daily-shuffled deck so each title is used evenly and
+    // repeats are naturally spaced. A neighbour check then guarantees the same
+    // poster never lands directly left-of or above another copy.
+    const deck = shuffledIndices(posters.length);
+    let deckPos = 0;
+    const nextPoster = (avoid: Set<number>): number => {
+      // Try up to a full deck length to find a non-conflicting poster.
+      for (let tries = 0; tries < posters.length; tries++) {
+        const idx = deck[deckPos % posters.length];
+        deckPos++;
+        if (!avoid.has(idx)) return idx;
+      }
+      const idx = deck[deckPos % posters.length];
+      deckPos++;
+      return idx;
+    };
+
+    // Track the poster index placed in each grid cell to check left/top neighbours.
+    const grid: number[][] = [];
     const out: typeof tiles = [];
     let i = 0;
-    for (let r = -1; r < rows; r++) {
-      for (let c = -1; c < cols; c++) {
+    let row = 0;
+    for (let r = -1; r < rows - 1; r++, row++) {
+      grid[row] = [];
+      let col = 0;
+      for (let c = -1; c < cols - 1; c++, col++) {
+        const avoid = new Set<number>();
+        if (col > 0) avoid.add(grid[row][col - 1]);
+        if (row > 0 && grid[row - 1][col] !== undefined) avoid.add(grid[row - 1][col]);
+        const idx = nextPoster(avoid);
+        grid[row][col] = idx;
+
         const s = i * 7 + 3;
         const w = base * (0.88 + rand(s) * 0.32);
         const left = c * colStep + (rand(s + 1) - 0.5) * base * 0.4;
         const top = r * rowStep + (rand(s + 2) - 0.5) * base * 0.45;
         const rot = (rand(s + 3) - 0.5) * 12;
         out.push({
-          src: posters[Math.floor(rand(s + 5) * posters.length) % posters.length],
+          src: posters[idx],
           left,
           top,
           w,
