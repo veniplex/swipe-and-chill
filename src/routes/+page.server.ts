@@ -9,7 +9,7 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ url }) => {
   const code = url.searchParams.get('code');
   if (code) {
-    const next = url.searchParams.get('next') ?? '/settings';
+    const next = url.searchParams.get('next') ?? '/';
     throw redirect(302, `/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(next)}`);
   }
 };
