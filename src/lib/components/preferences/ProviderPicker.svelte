@@ -2,26 +2,31 @@
   import { onMount } from 'svelte';
   import { locale } from '$lib/i18n';
   import { config } from '$lib/config';
+  import { streamingProviders, preloadProviders, type StreamingProvider } from '$lib/stores/posters';
 
-  interface Provider {
-    id: number;
-    name: string;
-    logo: string | null;
-  }
   interface Props {
     selected: number[];
     region?: string;
   }
   let { selected = $bindable(), region = config.defaultRegion }: Props = $props();
 
-  let providers = $state<Provider[]>([]);
-  let loading = $state(true);
+  // Use the cache warmed on the home page when present; otherwise fetch on mount.
+  let providers = $state<StreamingProvider[]>($streamingProviders);
+  let loading = $state($streamingProviders.length === 0);
 
   onMount(async () => {
+    if (providers.length > 0) {
+      loading = false;
+      return;
+    }
     try {
-      const res = await fetch(`/api/tmdb/providers?region=${region}&lang=${$locale}`);
-      const data = await res.json();
-      providers = data.providers;
+      await preloadProviders(region);
+      providers = $streamingProviders;
+      if (providers.length === 0) {
+        const res = await fetch(`/api/tmdb/providers?region=${region}&lang=${$locale}`);
+        const data = await res.json();
+        providers = data.providers;
+      }
     } catch {
       providers = [];
     } finally {
