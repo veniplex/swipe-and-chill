@@ -1,0 +1,7 @@
+// The live backend. Fill in the same values the web app uses on Vercel.
+#include "Shared.xcconfig"
+API_BASE_URL = https:/$()/swipeandchill.veniplex.dev
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+// Not in git: SUPABASE_URL, SUPABASE_ANON_KEY, DEVELOPMENT_TEAM.
+#include? "Release.local.xcconfig"

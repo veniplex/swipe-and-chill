@@ -1,11 +1,23 @@
+# Web (SvelteKit)
 node_modules
-/build
-/.svelte-kit
-/package
+/web/build
+/web/.svelte-kit
+/web/package
 .env
 .env.*
 !.env.example
 .vercel
-.DS_Store
 vite.config.ts.timestamp-*
+
+# iOS (Xcode)
+xcuserdata/
+DerivedData/
+/ios/build/
+/ios/Config/*.local.xcconfig
+
+# Supabase CLI
+/supabase/.temp
+/supabase/.branches
+
+.DS_Store
 .claude/worktrees/

@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Swipe&Chill: cinematic dark. See DESIGN.md for the rules behind these tokens. */
+@theme {
+  --color-void: #07070b;
+  --color-surface: #14141f;
+  --color-raised: #1e1e2d;
+  --color-line: #34344f;
+  --color-ink: #f4f4fb;
+  --color-muted: #a6a6bf;
+
+  --color-flush: #ff3d71;
+  /* Flush behind white text: 4.6:1, where the pure accent only reaches 3.4:1. */
+  --color-flush-fill: #e0245a;
+  --color-burn: #ff9a70;
+  --color-like: #2ee6a6;
+  --color-skip: #ff5c79;
+  --color-seen: #9d9dff;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-card: 1.5rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-ink);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-flush);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-flush-fill);
+    color: white;
+  }
+}
+
+@utility field {
+  height: 3rem;
+  width: 100%;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding-inline: 1.25rem;
+  outline-offset: 0;
+  &::placeholder {
+    color: var(--color-muted);
+  }
+}
+
+/* A game screen: fills the space under the header, never scrolls sideways. */
+@utility stage {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 3.5rem);
+  margin-inline: auto;
+  width: 100%;
+  max-width: 34rem;
+  padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

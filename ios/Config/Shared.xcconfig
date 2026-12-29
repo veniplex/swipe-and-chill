@@ -1,0 +1,6 @@
+// Settings for all configurations. Values here end up in Info.plist.
+APP_BUNDLE_ID = dev.veniplex.swipeandchill
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+DEVELOPMENT_TEAM =
+GOOGLE_SIGN_IN = NO

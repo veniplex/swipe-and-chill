@@ -1,0 +1,9 @@
+// The local stack: `npm run dev` in web/ and `supabase start` in the repo root.
+#include "Shared.xcconfig"
+// `$()` keeps the double slash from starting a comment.
+API_BASE_URL = http:/$()/localhost:5173
+SUPABASE_URL = http:/$()/127.0.0.1:54321
+// Public default key of every local Supabase stack, not a secret.
+SUPABASE_ANON_KEY = sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH
+// Own values, e.g. DEVELOPMENT_TEAM or this Mac's address for a real iPhone.
+#include? "Debug.local.xcconfig"

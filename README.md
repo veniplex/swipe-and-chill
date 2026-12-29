@@ -1,96 +1,106 @@
 # Swipe&Chill
 
-Find a film or series everyone agrees on — fast, cinematic, and fun. One or
-several people answer a few quick preference questions, then swipe Tinder-style
-until there's a match.
+Find a film or series everyone agrees on. Everybody answers a few quick
+questions, then you swipe until there is a match: together on one device, or in
+a room where everyone swipes on their own, in the browser or in the iOS app.
 
-**Live:** https://swipeandchill.veniplex.dev
-
-Netflix × Tinder × Letterboxd — cleaner, faster, more playful.
-
-## Features
-
-- **Instant entry** on `/` — no landing page, no footer. Start a local game,
-  create a public room, or join by code.
-- **Local matcher** — set preferences per player, then one person swipes for the
-  group. Right = it's a match (ends the game), left = not tonight (hidden 24h),
-  hide button = already seen (hidden permanently).
-- **Public rooms** with Supabase Realtime — invite link + 6-char code, up to 6
-  players, host starts, everyone swipes the same deck in the same order. A title
-  everyone swipes right becomes the match; otherwise the top 3 by votes show as a
-  *close match*.
-- **Transparent MatchScore** (0–100) on every card from a pure, unit-tested
-  scoring engine (genre/mood/rating/popularity/notability/release/runtime fit).
-- **Preferences**: vibe/mood, media type, genres, runtime, release range slider,
-  content level, watch language, notability, rating, streaming providers (hard
-  filter), dealbreakers, and a chaos "surprise me" mode.
-- **Google sign-in** (optional) to save profile, providers, history, and hidden
-  titles. Guests work fully without an account.
-- **DE / EN** i18n, cinematic dark UI, reduced-motion support, lazy posters.
-
-## Tech stack
-
-SvelteKit 2 · Svelte 5 (runes) · TailwindCSS v4 · TypeScript · Supabase
-(Auth + Postgres + Realtime) · TMDB · Vercel (adapter + Analytics + Speed
-Insights).
-
-All TMDB requests run server-side — secrets never reach the client.
-
-## Getting started
-
-```bash
-npm install
-cp .env.example .env   # fill in Supabase + TMDB credentials
-npm run dev
-```
-
-The local matcher works as soon as TMDB credentials are set. Rooms and sign-in
-additionally need Supabase configured.
-
-### Scripts
-
-| Command | Description |
+| Folder | What |
 | --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build (Vercel adapter) |
-| `npm run check` | Type-check with `svelte-check` |
-| `npm run test` | Run the matching unit tests (Vitest) |
+| [`web/`](./web) | Web app and the API both apps use (SvelteKit, Vercel) |
+| [`ios/`](./ios) | iPhone and iPad app (SwiftUI, iOS 26+) |
+| [`supabase/`](./supabase) | Database, sign-in and email templates for both |
 
-## Environment variables
+[`PRODUCT.md`](./PRODUCT.md) and [`DESIGN.md`](./DESIGN.md) describe what the
+product is and how it looks.
 
-See [`.env.example`](./.env.example). TMDB keys and the Supabase **secret key**
-(`SUPABASE_SECRET_KEY`, the modern `sb_secret_…` key from Dashboard → Project
-Settings → API Keys → Secret keys) are **server-only**; only `PUBLIC_*` values
-reach the browser. The legacy `SUPABASE_SERVICE_ROLE_KEY` is still accepted as a
-fallback. Rooms and any server-side writes on behalf of guests need this key set
-in **all** Vercel environments (Production, Preview, Development).
+## How it fits together
 
-## Supabase
+- **One account.** Both apps sign in to the same Supabase project with a 6-digit
+  email code (Google is optional). Matches, streaming services, seen and skipped
+  titles belong to the account. What a guest collected moves into the account on
+  the first sign-in. Playing never requires an account.
+- **One API.** TMDB requests, matching and rooms run in `web/src/routes/api`. The
+  iOS app calls the same endpoints, so a room can mix browsers and iPhones.
+- **Rooms.** The server decides everything and pings the players through a
+  Supabase Realtime broadcast; clients then fetch the state, and poll as a
+  fallback. The room tables are closed to the public key.
+- **Matching.** `web/src/lib/matching` is a pure, unit-tested scoring engine.
 
-Apply the single consolidated migration on a fresh database:
+## Run it locally
+
+You need Node 22.17+, Docker for Supabase, and Xcode 26+ for the iOS app.
 
 ```bash
-supabase db push   # or paste supabase/migrations/0001_init.sql into the SQL editor
+npx supabase start          # in the repo root: database, sign-in, mailbox
+cd web
+npm install
+cp .env.example .env        # fill in; `npx supabase status` prints the keys
+npm run dev                 # http://localhost:5173
 ```
 
-`0001_init.sql` creates the schema + indexes, triggers (auto profile on signup,
-expiry cleanup), Row Level Security policies, **and the table GRANTs** the API
-roles need. The GRANTs are essential — without them every request fails with
-`permission denied for table …` (a privilege error, not RLS) for both the
-service-role/secret key and authenticated users.
+No TMDB token yet? Run `npm run dev:tmdb-stub` next to it and set
+`TMDB_API_BASE` as described in `.env.example`. It serves a few sample titles.
 
-Rooms expire after 24h — schedule `select public.cleanup_expired();` via pg_cron.
-Configure Google as an auth provider and add `<site>/auth/callback` as a redirect
-URL.
+Sign-in codes do not leave your computer: read them in the local mailbox at
+http://localhost:54324.
 
-## PWA & icons
+For iOS, open `ios/SwipeAndChill.xcodeproj` and run the `SwipeAndChill` scheme in
+a simulator. The Debug configuration talks to the local servers above. For a real
+iPhone, put your team and your Mac's address into `ios/Config/Debug.local.xcconfig`
+(not in git):
 
-The app is installable (`static/manifest.webmanifest` + `src/service-worker.ts`).
-Regenerate the icon set with `node scripts/gen-icons.mjs`.
+```
+DEVELOPMENT_TEAM = ABCDE12345
+API_BASE_URL = http:/$()/192.168.1.20:5173
+SUPABASE_URL = http:/$()/192.168.1.20:54321
+```
 
-## Matching engine
+and start the web app with `npm run dev -- --host`.
 
-The scoring logic lives in [`src/lib/matching`](./src/lib/matching)
-(`aggregate.ts`, `score.ts`, `filters.ts`) — pure and deterministic, covered by
-`matching.spec.ts`. Result building (TMDB queries + filtering + scoring) is
-server-only in `src/lib/server/matching/build.ts`.
+| Check | Command |
+| --- | --- |
+| Web types | `npm run check` in `web/` |
+| Web tests | `npm test` in `web/` |
+| iOS tests | ⌘U in Xcode |
+
+## Go live
+
+**Supabase**
+
+1. Apply the migrations: `npx supabase link`, then `npx supabase db push`.
+   `0002_shared_account.sql` is required by both apps.
+2. Authentication → Email templates: use `supabase/templates/code.html` for
+   *Magic Link* and *Confirm signup*. The default templates send a link, but the
+   apps ask for the code. Set the OTP length to 6.
+3. Authentication → SMTP: add your own mail server. The built-in one only sends a
+   few mails per hour.
+4. Authentication → URL configuration: allow `https://<site>/auth/callback` and
+   `swipeandchill://auth-callback`. Only Google sign-in needs them.
+5. Rooms expire after 24 hours. Schedule `select public.cleanup_expired();` with
+   pg_cron to delete them.
+
+**Vercel**
+
+Set the project's Root Directory to `web` and add the variables from
+[`web/.env.example`](./web/.env.example) to all environments. The Supabase secret
+key and the TMDB token stay on the server; only `PUBLIC_*` values reach the
+browser.
+
+**App Store**
+
+1. Create `ios/Config/Release.local.xcconfig` (not in git) with
+   `DEVELOPMENT_TEAM`, `SUPABASE_URL` and `SUPABASE_ANON_KEY`, the same public
+   values as on Vercel. The API address is in `Release.xcconfig`.
+2. Archive in Xcode.
+3. `GOOGLE_SIGN_IN = YES` shows the Google button. App Review guideline 4.8 then
+   also asks for an equivalent such as Sign in with Apple, which is not built yet.
+
+Invite links open the website. To have them open the app directly, the site needs
+an `apple-app-site-association` file with your team ID and the app the matching
+Associated Domains entitlement.
+
+## Data
+
+Titles and images come from [TMDB](https://www.themoviedb.org), streaming
+availability from JustWatch. This product uses the TMDB API but is not endorsed
+or certified by TMDB.
