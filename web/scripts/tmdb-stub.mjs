@@ -80,4 +80,4 @@ createServer((req, res) => {
   const body = route(new URL(req.url, `http://localhost:${PORT}`));
   res.writeHead(body ? 200 : 404, { 'content-type': 'application/json' });
   res.end(JSON.stringify(body ?? { status_message: 'not found' }));
-}).listen(PORT, () => console.log(`TMDB stub on http://localhost:${PORT}/3`));
+}).listen(PORT, 'localhost', () => console.log(`TMDB stub on http://localhost:${PORT}/3`));
