@@ -10,7 +10,7 @@ export const imageUrl = (path: string | null | undefined, size: 'w92' | 'w342' |
 
 export const languageTag = (locale: Locale) => (locale === 'en' ? 'en-US' : 'de-DE');
 
-const usesStub = !TMDB_API_BASE.startsWith('https://api.themoviedb.org');
+const usesStub = new URL(TMDB_API_BASE).origin !== 'https://api.themoviedb.org';
 export const hasTmdb = () => Boolean(TMDB_READ_ACCESS_TOKEN || TMDB_API_KEY || usesStub);
 
 type Params = Record<string, string | number | undefined>;
