@@ -33,6 +33,9 @@ struct SettingsView: View {
                             Label("Not tonight", systemImage: "moon.zzz")
                         }
                     }
+                    resetButton
+                } footer: {
+                    Text("Start over with all titles. Name, streaming services and settings stay.")
                 }
                 Section {
                     Picker(selection: $display.theme) {
@@ -42,6 +45,8 @@ struct SettingsView: View {
                     }
                     LanguagePicker()
                 }
+                // Far away from signing out, so nobody hits it by accident.
+                if account.user != nil { deleteSection }
                 Section {
                     Link(destination: AppConfig.sourceCode) { Label("Source code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right") }
                 } header: {
@@ -49,9 +54,6 @@ struct SettingsView: View {
                 } footer: {
                     Text("This app uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.")
                 }
-                // Far away from signing out, so nobody hits it by accident.
-                resetSection
-                if account.user != nil { deleteSection }
             }
             .readableWidth(760)
             .background(Color(.systemGroupedBackground))
@@ -97,20 +99,15 @@ struct SettingsView: View {
         }
     }
 
-    private var resetSection: some View {
-        Section {
-            Button("Reset swipes", role: .destructive) { isResetting = true }
-                .disabled(library.isLoadingAccount || library.data.matches.isEmpty && library.data.hidden.isEmpty)
-                .alert("Reset all swipes?", isPresented: $isResetting) {
-                    Button("Reset", role: .destructive) { library.reset() }
-                    Button("Cancel", role: .cancel) {}
-                } message: {
-                    Text("This deletes all matches and everything under “Seen it” and “Not tonight”. This can’t be undone.")
-                }
-        } footer: {
-            Text("Start over with all titles. Name, streaming services and settings stay.")
-        }
-        .disabled(isBusy)
+    private var resetButton: some View {
+        Button("Reset swipes", role: .destructive) { isResetting = true }
+            .disabled(isBusy || library.isLoadingAccount || library.data.matches.isEmpty && library.data.hidden.isEmpty)
+            .alert("Reset all swipes?", isPresented: $isResetting) {
+                Button("Reset", role: .destructive) { library.reset() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This deletes all matches and everything under “Seen it” and “Not tonight”. This can’t be undone.")
+            }
     }
 
     private var deleteSection: some View {
