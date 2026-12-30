@@ -5,7 +5,9 @@
 	};
 	objectVersion = 77;
 	objects = {
-		39CA2D6E8E1399CA430452B7 /* Supabase */ = {isa = PBXBuildFile; productRef = 95F91EFA189DA60320F57D9F; };
+		39CA2D6E8E1399CA430452B7 /* FirebaseAuth */ = {isa = PBXBuildFile; productRef = 95F91EFA189DA60320F57D9F; };
+		39CA2D6E8E1399CA430452B8 /* FirebaseFirestore */ = {isa = PBXBuildFile; productRef = 95F91EFA189DA60320F57DA0; };
+		39CA2D6E8E1399CA430452B9 /* GoogleSignIn */ = {isa = PBXBuildFile; productRef = 95F91EFA189DA60320F57DA1; };
 		431387EB7262E1CFC79B125E = {isa = PBXContainerItemProxy; containerPortal = 4DC844ABCCFC0D132D087C1C; proxyType = 1; remoteGlobalIDString = D2A57DC1D883FD21FB995169; remoteInfo = SwipeAndChill; };
 		B9C486CBBD4C5E82DD1534B6 /* SwipeAndChill.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwipeAndChill.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		19DDE46D5639C317BA948BA4 /* SwipeAndChillTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwipeAndChillTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -26,7 +28,7 @@
 			dependencies = ();
 			fileSystemSynchronizedGroups = (9FBCD1EC5BACE8EA5A708F78);
 			name = SwipeAndChill;
-			packageProductDependencies = (95F91EFA189DA60320F57D9F);
+			packageProductDependencies = (95F91EFA189DA60320F57D9F, 95F91EFA189DA60320F57DA0, 95F91EFA189DA60320F57DA1);
 			productName = SwipeAndChill;
 			productReference = B9C486CBBD4C5E82DD1534B6;
 			productType = "com.apple.product-type.application";
@@ -61,7 +63,7 @@
 			knownRegions = (en, de, Base);
 			mainGroup = FAD58DE7366495DB4650CFEF;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (A46A1BCE0B67C45BEC8F435B);
+			packageReferences = (A46A1BCE0B67C45BEC8F435B, A46A1BCE0B67C45BEC8F435C);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 86024CAD1E83101D97359D73;
 			projectDirPath = "";
@@ -69,7 +71,7 @@
 			targets = (D2A57DC1D883FD21FB995169, B61A6D542F9036550BA9C401);
 		};
 		E8E4FFBB286BA59E6C040EC3 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		885D3B69EA3BAD459F41048D = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (39CA2D6E8E1399CA430452B7); runOnlyForDeploymentPostprocessing = 0; };
+		885D3B69EA3BAD459F41048D = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (39CA2D6E8E1399CA430452B7, 39CA2D6E8E1399CA430452B8, 39CA2D6E8E1399CA430452B9); runOnlyForDeploymentPostprocessing = 0; };
 		F1E4C7A124641C6201468B9C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		6351AB31DE05ED29FA3E7B03 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		8E5CCDF2AF099F9D82EA4940 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -206,8 +208,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A46A1BCE0B67C45BEC8F435B /* supabase-swift */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/supabase/supabase-swift"; requirement = {kind = upToNextMajorVersion; minimumVersion = 2.56.0; }; };
-		95F91EFA189DA60320F57D9F /* Supabase */ = {isa = XCSwiftPackageProductDependency; package = A46A1BCE0B67C45BEC8F435B; productName = Supabase; };
+		A46A1BCE0B67C45BEC8F435B /* firebase-ios-sdk */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/firebase/firebase-ios-sdk"; requirement = {kind = upToNextMajorVersion; minimumVersion = 12.19.0; }; };
+		A46A1BCE0B67C45BEC8F435C /* GoogleSignIn-iOS */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/google/GoogleSignIn-iOS"; requirement = {kind = upToNextMajorVersion; minimumVersion = 9.2.0; }; };
+		95F91EFA189DA60320F57D9F /* FirebaseAuth */ = {isa = XCSwiftPackageProductDependency; package = A46A1BCE0B67C45BEC8F435B; productName = FirebaseAuth; };
+		95F91EFA189DA60320F57DA0 /* FirebaseFirestore */ = {isa = XCSwiftPackageProductDependency; package = A46A1BCE0B67C45BEC8F435B; productName = FirebaseFirestore; };
+		95F91EFA189DA60320F57DA1 /* GoogleSignIn */ = {isa = XCSwiftPackageProductDependency; package = A46A1BCE0B67C45BEC8F435C; productName = GoogleSignIn; };
 	};
 	rootObject = 4DC844ABCCFC0D132D087C1C;
 }

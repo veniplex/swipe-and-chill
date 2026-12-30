@@ -3,7 +3,7 @@ import Testing
 @testable import SwipeAndChill
 
 struct LibraryTests {
-    private let user = UUID()
+    private let user = "user"
 
     @Test func guestDataSurvivesARestart() {
         let file = temporaryFile()

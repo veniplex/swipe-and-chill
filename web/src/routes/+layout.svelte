@@ -5,16 +5,18 @@
   import { inject } from '@vercel/analytics';
   import { injectSpeedInsights } from '@vercel/speed-insights';
   import { dev } from '$app/env';
+  import { account } from '#lib/client/account.svelte.ts';
   import { library } from '#lib/client/library.svelte.ts';
   import { toast } from '#lib/client/toast.svelte.ts';
   import { t } from '#lib/i18n/index.ts';
   import Header from '#lib/components/Header.svelte';
 
-  let { data, children } = $props();
-  const userId = $derived(data.user?.id);
+  let { children } = $props();
 
   onMount(() => {
     library.onSyncError = () => toast.error(t('error.sync'));
+    library.load();
+    account.resume();
     if (!dev) {
       navigator.serviceWorker?.register('/service-worker.js', { type: 'module' });
       inject();
@@ -22,14 +24,13 @@
     }
   });
 
-  // Runs on load and whenever somebody signs in or out.
+  // After a sign-in that left the page, there is no dialog to show what went wrong.
   $effect(() => {
-    void userId;
-    void library.attach(data.user ? { id: data.user.id, name: data.user.name } : null);
+    if (account.problem && !document.querySelector('dialog[open]')) toast.error(t(account.problem));
   });
 </script>
 
-<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && library.refresh()} />
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && account.refresh()} />
 <svelte:head><title>Swipe&Chill</title></svelte:head>
 
 <Header />

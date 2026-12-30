@@ -1,7 +1,10 @@
-// The live backend. Fill in the same values the web app uses on Vercel.
+// The live backend.
 #include "Shared.xcconfig"
 API_BASE_URL = https:/$()/swipeandchill.veniplex.dev
-SUPABASE_URL =
-SUPABASE_ANON_KEY =
-// Not in git: SUPABASE_URL, SUPABASE_ANON_KEY, DEVELOPMENT_TEAM.
+// Firebase console > Project settings > Your apps > iOS app (GoogleService-Info.plist):
+//   FIREBASE_API_KEY = API_KEY
+//   FIREBASE_PROJECT_ID = PROJECT_ID
+//   FIREBASE_APP_ID = GOOGLE_APP_ID
+//   GOOGLE_REVERSED_CLIENT_ID = REVERSED_CLIENT_ID
+// Own values, not in git, also DEVELOPMENT_TEAM.
 #include? "Release.local.xcconfig"

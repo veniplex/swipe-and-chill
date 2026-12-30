@@ -49,7 +49,8 @@ export const api = {
     call<{ providers: StreamingProvider[] }>(`tmdb/providers?lang=${locale}`).then((r) => r.providers),
   posters: (locale: Locale) => call<{ posters: string[] }>(`tmdb/trending?lang=${locale}`).then((r) => r.posters),
 
-  deleteAccount: () => call('account', { method: 'DELETE' }),
+  deleteAccount: (idToken: string) =>
+    call('account', { method: 'DELETE', headers: { authorization: `Bearer ${idToken}` } }),
 
   room: {
     create: (token: string, name: string) => post<RoomState>('room/create', { token, name }),

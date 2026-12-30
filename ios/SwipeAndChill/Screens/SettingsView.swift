@@ -61,7 +61,7 @@ struct SettingsView: View {
         if let user = account.user {
             Section {
                 AccountNameField()
-                LabeledContent("Email", value: user.email)
+                if let email = user.email { LabeledContent("Email", value: email) }
                 if library.syncFailed {
                     Button("Couldn’t sync with your account. Try again.", systemImage: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90") {
                         Task { await library.refresh() }
@@ -71,7 +71,7 @@ struct SettingsView: View {
                 Text("Account")
             }
             Section {
-                Button("Sign out") { Task { await account.signOut() } }
+                Button("Sign out") { account.signOut() }
                 Button("Delete account", role: .destructive) { isDeleting = true }
                     .confirmationDialog("Permanently delete your account with all matches and seen titles?", isPresented: $isDeleting, titleVisibility: .visible) {
                         Button("Delete account", role: .destructive, action: delete)

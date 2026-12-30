@@ -5,7 +5,7 @@
   import { api, errorKey } from '#lib/client/api.ts';
   import { guestName, lastRoom, playerToken } from '#lib/client/identity.ts';
   import { library } from '#lib/client/library.svelte.ts';
-  import { supabaseEnabled } from '#lib/client/supabase.ts';
+  import { firebaseEnabled } from '#lib/client/firebase.ts';
   import { CODE_LENGTH } from '#lib/constants.ts';
   import { getLocale, t } from '#lib/i18n/index.ts';
   import Button from '#lib/components/Button.svelte';
@@ -53,7 +53,7 @@
       <Button href="/play?surprise" variant="surface" class="flex-auto"><Dices size={20} aria-hidden="true" />{t('home.surprise')}</Button>
     </div>
 
-    {#if supabaseEnabled}
+    {#if firebaseEnabled}
       <h2 class="mt-9 mb-3 text-base font-semibold tracking-normal">{t('home.friends')}</h2>
       <div class="flex flex-wrap gap-3">
         <Button variant="surface" class="flex-auto" onclick={createRoom} disabled={creating}>{t('home.create')}</Button>

@@ -91,16 +91,6 @@
         }
       }
     },
-    "6-digit code": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "6-stelliger Code"
-          }
-        }
-      }
-    },
     "A round is already running in this room.": {
       "localizations": {
         "de": {
@@ -311,16 +301,6 @@
         }
       }
     },
-    "Code sent to %@.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code an %@ geschickt."
-          }
-        }
-      }
-    },
     "Comedy": {
       "localizations": {
         "de": {
@@ -341,6 +321,26 @@
         }
       }
     },
+    "Continue with GitHub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter mit GitHub"
+          }
+        }
+      }
+    },
+    "Continue with Google": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter mit Google"
+          }
+        }
+      }
+    },
     "Couldn’t load the details.": {
       "localizations": {
         "de": {
@@ -357,16 +357,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Streamingdienste konnten nicht geladen werden. Erneut versuchen."
-          }
-        }
-      }
-    },
-    "Couldn’t send the code. Check the address and try again in a moment.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Code konnte nicht verschickt werden. Prüfe die Adresse und versuche es gleich noch einmal."
           }
         }
       }
@@ -461,16 +451,6 @@
         }
       }
     },
-    "Different address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andere Adresse"
-          }
-        }
-      }
-    },
     "Documentary": {
       "localizations": {
         "de": {
@@ -507,16 +487,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "E-Mail"
-          }
-        }
-      }
-    },
-    "Email address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "E-Mail-Adresse"
           }
         }
       }
@@ -837,6 +807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "New here? This creates your account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu hier? Dein Konto entsteht dabei automatisch."
           }
         }
       }
@@ -1211,16 +1191,6 @@
         }
       }
     },
-    "Send code": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code schicken"
-          }
-        }
-      }
-    },
     "Series": {
       "localizations": {
         "de": {
@@ -1271,16 +1241,6 @@
         }
       }
     },
-    "Sign in with Google": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Google anmelden"
-          }
-        }
-      }
-    },
     "Sign out": {
       "localizations": {
         "de": {
@@ -1291,12 +1251,12 @@
         }
       }
     },
-    "Signing in with Google didn’t work.": {
+    "Signing in didn’t work. Please try again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Anmeldung mit Google hat nicht geklappt."
+            "value": "Die Anmeldung hat nicht geklappt. Versuche es noch einmal."
           }
         }
       }
@@ -1384,16 +1344,6 @@
     "Swipe%@Chill": {
       "shouldTranslate": false
     },
-    "That code is wrong or has expired.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Code stimmt nicht oder ist abgelaufen."
-          }
-        }
-      }
-    },
     "That didn’t work": {
       "localizations": {
         "de": {
@@ -1470,6 +1420,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese App nutzt die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert. Streaming-Daten von JustWatch."
+          }
+        }
+      }
+    },
+    "This email address already uses the other sign-in. Try that one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese E-Mail-Adresse nutzt schon die andere Anmeldung. Versuche es damit."
           }
         }
       }
@@ -1630,16 +1590,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schräg"
-          }
-        }
-      }
-    },
-    "We’ll email you a code. New here? This creates your account.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir schicken dir einen Code per E-Mail. Neu hier? Dein Konto entsteht dabei automatisch."
           }
         }
       }

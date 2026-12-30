@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Name, streaming services, preferences, seen and skipped titles, matches:
+    // private to each account.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Changes whenever something happens in a room, so its players know when to
+    // ask the server. Holds nothing but a time.
+    match /pings/{code} {
+      allow get: if true;
+    }
+
+    // Everything else, above all /rooms with the players' secret tokens, is only
+    // reachable by the server.
+  }
+}

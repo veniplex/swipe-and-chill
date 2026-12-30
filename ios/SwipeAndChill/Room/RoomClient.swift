@@ -1,6 +1,6 @@
+import FirebaseFirestore
 import Foundation
 import Observation
-import Supabase
 
 /// Keeps one room in sync. The server decides everything; this class fetches
 /// the state, sends actions, and refetches when the server pings or a poll is due.
@@ -54,22 +54,23 @@ final class RoomClient {
         async let pings: Void = listen()
         while !Task.isCancelled, lost == nil {
             await refresh()
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: .seconds(10))
         }
         await pings
     }
 
+    /// The server touches a document whenever something happens in the room.
+    /// Polling covers for it if this fails.
     private func listen() async {
-        guard let supabase else { return }
-        let channel = supabase.channel("room:\(code)")
-        let changes = channel.broadcastStream(event: "changed")
-        // Polling covers for it if this fails.
-        try? await channel.subscribeWithError()
-        for await _ in changes {
+        guard Backend.isConfigured else { return }
+        let (pings, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let listener = Firestore.firestore().collection("pings").document(code)
+            .addSnapshotListener { _, _ in continuation.yield() }
+        defer { listener.remove() }
+        for await _ in pings {
             if lost != nil { break }
             await refresh()
         }
-        await supabase.removeChannel(channel)
     }
 
     func refresh() async {

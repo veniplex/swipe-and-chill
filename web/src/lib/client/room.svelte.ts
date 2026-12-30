@@ -2,14 +2,14 @@
  * Keeps one room in sync. The server decides everything; this class fetches the
  * state, sends actions, and refetches when the server pings or the poll is due.
  */
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Decision, Locale, Preferences, RoomState, SessionFilters, TitleRef } from '#lib/types.ts';
 import { titleKey } from '#lib/types.ts';
 import { ApiError, api } from './api.ts';
+import { loadFirestore } from './firebase.ts';
 import { playerToken } from './identity.ts';
-import { supabase } from './supabase.ts';
 
-const POLL_MS = 5000;
+/** Covers for lost pings, and tells the server that this player is still here. */
+const POLL_MS = 10_000;
 
 export class RoomClient {
   state = $state.raw<RoomState | null>(null);
@@ -20,7 +20,8 @@ export class RoomClient {
 
   readonly code: string;
   readonly #locale: () => Locale;
-  #channel: RealtimeChannel | undefined;
+  #unsubscribe = () => {};
+  #stopped = false;
   #timer: ReturnType<typeof setInterval> | undefined;
   /** Older responses must not overwrite newer ones. */
   #sent = 0;
@@ -48,11 +49,17 @@ export class RoomClient {
 
   async join(name: string) {
     await this.#run(() => api.room.join(this.code, this.#token, name));
-    this.#channel = supabase()
-      .channel(`room:${this.code}`)
-      .on('broadcast', { event: 'changed' }, () => void this.refresh())
-      .subscribe();
+    if (this.#stopped) return;
     this.#timer = setInterval(() => void this.refresh(), POLL_MS);
+    void this.#listen().catch((cause) => console.warn('no live updates, polling instead', cause));
+  }
+
+  /** The server touches this document whenever something happens in the room. */
+  async #listen() {
+    const { sdk, db } = await loadFirestore();
+    if (this.#stopped) return;
+    const refresh = () => void this.refresh();
+    this.#unsubscribe = sdk.onSnapshot(sdk.doc(db, 'pings', this.code), refresh, (cause) => console.warn('live updates ended', cause));
   }
 
   refresh = async () => {
@@ -87,7 +94,8 @@ export class RoomClient {
 
   stop() {
     clearInterval(this.#timer);
-    void this.#channel?.unsubscribe();
+    this.#stopped = true;
+    this.#unsubscribe();
   }
 
   leave() {

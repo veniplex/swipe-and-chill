@@ -27,7 +27,7 @@ nonisolated struct MatchRecord: Codable, Hashable, Identifiable, Sendable {
 }
 
 nonisolated struct LibrarySnapshot: Codable, Equatable, Sendable {
-    var ownerID: UUID?
+    var ownerID: String?
     var name = ""
     var matches: [MatchRecord] = []
     var hidden: [HiddenTitle] = []
@@ -49,9 +49,9 @@ nonisolated enum LibraryChange: Equatable, Sendable {
 /// The account's copy of the library.
 nonisolated protocol LibraryRemote: Sendable {
     /// Adds a guest's data to the account without overwriting what is there.
-    func merge(_ guest: LibrarySnapshot, into user: UUID) async throws
-    func load(for user: UUID) async throws -> LibrarySnapshot
-    func apply(_ change: LibraryChange, for user: UUID) async throws
+    func merge(_ guest: LibrarySnapshot, into user: String) async throws
+    func load(for user: String) async throws -> LibrarySnapshot
+    func apply(_ change: LibraryChange, for user: String) async throws
 }
 
 /// What the app remembers about you: matches, seen and skipped titles,
@@ -94,7 +94,7 @@ final class Library {
     // MARK: Account
 
     /// Connects the library to the signed-in user, or disconnects it.
-    func attach(to user: UUID?, fallbackName: String = "") async {
+    func attach(to user: String?, fallbackName: String = "") async {
         guard let user, let remote else {
             if data.ownerID != nil {
                 data = LibrarySnapshot()

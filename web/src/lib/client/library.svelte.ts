@@ -4,11 +4,14 @@
  *
  * Guests keep it in this browser. Signing in moves it into the account once;
  * from then on the account is the source of truth and this is a cache of it.
- * The iOS app reads and writes the same tables (ios/…/Account/Library.swift).
+ * The iOS app reads and writes the same documents (ios/…/Account/FirestoreLibrary.swift):
+ *
+ *   users/{uid}                    name, providers, preferences, seen, skipped
+ *   users/{uid}/matches/{roundId}  one match each
  */
 import type { MatchKind, Preferences, ResultCard, TitleRef } from '#lib/types.ts';
 import { titleKey } from '#lib/types.ts';
-import { supabase } from './supabase.ts';
+import { loadAuth, loadFirestore } from './firebase.ts';
 
 export interface HiddenTitle extends TitleRef {
   title: string;
@@ -36,7 +39,6 @@ interface Snapshot {
 
 const STORAGE = 'sc:library';
 const DAY = 24 * 60 * 60 * 1000;
-const REGION = 'DE';
 
 const empty = (): Snapshot => ({
   ownerId: null,
@@ -49,9 +51,52 @@ const empty = (): Snapshot => ({
 
 const live = (title: HiddenTitle) => !title.expiresAt || Date.parse(title.expiresAt) > Date.now();
 
-function check<T>({ data, error }: { data: T; error: unknown }): T {
-  if (error) throw error;
-  return data;
+type Remote = Awaited<ReturnType<typeof loadFirestore>>;
+
+/** Firestore, once it is certain who is signed in. Earlier requests would be refused. */
+async function connect(): Promise<Remote> {
+  const { auth } = await loadAuth();
+  await auth.authStateReady();
+  return loadFirestore();
+}
+
+/** Seen and skipped titles are maps in the account's document, keyed by titleKey. Times are in milliseconds. */
+interface StoredTitle {
+  title: string;
+  posterUrl?: string | null;
+  addedAt: number;
+  expiresAt?: number;
+}
+interface StoredMatch extends Omit<MatchRecord, 'roundId' | 'createdAt'> {
+  createdAt: number;
+}
+
+const listOf = (title: { expiresAt: string | null }) => (title.expiresAt ? 'skipped' : 'seen');
+const toStored = (title: HiddenTitle, addedAt = Date.now()): StoredTitle => ({
+  title: title.title,
+  posterUrl: title.posterUrl,
+  addedAt,
+  ...(title.expiresAt && { expiresAt: Date.parse(title.expiresAt) })
+});
+const toStoredMatch = ({ roundId: _, createdAt, ...match }: MatchRecord): StoredMatch => ({
+  ...match,
+  createdAt: Date.parse(createdAt)
+});
+
+/** Newest first. */
+function fromStored(titles: Record<string, StoredTitle> = {}): HiddenTitle[] {
+  return Object.entries(titles)
+    .sort(([, a], [, b]) => b.addedAt - a.addedAt)
+    .map(([key, stored]) => {
+      const [mediaType, id] = key.split(':');
+      return {
+        id: Number(id),
+        mediaType: mediaType as TitleRef['mediaType'],
+        title: stored.title,
+        posterUrl: stored.posterUrl ?? null,
+        expiresAt: stored.expiresAt ? new Date(stored.expiresAt).toISOString() : null
+      };
+    });
 }
 
 class Library {
@@ -125,69 +170,68 @@ class Library {
     if (ownerId && !this.#pending) await this.attach({ id: ownerId, name });
   }
 
+  /** Adds this browser's data to the account without replacing what is there. */
   async #moveInto(userId: string) {
-    const { matches, hidden, providers, preferences } = this.#data;
-    const db = supabase();
-    const ignore = { ignoreDuplicates: true };
-    const seen = hidden.filter((t) => !t.expiresAt);
-    const skipped = hidden.filter((t) => t.expiresAt && live(t));
-    if (matches.length) {
-      check(await db.from('matches').upsert(matches.map((m) => matchRow(m, userId)), { ...ignore, onConflict: 'owner_id,round_id' }));
-    }
-    if (seen.length) check(await db.from('hidden_items').upsert(seen.map((t) => hiddenRow(t, userId)), ignore));
-    if (skipped.length) {
-      check(await db.from('temporary_hidden_items').upsert(skipped.map((t) => hiddenRow(t, userId)), ignore));
-    }
-    if (providers.length) {
-      check(await db.from('user_streaming_providers').upsert(providers.map((id) => providerRow(id, userId)), ignore));
-    }
-    if (preferences) {
-      check(await db.from('profiles').update({ last_preferences: preferences }).eq('id', userId).is('last_preferences', null));
-    }
+    const { matches, hidden, providers, preferences } = $state.snapshot(this.#data);
+    const { sdk, db } = await connect();
+    const user = sdk.doc(db, 'users', userId);
+    const stored = (await sdk.getDoc(user)).data();
+    // The first title is the newest one. An empty map would replace the account's list.
+    const titles = (list: 'seen' | 'skipped') => {
+      const mine = hidden.filter((t) => live(t) && listOf(t) === list);
+      return mine.length ? { [list]: Object.fromEntries(mine.map((t, i) => [titleKey(t), toStored(t, Date.now() - i)])) } : {};
+    };
+    const batch = sdk.writeBatch(db);
+    batch.set(
+      user,
+      {
+        ...titles('seen'),
+        ...titles('skipped'),
+        ...(providers.length && { providers: sdk.arrayUnion(...providers) }),
+        ...(preferences && !stored?.preferences && { preferences })
+      },
+      { merge: true }
+    );
+    for (const match of matches) batch.set(sdk.doc(user, 'matches', match.roundId), toStoredMatch(match));
+    await batch.commit();
   }
 
   async #pull(user: { id: string; name: string }): Promise<Snapshot> {
-    const db = supabase();
-    const [profile, matches, seen, skipped, providers] = await Promise.all([
-      db.from('profiles').select('username, last_preferences').eq('id', user.id).maybeSingle(),
-      db.from('matches').select('round_id, session_type, kind, items, created_at').order('created_at', { ascending: false }),
-      db.from('hidden_items').select('tmdb_id, media_type, title, poster_url').order('created_at', { ascending: false }),
-      db.from('temporary_hidden_items').select('tmdb_id, media_type, title, poster_url, expires_at'),
-      db.from('user_streaming_providers').select('provider_id')
+    const { sdk, db } = await connect();
+    const ref = sdk.doc(db, 'users', user.id);
+    const [profile, matches] = await Promise.all([
+      sdk.getDoc(ref),
+      sdk.getDocs(sdk.query(sdk.collection(ref, 'matches'), sdk.orderBy('createdAt', 'desc')))
     ]);
-    const toHidden = (row: HiddenRow): HiddenTitle => ({
-      id: row.tmdb_id,
-      mediaType: row.media_type,
-      title: row.title,
-      posterUrl: row.poster_url,
-      expiresAt: row.expires_at ?? null
-    });
-    const me = check(profile);
+    const data = profile.data() ?? {};
+    const skipped = fromStored(data.skipped);
+    const expired = skipped.filter((t) => !live(t));
+    if (expired.length) {
+      const gone = Object.fromEntries(expired.map((t) => [titleKey(t), sdk.deleteField()]));
+      sdk.setDoc(ref, { skipped: gone }, { merge: true }).catch(() => {});
+    }
     return {
       ownerId: user.id,
-      name: me?.username || user.name,
-      preferences: (me?.last_preferences as Preferences) ?? this.#data.preferences,
-      matches: (check(matches) ?? []).map((row) => ({
-        roundId: row.round_id,
-        source: row.session_type,
-        kind: row.kind,
-        items: row.items,
-        createdAt: row.created_at
-      })),
-      hidden: [...(check(seen) ?? []), ...(check(skipped) ?? [])].map((row) => toHidden(row as HiddenRow)).filter(live),
-      providers: (check(providers) ?? []).map((row) => row.provider_id)
+      name: data.name || user.name,
+      preferences: data.preferences ?? this.#data.preferences,
+      matches: matches.docs.map((doc) => {
+        const match = doc.data() as StoredMatch;
+        return { ...match, roundId: doc.id, createdAt: new Date(match.createdAt).toISOString() };
+      }),
+      hidden: [...fromStored(data.seen), ...skipped.filter(live)],
+      providers: data.providers ?? []
     };
   }
 
   /** Saves locally right away and mirrors the change to the account, if any. */
-  #commit(remote: (db: ReturnType<typeof supabase>, userId: string) => PromiseLike<{ data: unknown; error: unknown }>) {
+  #commit(write: (remote: Remote, userId: string) => Promise<unknown>) {
     this.#save();
     const { ownerId } = this.#data;
     if (!ownerId) return;
     this.#pending++;
     void (async () => {
       try {
-        check(await remote(supabase(), ownerId));
+        await write(await connect(), ownerId);
       } catch {
         this.onSyncError();
       } finally {
@@ -196,18 +240,27 @@ class Library {
     })();
   }
 
+  /** Replaces one field of the account's document, or one entry of a map in it. */
+  #update(path: [field: string, key?: string], value: (sdk: Remote['sdk']) => unknown) {
+    const [field, key] = path;
+    this.#commit(({ sdk, db }, user) => {
+      const data = { [field]: key ? { [key]: value(sdk) } : value(sdk) };
+      return sdk.setDoc(sdk.doc(db, 'users', user), data, { mergeFields: [new sdk.FieldPath(...(path as string[]))] });
+    });
+  }
+
   addMatch(match: Omit<MatchRecord, 'createdAt'>) {
     if (this.#data.matches.some((m) => m.roundId === match.roundId)) return;
     const record = { ...match, createdAt: new Date().toISOString() };
     this.#data.matches = [record, ...this.#data.matches];
-    this.#commit((db, user) =>
-      db.from('matches').upsert(matchRow(record, user), { onConflict: 'owner_id,round_id', ignoreDuplicates: true })
-    );
+    // Copied now: by the time Firestore is loaded, more may have changed.
+    const stored = $state.snapshot(toStoredMatch(record));
+    this.#commit(({ sdk, db }, user) => sdk.setDoc(sdk.doc(db, 'users', user, 'matches', record.roundId), stored));
   }
 
   removeMatch(roundId: string) {
     this.#data.matches = this.#data.matches.filter((m) => m.roundId !== roundId);
-    this.#commit((db, user) => db.from('matches').delete().eq('owner_id', user).eq('round_id', roundId));
+    this.#commit(({ sdk, db }, user) => sdk.deleteDoc(sdk.doc(db, 'users', user, 'matches', roundId)));
   }
 
   /** `seen` hides a title for good, `skip` for a day. */
@@ -220,70 +273,40 @@ class Library {
       expiresAt: decision === 'skip' ? new Date(Date.now() + DAY).toISOString() : null
     };
     this.#data.hidden = [title, ...this.#data.hidden.filter((t) => !(titleKey(t) === titleKey(title) && !t.expiresAt === !title.expiresAt))];
-    this.#commit((db, user) => db.from(tableFor(title)).upsert(hiddenRow(title, user)));
+    const stored = toStored(title);
+    this.#update([listOf(title), titleKey(title)], () => stored);
   }
 
   unhide(ref: TitleRef, decision: 'seen' | 'skip') {
     const gone = this.#data.hidden.filter((t) => titleKey(t) === titleKey(ref) && !t.expiresAt === (decision === 'seen'));
     if (!gone.length) return;
     this.#data.hidden = this.#data.hidden.filter((t) => !gone.includes(t));
-    this.#commit((db, user) =>
-      db.from(tableFor(gone[0])).delete().match({ user_id: user, tmdb_id: ref.id, media_type: ref.mediaType })
-    );
+    this.#update([listOf(gone[0]), titleKey(ref)], (sdk) => sdk.deleteField());
   }
 
   clearHidden(decision: 'seen' | 'skip') {
     this.#data.hidden = this.#data.hidden.filter((t) => (decision === 'seen' ? t.expiresAt : !t.expiresAt));
-    this.#commit((db, user) =>
-      db.from(decision === 'seen' ? 'hidden_items' : 'temporary_hidden_items').delete().eq('user_id', user)
-    );
+    this.#update([decision === 'seen' ? 'seen' : 'skipped'], (sdk) => sdk.deleteField());
   }
 
   setProvider(id: number, selected: boolean) {
     this.#data.providers = [...this.#data.providers.filter((p) => p !== id), ...(selected ? [id] : [])];
-    this.#commit((db, user) =>
-      selected
-        ? db.from('user_streaming_providers').upsert(providerRow(id, user))
-        : db.from('user_streaming_providers').delete().eq('user_id', user).eq('provider_id', id)
+    // Not #update: replacing the field would drop the other services first.
+    this.#commit(({ sdk, db }, user) =>
+      sdk.setDoc(sdk.doc(db, 'users', user), { providers: selected ? sdk.arrayUnion(id) : sdk.arrayRemove(id) }, { merge: true })
     );
   }
 
   setPreferences(preferences: Preferences) {
     this.#data.preferences = preferences;
-    this.#commit((db, user) => db.from('profiles').update({ last_preferences: preferences }).eq('id', user));
+    const stored = $state.snapshot(preferences);
+    this.#update(['preferences'], () => stored);
   }
 
   setName(name: string) {
     this.#data.name = name;
-    this.#commit((db, user) => db.from('profiles').update({ username: name }).eq('id', user));
+    this.#update(['name'], () => name);
   }
 }
-
-interface HiddenRow {
-  tmdb_id: number;
-  media_type: TitleRef['mediaType'];
-  title: string;
-  poster_url: string | null;
-  expires_at?: string;
-}
-
-const tableFor = (title: HiddenTitle) => (title.expiresAt ? 'temporary_hidden_items' : 'hidden_items');
-const providerRow = (id: number, userId: string) => ({ user_id: userId, provider_id: id, region: REGION });
-const hiddenRow = (t: HiddenTitle, userId: string) => ({
-  user_id: userId,
-  tmdb_id: t.id,
-  media_type: t.mediaType,
-  title: t.title,
-  poster_url: t.posterUrl,
-  ...(t.expiresAt ? { expires_at: t.expiresAt } : {})
-});
-const matchRow = (m: MatchRecord, userId: string) => ({
-  owner_id: userId,
-  round_id: m.roundId,
-  session_type: m.source,
-  kind: m.kind,
-  items: m.items,
-  created_at: m.createdAt
-});
 
 export const library = new Library();

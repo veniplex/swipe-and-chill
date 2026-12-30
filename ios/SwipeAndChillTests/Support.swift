@@ -20,7 +20,7 @@ actor FakeRemote: LibraryRemote {
     func setOffline(_ value: Bool) { isOffline = value }
     func setStored(_ value: LibrarySnapshot) { stored = value }
 
-    func merge(_ guest: LibrarySnapshot, into user: UUID) throws {
+    func merge(_ guest: LibrarySnapshot, into user: String) throws {
         try check()
         merged.append(guest)
         stored.matches += guest.matches
@@ -28,12 +28,12 @@ actor FakeRemote: LibraryRemote {
         stored.providers = Array(Set(stored.providers + guest.providers))
     }
 
-    func load(for user: UUID) throws -> LibrarySnapshot {
+    func load(for user: String) throws -> LibrarySnapshot {
         try check()
         return stored
     }
 
-    func apply(_ change: LibraryChange, for user: UUID) throws {
+    func apply(_ change: LibraryChange, for user: String) throws {
         try check()
         changes.append(change)
     }

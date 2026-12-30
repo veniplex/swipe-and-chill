@@ -1,11 +1,10 @@
 <script lang="ts">
   import { X } from '@lucide/svelte';
-  import { refreshAll } from '$app/navigation';
-  import { page } from '$app/state';
-  import { api, errorKey } from '#lib/client/api.ts';
+  import { account } from '#lib/client/account.svelte.ts';
+  import { errorKey } from '#lib/client/api.ts';
+  import { firebaseEnabled } from '#lib/client/firebase.ts';
   import { guestName } from '#lib/client/identity.ts';
   import { library, type HiddenTitle } from '#lib/client/library.svelte.ts';
-  import { supabase, supabaseEnabled } from '#lib/client/supabase.ts';
   import { toast } from '#lib/client/toast.svelte.ts';
   import { GITHUB_REPO } from '#lib/constants.ts';
   import { getLocale, setLocale, t } from '#lib/i18n/index.ts';
@@ -21,7 +20,7 @@
   let dialog = $state<'signin' | 'delete' | null>(null);
   let sheet = $state<HiddenTitle | null>(null);
   let busy = $state(false);
-  const user = $derived(page.data.user);
+  const user = $derived(account.user);
 
   function rename(event: Event & { currentTarget: HTMLInputElement }) {
     const name = event.currentTarget.value.trim();
@@ -29,18 +28,14 @@
     else event.currentTarget.value = library.name;
   }
 
-  async function signOut() {
-    await supabase().auth.signOut({ scope: 'local' });
-    await refreshAll();
-  }
+  const signOut = () => account.signOut().catch((cause) => toast.error(t(errorKey(cause))));
 
   async function deleteAccount() {
     busy = true;
     try {
-      await api.deleteAccount();
+      await account.delete();
       guestName.set('');
       dialog = null;
-      await signOut();
       toast.info(t('settings.deleted'));
     } catch (cause) {
       toast.error(t(errorKey(cause)));
@@ -69,18 +64,18 @@
 <div class="mx-auto max-w-3xl space-y-12 px-5 pt-6 pb-16">
   <h1 class="text-4xl font-extrabold">{t('settings.title')}</h1>
 
-  {#if supabaseEnabled}
+  {#if firebaseEnabled}
     <section>
       <h2 class="mb-3 text-xl font-bold">{t('settings.account')}</h2>
       {#if user}
         <div class="flex items-end gap-4">
-          {#if user.avatarUrl}<img src={user.avatarUrl} alt="" referrerpolicy="no-referrer" class="size-12 rounded-full" />{/if}
+          {#if user.photoUrl}<img src={user.photoUrl} alt="" referrerpolicy="no-referrer" class="size-12 rounded-full" />{/if}
           <label class="grid flex-1 gap-2 text-sm font-medium text-muted">
             {t('settings.name')}
             <input class="field text-base text-ink" value={library.name} onchange={rename} maxlength="24" autocomplete="nickname" />
           </label>
         </div>
-        <p class="mt-3 text-sm text-muted">{user.email}</p>
+        {#if user.email}<p class="mt-3 text-sm text-muted">{user.email}</p>{/if}
         <div class="mt-3 -ml-5 flex flex-wrap">
           <Button variant="ghost" size="md" onclick={signOut}>{t('settings.signout')}</Button>
           <Button variant="ghost" size="md" class="text-skip" onclick={() => (dialog = 'delete')}>{t('settings.delete')}</Button>

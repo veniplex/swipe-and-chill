@@ -15,7 +15,7 @@ nonisolated enum ErrorText {
         case "room_not_found", "not_in_room", "invalid_code": String(localized: "This room no longer exists.")
         case "room_full": String(localized: "The room is full.")
         case "room_started": String(localized: "A round is already running in this room.")
-        case "supabase_not_configured": String(localized: "Rooms aren’t set up on this server.")
+        case "accounts_not_configured": String(localized: "Rooms aren’t set up on this server.")
         case "tmdb_not_configured": String(localized: "The movie database isn’t set up on this server.")
         case "tmdb_unavailable": String(localized: "The movie database isn’t responding right now.")
         default: String(localized: "The server isn’t responding right now. Try again in a moment.")
@@ -67,6 +67,8 @@ nonisolated struct API: Sendable {
         var request = URLRequest(url: endpoint("account"))
         request.httpMethod = "DELETE"
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        // Without a type the live server takes this for a form from another site.
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         _ = try await data(for: request)
     }
 

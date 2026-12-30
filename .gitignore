@@ -15,9 +15,13 @@ DerivedData/
 /ios/build/
 /ios/Config/*.local.xcconfig
 
-# Supabase CLI
-/supabase/.temp
-/supabase/.branches
+# Firebase CLI
+.firebase/
+.firebaserc
+*-debug.log
+*service-account*.json
+*adminsdk*.json
+GoogleService-Info.plist
 
 .DS_Store
 .claude/worktrees/

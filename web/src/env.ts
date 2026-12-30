@@ -7,7 +7,7 @@ const text =
 
 /**
  * Every variable is optional so the app always starts: without TMDB there are
- * no titles, without Supabase there are no rooms and no account.
+ * no titles, without Firebase there are no rooms and no account.
  */
 export const variables = defineEnvVars({
   PUBLIC_SITE_URL: {
@@ -15,19 +15,16 @@ export const variables = defineEnvVars({
     description: 'Public origin, used in invite and share links.',
     schema: text('https://swipeandchill.veniplex.dev')
   },
-  PUBLIC_SUPABASE_URL: { public: true, schema: text() },
-  PUBLIC_SUPABASE_ANON_KEY: {
+  PUBLIC_FIREBASE_API_KEY: { public: true, description: 'Identifies the project, not a secret.', schema: text() },
+  PUBLIC_FIREBASE_AUTH_DOMAIN: { public: true, description: 'Where the sign-in runs, see .env.example.', schema: text() },
+  PUBLIC_FIREBASE_PROJECT_ID: { public: true, schema: text() },
+  PUBLIC_FIREBASE_APP_ID: { public: true, schema: text() },
+  PUBLIC_FIREBASE_EMULATOR: {
     public: true,
-    description: 'Supabase publishable key (safe in the browser).',
-    schema: text()
-  },
-  PUBLIC_GOOGLE_SIGN_IN: {
-    public: true,
-    description: 'Set to "true" once Google is enabled as a provider in Supabase.',
+    description: 'Only for development: "true" uses the local Firebase emulators.',
     schema: (value) => value === 'true'
   },
-  SUPABASE_SECRET_KEY: { description: 'Server-only key for rooms and account deletion.', schema: text() },
-  SUPABASE_SERVICE_ROLE_KEY: { description: 'Legacy fallback for SUPABASE_SECRET_KEY.', schema: text() },
+  FIREBASE_SERVICE_ACCOUNT: { description: 'Service account key (JSON) for rooms and account deletion.', schema: text() },
   TMDB_READ_ACCESS_TOKEN: { schema: text() },
   TMDB_API_KEY: { schema: text() },
   TMDB_API_BASE: {
