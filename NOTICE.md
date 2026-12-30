@@ -21,6 +21,5 @@ These belong to others. They are not ours to license, so check their terms befor
 - Posters, pictures, descriptions and ratings of films and series: from [TMDB](https://www.themoviedb.org) and the studios. This product uses the TMDB API but is not endorsed or certified by TMDB. Its free API is for non-commercial use only.
 - Streaming availability: from JustWatch, through TMDB.
 - Names and logos of the streaming services, of Google and GitHub.
-- The agent skills in `.agents` and `.claude`: other people's work with their own licenses. `skills-lock.json` names the source of most of them.
 
 The font [Inter](https://github.com/rsms/inter) (OFL-1.1), the packages in `web/package.json` and the Swift packages of the iOS app have their own licenses.
