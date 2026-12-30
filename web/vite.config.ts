@@ -7,7 +7,8 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     sveltekit({
-      adapter: adapter({ runtime: 'nodejs24.x' }),
+      // Next to the database: every room request talks to it several times.
+      adapter: adapter({ runtime: 'nodejs24.x', regions: ['fra1'] }),
       // Registered in +layout.svelte, in production only.
       serviceWorker: { register: false }
     })
