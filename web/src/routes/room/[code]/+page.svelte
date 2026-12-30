@@ -47,13 +47,12 @@
     name = library.name || guestName.get();
     if (name) enter();
     else stage = 'name';
-    window.addEventListener('pagehide', leave);
-    return () => {
-      window.removeEventListener('pagehide', leave);
-      leave();
-    };
+    return () => room.leave();
   });
-  const leave = () => room.leave();
+
+  // The browser may keep the page to come back to, so it must not stop for good.
+  const hide = () => room.stepOut();
+  const back = () => document.visibilityState === 'visible' && stage === 'inside' && room.refresh();
 
   async function enter() {
     stage = 'loading';
@@ -137,6 +136,8 @@
   }
 </script>
 
+<svelte:window onpagehide={hide} onpageshow={back} />
+<svelte:document onvisibilitychange={back} />
 <svelte:head><title>{t('room.title', { code })} · Swipe&Chill</title></svelte:head>
 
 {#snippet playerList(showReady: boolean)}
