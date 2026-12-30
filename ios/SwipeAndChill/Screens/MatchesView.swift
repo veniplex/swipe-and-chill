@@ -10,9 +10,14 @@ struct MatchesView: View {
             .map { ($0.key, $0.value) }
     }
 
+    private var isLoading: Bool { library.isLoadingAccount && library.data.matches.isEmpty }
+
     var body: some View {
         NavigationStack {
             List {
+                if isLoading {
+                    ForEach(0..<4, id: \.self) { _ in TitleRow(card: .placeholder) {}.skeleton() }
+                }
                 ForEach(days, id: \.date) { day in
                     Section {
                         ForEach(day.matches) { match in rows(match) }
@@ -26,7 +31,7 @@ struct MatchesView: View {
             .readableWidth(760)
             .background(Color(.systemGroupedBackground))
             .overlay {
-                if library.data.matches.isEmpty {
+                if library.data.matches.isEmpty, !isLoading {
                     ContentUnavailableView(
                         "No matches yet", systemImage: "heart",
                         description: Text("Matches show up here after the first round.")
@@ -63,4 +68,12 @@ struct MatchesView: View {
             Button("Remove", systemImage: "trash", role: .destructive) { library.removeMatch(match) }
         }
     }
+}
+
+private extension ResultCard {
+    /// Only its shape is ever visible.
+    static let placeholder = ResultCard(
+        tmdbID: 0, mediaType: .movie, title: "xxxxxxxxxxxxxxxx", overview: "", posterUrl: nil, backdropUrl: nil,
+        year: 2000, genres: ["xxxxxxxxxxxx"], rating: 0, matchScore: 0, tmdbUrl: nil
+    )
 }

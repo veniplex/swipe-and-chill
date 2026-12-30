@@ -5,7 +5,9 @@ struct SettingsView: View {
     @Environment(Library.self) private var library
     @Environment(Display.self) private var display
     @State private var isSigningIn = false
+    @State private var isSigningOut = false
     @State private var isDeleting = false
+    @State private var isDeletingForGood = false
     @State private var isBusy = false
     @State private var alert: String?
 
@@ -16,17 +18,17 @@ struct SettingsView: View {
                 if Account.isAvailable { accountSection }
                 Section {
                     NavigationLink { ProvidersView() } label: {
-                        LabeledContent { Text(library.data.providers.count, format: .number) } label: {
+                        LabeledContent { count(library.data.providers.count) } label: {
                             Label("Streaming services", systemImage: "tv")
                         }
                     }
                     NavigationLink { HiddenTitlesView(seen: true) } label: {
-                        LabeledContent { Text(library.seen.count, format: .number) } label: {
+                        LabeledContent { count(library.seen.count) } label: {
                             Label("Seen it", systemImage: "eye")
                         }
                     }
                     NavigationLink { HiddenTitlesView(seen: false) } label: {
-                        LabeledContent { Text(library.skipped.count, format: .number) } label: {
+                        LabeledContent { count(library.skipped.count) } label: {
                             Label("Not tonight", systemImage: "moon.zzz")
                         }
                     }
@@ -61,27 +63,46 @@ struct SettingsView: View {
         .errorAlert($alert)
     }
 
+    private func count(_ value: Int) -> some View {
+        Text(value, format: .number).skeleton(library.isLoadingAccount)
+    }
+
     @ViewBuilder private var accountSection: some View {
         if let user = account.user {
             Section {
                 AccountNameField()
                 if let email = user.email { LabeledContent("Email", value: email) }
-                if library.syncFailed {
-                    Button("Couldn’t sync with your account. Try again.", systemImage: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90") {
-                        Task { await library.refresh() }
-                    }
-                }
+                SyncRow()
             } header: {
                 Text("Account")
             }
             Section {
-                Button("Sign out") { account.signOut() }
-                Button("Delete account", role: .destructive) { isDeleting = true }
-                    .confirmationDialog("Permanently delete your account with all matches and seen titles?", isPresented: $isDeleting, titleVisibility: .visible) {
-                        Button("Delete account", role: .destructive, action: delete)
+                Button("Sign out") { isSigningOut = true }
+                    .alert("Sign out?", isPresented: $isSigningOut) {
+                        Button("Sign out", role: .destructive) { account.signOut() }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        if case .synced = library.syncState {
+                            Text("Your data stays in your account and is removed from this device.")
+                        } else {
+                            Text("Not everything is synced yet. The latest changes could be missing in your account.")
+                        }
+                    }
+                Button(role: .destructive) { isDeleting = true } label: { BusyLabel("Delete account", isBusy: isBusy) }
+                    .alert("Delete account?", isPresented: $isDeleting) {
+                        Button("Continue", role: .destructive) { isDeletingForGood = true }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("This deletes all matches, streaming services and seen titles.")
                     }
             }
             .disabled(isBusy)
+            .alert("Really delete it for good?", isPresented: $isDeletingForGood) {
+                Button("Delete for good", role: .destructive, action: delete)
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This can’t be undone.")
+            }
         } else {
             Section {
                 Button("Sign in") { isSigningIn = true }
@@ -102,6 +123,30 @@ struct SettingsView: View {
     }
 }
 
+/// Whether this device and the account hold the same data.
+private struct SyncRow: View {
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        switch library.syncState {
+        case .syncing:
+            LabeledContent { ProgressView() } label: { Label("Syncing …", systemImage: "icloud") }
+        case .synced(let date):
+            LabeledContent {
+                Text(date, format: .dateTime.hour().minute())
+            } label: {
+                Label { Text("Everything synced") } icon: { Image(systemName: "checkmark.icloud").foregroundStyle(Color.like) }
+            }
+        case .failed:
+            LabeledContent {
+                Button("Try again") { Task { await library.refresh() } }
+            } label: {
+                Label { Text("Not synced") } icon: { Image(systemName: "exclamationmark.icloud").foregroundStyle(Color.skip) }
+            }
+        }
+    }
+}
+
 private struct AccountNameField: View {
     @Environment(Library.self) private var library
     @State private var name = ""
@@ -109,7 +154,11 @@ private struct AccountNameField: View {
 
     var body: some View {
         LabeledContent("Name") {
-            NameField(name: $name).multilineTextAlignment(.trailing).focused($isFocused)
+            if library.isLoadingAccount {
+                Text(verbatim: "xxxxxxxx").skeleton()
+            } else {
+                NameField(name: $name).multilineTextAlignment(.trailing).focused($isFocused)
+            }
         }
         .onChange(of: library.data.name, initial: true) { _, new in name = new }
         .onChange(of: isFocused) { _, focused in

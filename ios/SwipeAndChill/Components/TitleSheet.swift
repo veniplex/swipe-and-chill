@@ -70,9 +70,20 @@ struct TitleSheet: View {
                 Text("Couldn’t load the details.").foregroundStyle(.secondary)
                 Button("Try again") { Task { await load() } }
             } else {
-                ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
+                placeholder
             }
         }
+    }
+
+    private var placeholder: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: String(repeating: "x", count: 22)).font(.subheadline)
+            Text(verbatim: String(repeating: "x", count: 16)).font(.subheadline)
+            Text(verbatim: String(repeating: "xxxxxxx ", count: 24)).padding(.top, 8)
+            Capsule().fill(Color(.secondarySystemFill)).frame(height: 50).padding(.top, 20)
+            Capsule().fill(Color(.secondarySystemFill)).frame(height: 50)
+        }
+        .skeleton()
     }
 
     private func providers(_ providers: [StreamingProvider]) -> some View {

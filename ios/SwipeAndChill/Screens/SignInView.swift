@@ -4,7 +4,8 @@ import SwiftUI
 struct SignInView: View {
     @Environment(Account.self) private var account
     @Environment(\.dismiss) private var dismiss
-    @State private var isBusy = false
+    /// The sign-in that is running.
+    @State private var busy: Account.Provider?
     @State private var problem: LocalizedStringKey?
     @State private var height: CGFloat = 260
 
@@ -32,12 +33,10 @@ struct SignInView: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 + 80 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .disabled(isBusy)
             .navigationTitle("Sign in")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
-                if isBusy { ToolbarItem(placement: .confirmationAction) { ProgressView() } }
             }
         }
         .presentationDetents([.height(height), .large])
@@ -46,16 +45,25 @@ struct SignInView: View {
 
     private func button(_ title: LocalizedStringKey, icon: Image, provider: Account.Provider) -> some View {
         Button { signIn(with: provider) } label: {
-            Label { Text(title) } icon: { icon.resizable().scaledToFit().frame(width: 20, height: 20) }
-                .font(.headline)
-                .frame(maxWidth: .infinity)
+            Group {
+                if busy == provider {
+                    BusyLabel("Signing in …", isBusy: true)
+                } else {
+                    Label { Text(title) } icon: { icon.resizable().scaledToFit().frame(width: 20, height: 20) }
+                }
+            }
+            .font(.headline)
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glass)
         .controlSize(.extraLarge)
+        // The pressed button stays bright, so it is clear which one is working.
+        .disabled(busy != nil && busy != provider)
     }
 
     private func signIn(with provider: Account.Provider) {
-        isBusy = true
+        guard busy == nil else { return }
+        busy = provider
         problem = nil
         Task {
             do throws(Account.SignInError) {
@@ -67,8 +75,9 @@ struct SignInView: View {
                 case .usesOtherProvider: "This email address already uses the other sign-in. Try that one."
                 case .failed: "Signing in didn’t work. Please try again."
                 }
+                // After a success the sheet closes.
+                busy = nil
             }
-            isBusy = false
         }
     }
 }

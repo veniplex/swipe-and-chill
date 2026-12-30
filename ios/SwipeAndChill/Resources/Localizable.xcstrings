@@ -291,6 +291,16 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
     "Change preferences": {
       "localizations": {
         "de": {
@@ -341,6 +351,16 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
     "Continue with GitHub": {
       "localizations": {
         "de": {
@@ -377,16 +397,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Streamingdienste konnten nicht geladen werden. Erneut versuchen."
-          }
-        }
-      }
-    },
-    "Couldn’t sync with your account. Try again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abgleich mit deinem Konto fehlgeschlagen. Erneut versuchen."
           }
         }
       }
@@ -481,6 +491,26 @@
         }
       }
     },
+    "Delete account?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto löschen?"
+          }
+        }
+      }
+    },
+    "Delete for good": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endgültig löschen"
+          }
+        }
+      }
+    },
     "Documentary": {
       "localizations": {
         "de": {
@@ -547,6 +577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeder auf dem eigenen Gerät"
+          }
+        }
+      }
+    },
+    "Everything synced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles synchronisiert"
           }
         }
       }
@@ -771,6 +811,16 @@
         }
       }
     },
+    "Loading": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt"
+          }
+        }
+      }
+    },
     "Mainstream": {
       "localizations": {
         "de": {
@@ -941,6 +991,26 @@
         }
       }
     },
+    "Not everything is synced yet. The latest changes could be missing in your account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch ist nicht alles synchronisiert. Die letzten Änderungen könnten im Konto fehlen."
+          }
+        }
+      }
+    },
+    "Not synced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht synchronisiert"
+          }
+        }
+      }
+    },
     "Not tonight": {
       "localizations": {
         "de": {
@@ -1021,6 +1091,16 @@
         }
       }
     },
+    "Opening the room …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raum wird geöffnet …"
+          }
+        }
+      }
+    },
     "Over 2 h": {
       "localizations": {
         "de": {
@@ -1037,16 +1117,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gib das Gerät weiter. Die Antworten der anderen bleiben geheim."
-          }
-        }
-      }
-    },
-    "Permanently delete your account with all matches and seen titles?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konto mit allen Matches und gesehenen Titeln endgültig löschen?"
           }
         }
       }
@@ -1137,6 +1207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereit"
+          }
+        }
+      }
+    },
+    "Really delete it for good?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirklich endgültig löschen?"
           }
         }
       }
@@ -1311,12 +1391,32 @@
         }
       }
     },
+    "Sign out?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmelden?"
+          }
+        }
+      }
+    },
     "Signing in didn’t work. Please try again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Die Anmeldung hat nicht geklappt. Versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "Signing in …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung läuft …"
           }
         }
       }
@@ -1400,6 +1500,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Swipe&Chill Match: %@"
+          }
+        }
+      }
+    },
+    "Syncing …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird synchronisiert …"
           }
         }
       }
@@ -1490,6 +1600,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese App nutzt die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert. Streaming-Daten von JustWatch."
+          }
+        }
+      }
+    },
+    "This can’t be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "This deletes all matches, streaming services and seen titles.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Matches, Streamingdienste und gesehenen Titel werden gelöscht."
           }
         }
       }
@@ -1740,6 +1870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du"
+          }
+        }
+      }
+    },
+    "Your data stays in your account and is removed from this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten bleiben im Konto und werden von diesem Gerät entfernt."
           }
         }
       }

@@ -4,7 +4,9 @@ struct HomeView: View {
     @Environment(Library.self) private var library
     @Environment(Router.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.locale) private var locale
     @State private var posters: [URL] = []
+    @State private var postersLanguage: String?
     @State private var lastRoom = Identity.lastRoom
     @State private var isStarting = false
     @State private var start: StartView.Choice?
@@ -30,8 +32,10 @@ struct HomeView: View {
                 .padding(.trailing, 16)
         }
         .background { background }
-        .task(id: posters.isEmpty) {
-            guard posters.isEmpty, let loaded = try? await API.shared.posters() else { return }
+        .task(id: locale) {
+            let language = AppConfig.language
+            guard postersLanguage != language, let loaded = try? await API.shared.posters() else { return }
+            postersLanguage = language
             withAnimation(.easeOut(duration: 0.9)) { posters = loaded }
         }
         .onChange(of: router.cover == nil) { lastRoom = Identity.lastRoom }
@@ -79,7 +83,7 @@ struct HomeView: View {
 
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
-                    Button("Play") { isStarting = true }.primaryAction().disabled(isCreating)
+                    Button { isStarting = true } label: { BusyLabel("Play", isBusy: isCreating) }.primaryAction().disabled(isCreating)
                     Button("Random round", systemImage: "dice") { router.cover = .game(surprise: true) }.secondaryAction()
                 }
             }

@@ -15,7 +15,14 @@ struct ProviderRows: View {
             if failed {
                 Button("Couldn’t load the streaming services. Try again.") { attempt += 1 }
             } else if providers.isEmpty {
-                ProgressView().frame(maxWidth: .infinity)
+                ForEach(0..<5, id: \.self) { row in
+                    Label {
+                        Text(verbatim: String(repeating: "x", count: 8 + row * 5 % 7))
+                    } icon: {
+                        RoundedRectangle(cornerRadius: 7).fill(Color(.tertiarySystemFill)).frame(width: 30, height: 30)
+                    }
+                    .skeleton()
+                }
             }
             ForEach(providers) { provider in
                 Toggle(isOn: Binding {

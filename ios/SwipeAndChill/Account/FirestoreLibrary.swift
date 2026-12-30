@@ -62,8 +62,10 @@ nonisolated struct FirestoreLibrary: LibraryRemote {
 
     func load(for user: String) async throws -> LibrarySnapshot {
         let reference = reference(user)
-        let document = try await reference.getDocument()
-        let matches = try await reference.collection("matches").order(by: "createdAt", descending: true).getDocuments()
+        // Straight from the server: offline, the default would quietly return this device's own copy.
+        try await confirmed { Firestore.firestore().waitForPendingWrites(completion: $0) }
+        let document = try await reference.getDocument(source: .server)
+        let matches = try await reference.collection("matches").order(by: "createdAt", descending: true).getDocuments(source: .server)
         let profile = document.exists ? try document.data(as: Profile.self) : nil
 
         let skipped = Self.titles(profile?.skipped)

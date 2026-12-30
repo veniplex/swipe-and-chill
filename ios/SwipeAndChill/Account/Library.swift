@@ -63,13 +63,18 @@ nonisolated protocol LibraryRemote: Sendable {
 @Observable
 final class Library {
     private(set) var data: LibrarySnapshot
-    /// True after a change or refresh could not reach the account.
+    /// True from the first change or refresh that didn't reach the account until a refresh does.
     private(set) var syncFailed = false
+    private var syncedAt: Date?
+    /// Changes and refreshes on their way right now.
+    private var running = 0
+    private var user: String?
 
     @ObservationIgnored private let file: URL
     @ObservationIgnored private let remote: (any LibraryRemote)?
     /// Changes reach the account one after the other, in the order they were made.
     @ObservationIgnored private var queue: Task<Void, Never>?
+    @ObservationIgnored private var changeCount = 0
 
     init(file: URL = .applicationSupportDirectory.appending(path: "library.json"), remote: (any LibraryRemote)?) {
         self.file = file
@@ -93,25 +98,48 @@ final class Library {
 
     // MARK: Account
 
+    enum SyncState: Equatable { case syncing, synced(Date), failed }
+
+    var syncState: SyncState {
+        if running > 0 { return .syncing }
+        guard let syncedAt, !syncFailed else { return .failed }
+        return .synced(syncedAt)
+    }
+
+    /// Between signing in and seeing the account's data for the first time.
+    var isLoadingAccount: Bool { user != nil && data.ownerID == nil && running > 0 }
+
     /// Connects the library to the signed-in user, or disconnects it.
     func attach(to user: String?, fallbackName: String = "") async {
+        self.user = user
         guard let user, let remote else {
+            syncFailed = false
+            syncedAt = nil
             if data.ownerID != nil {
                 data = LibrarySnapshot()
                 save()
             }
             return
         }
-        await queue?.value
+        running += 1
+        defer { running -= 1 }
         do {
-            if data.ownerID == nil { try await remote.merge(data, into: user) }
-            var loaded = try await remote.load(for: user)
+            var loaded: LibrarySnapshot
+            var known: Int
+            repeat {
+                known = changeCount
+                await queue?.value
+                if data.ownerID == nil { try await remote.merge(data, into: user) }
+                loaded = try await remote.load(for: user)
+                guard self.user == user else { return }
+            } while known != changeCount // Changed meanwhile, so what was loaded is already old.
             loaded.ownerID = user
             if loaded.name.isEmpty { loaded.name = fallbackName }
             loaded.preferences = loaded.preferences ?? data.preferences
             loaded.hidden.removeAll { !$0.isActive }
             data = loaded
             syncFailed = false
+            syncedAt = .now
             save()
         } catch is CancellationError {
             return
@@ -122,16 +150,22 @@ final class Library {
 
     /// Fetches what changed on other devices.
     func refresh() async {
-        if let owner = data.ownerID { await attach(to: owner, fallbackName: data.name) }
+        // The first load can have failed, so the data may not have an owner yet.
+        guard let user, !isLoadingAccount else { return }
+        await attach(to: user, fallbackName: data.name)
     }
 
     private func commit(_ change: LibraryChange) {
         save()
+        changeCount += 1
         guard let owner = data.ownerID, let remote else { return }
+        running += 1
         queue = Task { [queue] in
+            defer { running -= 1 }
             await queue?.value
             do {
                 try await remote.apply(change, for: owner)
+                syncedAt = .now
             } catch {
                 syncFailed = true
             }

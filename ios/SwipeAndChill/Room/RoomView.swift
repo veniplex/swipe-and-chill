@@ -89,7 +89,7 @@ struct RoomView: View {
                 if let outcome = state.outcome {
                     ResultView(outcome: outcome) {
                         if state.me?.isHost == true {
-                            Button("Another round", action: start).secondaryAction().disabled(isBusy)
+                            Button(action: start) { BusyLabel("Another round", isBusy: isBusy) }.secondaryAction().disabled(isBusy)
                         } else {
                             Text("The host can start another round.").font(.footnote).foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity)
@@ -99,7 +99,7 @@ struct RoomView: View {
                 }
             }
         } else {
-            ProgressView()
+            LoadingDeck(text: "Opening the room …")
         }
     }
 
@@ -202,7 +202,7 @@ private struct LobbyView: View {
         .navigationBarTitleDisplayMode(.inline)
         .bottomAction {
             if isHost {
-                Button("Start round", action: start).primaryAction().disabled(isBusy)
+                Button(action: start) { BusyLabel("Start round", isBusy: isBusy) }.primaryAction().disabled(isBusy)
             } else {
                 Text("Waiting for the host to start …").foregroundStyle(.secondary).padding(.vertical, 12)
             }
