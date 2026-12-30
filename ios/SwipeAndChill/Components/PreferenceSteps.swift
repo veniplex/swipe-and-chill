@@ -212,6 +212,7 @@ private struct FineStep: View {
                 Spacer()
                 Text(verbatim: "\(preferences.releaseFrom) – \(preferences.releaseTo)")
                     .font(.headline.monospacedDigit()).foregroundStyle(Color.warm)
+                    .lineLimit(1).minimumScaleFactor(0.5)
             }
             .accessibilityHidden(true)
             YearRange(from: $preferences.releaseFrom, to: $preferences.releaseTo, bounds: Catalog.firstReleaseYear...Catalog.currentYear)

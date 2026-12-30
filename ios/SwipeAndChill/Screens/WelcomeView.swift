@@ -35,7 +35,8 @@ struct WelcomeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     Spacer(minLength: 40)
-                    AppTitle()
+                    // Spacers would otherwise squeeze large text.
+                    AppTitle().fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 40)
                     if Account.isAvailable {
                         Text("With an account, matches and settings follow you to every device.")
