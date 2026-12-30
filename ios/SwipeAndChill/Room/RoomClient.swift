@@ -17,10 +17,20 @@ final class RoomClient {
     /// Older responses must not overwrite newer ones.
     @ObservationIgnored private var sent = 0
     @ObservationIgnored private var applied = 0
+    @ObservationIgnored private var sync: Task<Void, Never>?
+    @ObservationIgnored private let fetch: Fetch
+    @ObservationIgnored private let retryDelay: Duration
 
-    init(code: String, state: RoomState? = nil) {
+    typealias Fetch = @Sendable (API.RoomRequest) async throws -> RoomState
+
+    init(
+        code: String, state: RoomState? = nil, retryDelay: Duration = .seconds(1.5),
+        fetch: @escaping Fetch = { try await API.shared.room("state", $0) }
+    ) {
         self.code = code
         self.state = state
+        self.retryDelay = retryDelay
+        self.fetch = fetch
     }
 
     static func create(name: String) async throws -> RoomClient {
@@ -49,8 +59,14 @@ final class RoomClient {
         try await run { try await API.shared.room("join", request { $0.name = name }) }
     }
 
+    /// Keeps going until `leave()`, whatever covers the room meanwhile.
+    func startSync() {
+        guard sync == nil else { return }
+        sync = Task { await stayInSync() }
+    }
+
     /// Runs until cancelled or until the room is gone.
-    func stayInSync() async {
+    private func stayInSync() async {
         async let pings: Void = listen()
         while !Task.isCancelled, lost == nil {
             await refresh()
@@ -73,13 +89,21 @@ final class RoomClient {
         }
     }
 
+    /// One failure is no lost connection: a request that iOS cut off while the
+    /// app was in the background fails too.
     func refresh() async {
-        do {
-            try await run { try await API.shared.room("state", request()) }
-        } catch let error as APIError where error.status == 404 || error.status == 403 {
-            lost = ErrorText.message(for: error)
-        } catch {
-            if !Task.isCancelled { isConnected = false }
+        let before = applied
+        for isRetry in [false, true] {
+            do {
+                return try await run { try await fetch(request()) }
+            } catch let error as APIError where error.status == 404 || error.status == 403 {
+                lost = ErrorText.message(for: error)
+                return
+            } catch {
+                // Another request got through meanwhile.
+                if Task.isCancelled || applied > before { return }
+                if isRetry { isConnected = false } else { try? await Task.sleep(for: retryDelay) }
+            }
         }
     }
 
@@ -109,6 +133,8 @@ final class RoomClient {
     }
 
     func leave() {
+        sync?.cancel()
+        sync = nil
         guard lost == nil, state != nil else { return }
         let (code, token) = (code, token)
         Task { try? await API.shared.leaveRoom(code: code, token: token) }

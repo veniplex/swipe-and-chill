@@ -6,6 +6,7 @@ struct RoomView: View {
 
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var failure: String?
     @State private var alert: String?
     @State private var isBusy = false
@@ -24,7 +25,10 @@ struct RoomView: View {
         content
             .errorAlert($alert)
             .task { await enter() }
-            .onDisappear { room.leave() }
+            // Back in the app: don't wait for the next poll.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, room.state != nil { Task { await room.refresh() } }
+            }
             .onChange(of: room.lost) { _, lost in
                 if let lost { fail(lost) }
             }
@@ -127,7 +131,7 @@ struct RoomView: View {
         do {
             try await room.join(name: name)
             Identity.lastRoom = room.code
-            await room.stayInSync()
+            room.startSync()
         } catch {
             if !Task.isCancelled { fail(ErrorText.message(for: error)) }
         }

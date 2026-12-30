@@ -54,7 +54,8 @@ private struct TitlePage: View {
     let preview: TitlePreview
     /// Closes the whole sheet, also from a similar title.
     let close: () -> Void
-    @Environment(\.openURL) private var openURL
+    /// Opens inside the app. Outside, iOS would pause the app and with it a room.
+    @State private var page: WebPage?
     @State private var detail: TitleDetail?
     @State private var failed = false
 
@@ -92,6 +93,7 @@ private struct TitlePage: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { close() } }
         }
+        .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
         .task { await load() }
     }
 
@@ -169,10 +171,10 @@ private struct TitlePage: View {
     private func links(_ detail: TitleDetail) -> some View {
         VStack(spacing: 10) {
             if let url = detail.watchUrl {
-                Button("Where to watch", systemImage: "tv") { openURL(url) }.primaryAction()
+                Button("Where to watch", systemImage: "tv") { page = WebPage(url: url) }.primaryAction()
             }
             if let url = detail.trailerUrl {
-                Button("Trailer", systemImage: "play") { openURL(url) }.secondaryAction()
+                Button("Trailer", systemImage: "play") { page = WebPage(url: url) }.secondaryAction()
             }
         }
     }
@@ -201,7 +203,7 @@ private struct TitlePage: View {
     private var source: some View {
         VStack(alignment: .leading, spacing: 10) {
             Divider()
-            if let detail { Link("View on TMDB", destination: detail.tmdbUrl).font(.subheadline.weight(.medium)) }
+            if let detail { Button("View on TMDB") { page = WebPage(url: detail.tmdbUrl) }.font(.subheadline.weight(.medium)) }
             Text("Texts, pictures and ratings come from TMDB. This app uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
