@@ -141,6 +141,8 @@ private struct StartView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Opaque, or the red button behind it makes the small text hard to read.
+        .presentationBackground(Color(.systemGroupedBackground))
     }
 
     private func row(_ title: LocalizedStringKey, detail: LocalizedStringKey, symbol: String, _ choice: Choice) -> some View {
