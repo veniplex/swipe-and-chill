@@ -41,6 +41,7 @@ nonisolated enum LibraryChange: Equatable, Sendable {
     case hide(HiddenTitle)
     case unhide(HiddenTitle)
     case clearHidden(seen: Bool)
+    case reset
     case provider(Int, selected: Bool)
     case preferences(Preferences)
     case name(String)
@@ -218,6 +219,13 @@ final class Library {
     func clearHidden(seen: Bool) {
         data.hidden.removeAll { $0.isSeen == seen }
         commit(.clearHidden(seen: seen))
+    }
+
+    /// Forgets everything swiped. Name, streaming services and preferences stay.
+    func reset() {
+        data.matches = []
+        data.hidden = []
+        commit(.reset)
     }
 
     func setProvider(_ id: Int, selected: Bool) {

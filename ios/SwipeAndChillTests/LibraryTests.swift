@@ -124,6 +124,22 @@ struct LibraryTests {
         #expect(library.data.providers == [8])
     }
 
+    @Test func aResetForgetsOnlyWhatWasSwiped() async {
+        let remote = FakeRemote()
+        let library = Library(file: temporaryFile(), remote: remote)
+        await library.attach(to: user, fallbackName: "Ada")
+        library.setProvider(8, selected: true)
+        library.hide(makeCard(1), as: .seen)
+        library.hide(makeCard(2), as: .skip)
+        library.addMatch(roundID: "a", source: .local, outcome: Outcome(kind: .final, items: [makeCard(3)]))
+        library.reset()
+        #expect(library.data.matches.isEmpty && library.data.hidden.isEmpty)
+        #expect(library.data.providers == [8])
+        #expect(library.data.name == "Ada")
+        await library.refresh() // waits for pending changes
+        #expect(await remote.changes.last == .reset)
+    }
+
     @Test func aRoundIsRecordedOnce() {
         let library = Library(file: temporaryFile(), remote: nil)
         let outcome = Outcome(kind: .final, items: [makeCard(1)])

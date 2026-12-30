@@ -96,6 +96,18 @@ nonisolated struct FirestoreLibrary: LibraryRemote {
             try await set([list(seen: title.isSeen), title.id], to: FieldValue.delete(), in: reference)
         case .clearHidden(let seen):
             try await set([list(seen: seen)], to: FieldValue.delete(), in: reference)
+        case .reset:
+            // Asks for all of them: another device may have added some.
+            let documents = try await matches.getDocuments().documents
+            // One batch holds 500 changes.
+            for start in stride(from: 0, to: max(documents.count, 1), by: 400) {
+                let batch = Firestore.firestore().batch()
+                for document in documents.dropFirst(start).prefix(400) { batch.deleteDocument(document.reference) }
+                if start == 0 {
+                    batch.setData(["seen": FieldValue.delete(), "skipped": FieldValue.delete()], forDocument: reference, merge: true)
+                }
+                try await confirmed { batch.commit(completion: $0) }
+            }
         case .provider(let id, let selected):
             // Not `set`: replacing the field would drop the other services first.
             let providers = selected ? FieldValue.arrayUnion([id]) : FieldValue.arrayRemove([id])

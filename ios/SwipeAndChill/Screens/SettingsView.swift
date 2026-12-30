@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(Display.self) private var display
     @State private var isSigningIn = false
     @State private var isSigningOut = false
+    @State private var isResetting = false
     @State private var isDeleting = false
     @State private var isDeletingForGood = false
     @State private var isBusy = false
@@ -49,6 +50,7 @@ struct SettingsView: View {
                     Text("This app uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.")
                 }
                 // Far away from signing out, so nobody hits it by accident.
+                resetSection
                 if account.user != nil { deleteSection }
             }
             .readableWidth(760)
@@ -93,6 +95,22 @@ struct SettingsView: View {
                 Text("With an account, your matches, streaming services and seen titles follow you between this app and the browser.")
             }
         }
+    }
+
+    private var resetSection: some View {
+        Section {
+            Button("Reset swipes", role: .destructive) { isResetting = true }
+                .disabled(library.isLoadingAccount || library.data.matches.isEmpty && library.data.hidden.isEmpty)
+                .alert("Reset all swipes?", isPresented: $isResetting) {
+                    Button("Reset", role: .destructive) { library.reset() }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This deletes all matches and everything under “Seen it” and “Not tonight”. This can’t be undone.")
+                }
+        } footer: {
+            Text("Start over with all titles. Name, streaming services and settings stay.")
+        }
+        .disabled(isBusy)
     }
 
     private var deleteSection: some View {

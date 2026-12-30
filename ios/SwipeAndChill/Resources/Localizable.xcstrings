@@ -1441,6 +1441,36 @@
         }
       }
     },
+    "Reset": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
+        }
+      }
+    },
+    "Reset all swipes?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Swipes zurücksetzen?"
+          }
+        }
+      }
+    },
+    "Reset swipes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipes zurücksetzen"
+          }
+        }
+      }
+    },
     "Romance": {
       "localizations": {
         "de": {
@@ -1651,6 +1681,16 @@
         }
       }
     },
+    "Start over with all titles. Name, streaming services and settings stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Titel kommen wieder ins Spiel. Name, Streamingdienste und Einstellungen bleiben."
+          }
+        }
+      }
+    },
     "Start round": {
       "localizations": {
         "de": {
@@ -1830,6 +1870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "This deletes all matches and everything under “Seen it” and “Not tonight”. This can’t be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Matches und alles unter „Schon gesehen“ und „Heute nicht“ wird gelöscht. Das lässt sich nicht rückgängig machen."
           }
         }
       }
