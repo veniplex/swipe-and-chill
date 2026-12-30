@@ -40,6 +40,19 @@ export interface TmdbDetail extends TmdbTitle {
   runtime?: number; // movie, minutes
   episode_run_time?: number[]; // tv
   genres?: { id: number; name: string }[];
+  tagline?: string;
+  original_title?: string; // movie
+  original_name?: string; // tv
+  origin_country?: string[];
+  number_of_seasons?: number; // tv
+  created_by?: { name: string }[]; // tv
+  credits?: {
+    cast: { id: number; name: string; character: string; profile_path: string | null }[];
+    crew: { name: string; job: string }[];
+  };
+  release_dates?: { results: { iso_3166_1: string; release_dates: { certification: string }[] }[] }; // movie
+  content_ratings?: { results: { iso_3166_1: string; rating: string }[] }; // tv
+  recommendations?: { results: TmdbTitle[] };
   videos?: { results: TmdbVideo[] };
   'watch/providers'?: { results: Record<string, { link?: string; flatrate?: TmdbProvider[] }> };
 }

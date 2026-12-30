@@ -72,6 +72,17 @@ function route({ pathname, searchParams: query }) {
     episode_run_time: [t.runtime],
     genres: t.genres.map((id) => ({ id, name: GENRES[id][inGerman(query) ? 0 : 1] })),
     videos: { results: [] },
+    tagline: inGerman(query) ? 'Ein Beispieltitel.' : 'A sample title.',
+    origin_country: ['US'],
+    number_of_seasons: a === 'tv' ? 2 : undefined,
+    created_by: [{ name: 'Ada Sample' }],
+    credits: {
+      cast: ['Mira Sol', 'Jon Falk', 'Lena Ort', 'Paul Tann', 'Ines Wald'].map((name, i) => ({ id: i + 1, name, character: 'Alex', profile_path: null })),
+      crew: [{ name: 'Ada Sample', job: 'Director' }]
+    },
+    release_dates: { results: [{ iso_3166_1: 'DE', release_dates: [{ certification: '12' }] }] },
+    content_ratings: { results: [{ iso_3166_1: 'DE', rating: '12' }] },
+    recommendations: { results: titles.filter((x) => x.type === a && x.id !== t.id).slice(0, 8).map((x) => listItem(x, query)) },
     'watch/providers': { results: { DE: region, US: region } }
   };
 }

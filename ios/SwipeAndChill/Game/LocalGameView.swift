@@ -69,26 +69,49 @@ private struct SetupView: View {
     @Bindable var game: LocalGame
 
     var body: some View {
-        Form {
-            Section {
-                Stepper(value: $game.playerCount, in: 1...Catalog.maxPlayers) {
-                    Text("\(game.playerCount) people").font(.title2.bold()).contentTransition(.numericText())
+        ScrollView {
+            VStack(spacing: 14) {
+                players
+                Text("\(game.playerCount) people").font(.title.bold()).contentTransition(.numericText())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Streaming services").font(.headline).accessibilityAddTraits(.isHeader)
+                    Text("Pick none to see everything.").font(.subheadline).foregroundStyle(.secondary)
+                    ProviderGrid().padding(.top, 8)
                 }
-                .animation(.snappy, value: game.playerCount)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 10)
             }
-            Section {
-                ProviderRows()
-            } header: {
-                Text("Streaming services")
-            } footer: {
-                Text("Pick none to see everything.")
-            }
+            .padding(20)
+            .readableWidth(760)
         }
-        .readableWidth(760)
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Who’s watching?")
         .sensoryFeedback(.selection, trigger: game.playerCount)
         .bottomAction { Button("Next", action: game.begin).primaryAction() }
+    }
+
+    /// One card with sunglasses per person. Tapping the third makes it three.
+    private var players: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 3), spacing: 14) {
+            ForEach(1...Catalog.maxPlayers, id: \.self) { number in
+                let isIn = number <= game.playerCount
+                Button {
+                    withAnimation(.spring(duration: 0.4, bounce: 0.5)) { game.playerCount = number }
+                } label: {
+                    Image(.logo).resizable().scaledToFit()
+                        .saturation(isIn ? 1 : 0).opacity(isIn ? 1 : 0.2)
+                        .scaleEffect(isIn ? 1 : 0.86)
+                        .rotationEffect(.degrees(isIn ? (number.isMultiple(of: 2) ? 5 : -5) : 0))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: 360)
+        .accessibilityRepresentation {
+            Stepper("\(game.playerCount) people", value: $game.playerCount, in: 1...Catalog.maxPlayers)
+        }
     }
 }
 

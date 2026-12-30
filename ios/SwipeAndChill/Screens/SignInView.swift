@@ -4,33 +4,15 @@ import SwiftUI
 struct SignInView: View {
     @Environment(Account.self) private var account
     @Environment(\.dismiss) private var dismiss
-    /// The sign-in that is running.
-    @State private var busy: Account.Provider?
-    @State private var problem: LocalizedStringKey?
     @State private var height: CGFloat = 260
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 12) {
-                    if AppConfig.googleClientID != nil {
-                        button("Continue with Google", icon: Image(.google), provider: .google)
-                    }
-                    button("Continue with GitHub", icon: Image(.gitHub), provider: .github)
-                    Group {
-                        if let problem {
-                            Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Color.skip)
-                        } else {
-                            Text("New here? This creates your account.").foregroundStyle(.secondary)
-                        }
-                    }
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 4)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 + 80 }
+                SignInButtons()
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 + 80 }
             }
             .scrollBounceBehavior(.basedOnSize)
             .navigationTitle("Sign in")
@@ -41,6 +23,33 @@ struct SignInView: View {
         }
         .presentationDetents([.height(height), .large])
         .onChange(of: account.user != nil) { _, signedIn in if signedIn { dismiss() } }
+    }
+}
+
+/// Both ways to sign in, and what went wrong.
+struct SignInButtons: View {
+    @Environment(Account.self) private var account
+    /// The sign-in that is running.
+    @State private var busy: Account.Provider?
+    @State private var problem: LocalizedStringKey?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if AppConfig.googleClientID != nil {
+                button("Continue with Google", icon: Image(.google), provider: .google)
+            }
+            button("Continue with GitHub", icon: Image(.gitHub), provider: .github)
+            Group {
+                if let problem {
+                    Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(Color.skip)
+                } else {
+                    Text("New here? This creates your account.").foregroundStyle(.secondary)
+                }
+            }
+            .font(.footnote)
+            .multilineTextAlignment(.center)
+            .padding(.top, 4)
+        }
     }
 
     private func button(_ title: LocalizedStringKey, icon: Image, provider: Account.Provider) -> some View {

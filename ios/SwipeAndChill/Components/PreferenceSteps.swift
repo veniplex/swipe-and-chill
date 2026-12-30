@@ -29,12 +29,17 @@ struct PreferenceSteps: View {
     }
 
     @ViewBuilder private func screen(_ step: Step) -> some View {
-        Group {
-            switch step {
-            case .mood: MoodStep(moods: $preferences.moods)
-            case .what: WhatStep(preferences: $preferences)
-            case .fine: FineStep(preferences: $preferences)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                StepBar(step: step.rawValue + 1, count: 3)
+                switch step {
+                case .mood: MoodStep(moods: $preferences.moods)
+                case .what: WhatStep(preferences: $preferences)
+                case .fine: FineStep(preferences: $preferences)
+                }
             }
+            .padding(.horizontal, 20).padding(.bottom, 20)
+            .readableWidth(760)
         }
         .navigationSubtitle(subtitle(for: step))
         .toolbar { ToolbarItem(placement: .topBarTrailing) { leave } }
@@ -52,54 +57,67 @@ struct PreferenceSteps: View {
     }
 }
 
+/// How far along the questions are.
+struct StepBar: View {
+    let step: Int
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<count, id: \.self) { index in
+                Capsule().fill(index < step ? Color.brandFill : Color(.tertiarySystemFill)).frame(height: 6)
+            }
+        }
+        // The title already says it.
+        .accessibilityHidden(true)
+    }
+}
+
 private struct MoodStep: View {
     @Binding var moods: [String]
     @ScaledMetric private var tileWidth = 150
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Up to \(Catalog.maxMoods) moods, or just move on.").foregroundStyle(.secondary)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)], spacing: 12) {
-                    ForEach(Catalog.moods) { mood in
-                        OptionTile(option: mood, isSelected: moods.contains(mood.id)) {
-                            moods.toggle(mood.id, limit: Catalog.maxMoods)
-                        }
-                        .disabled(!moods.contains(mood.id) && moods.count >= Catalog.maxMoods)
-                    }
+        Text("Up to \(Catalog.maxMoods) moods, or just move on.").foregroundStyle(.secondary)
+            .navigationTitle("What’s the mood?")
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)], spacing: 12) {
+            ForEach(Array(Catalog.moods.enumerated()), id: \.element.id) { index, mood in
+                let isOn = moods.contains(mood.id)
+                ChoiceCard(isSelected: isOn, fill: mood.color, tilt: index.isMultiple(of: 2) ? -2.5 : 2) {
+                    moods.toggle(mood.id, limit: Catalog.maxMoods)
+                } content: {
+                    MoodTile(mood: mood, isSelected: isOn)
                 }
+                .disabled(!isOn && moods.count >= Catalog.maxMoods)
             }
-            .padding(.horizontal, 20)
-            .readableWidth(760)
         }
-        .navigationTitle("What’s the mood?")
     }
 }
 
-private struct OptionTile: View {
-    let option: Catalog.Option
+private struct MoodTile: View {
+    let mood: Catalog.Option
     let isSelected: Bool
-    let action: () -> Void
-    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: option.symbol)
+        Text(mood.label).font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .bottomLeading)
+            .padding(.leading, 16).padding(.bottom, 14)
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: mood.symbol)
                     .symbolVariant(isSelected ? .fill : .none)
-                    .font(.title2)
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(Color.warm))
-                    .frame(height: 28)
-                Text(option.label).font(.headline).foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                    .symbolEffect(.bounce, value: isSelected)
+                    .font(.system(size: 42, weight: .medium))
+                    .foregroundStyle(isSelected ? Color.black.opacity(0.8) : mood.color)
+                    .rotationEffect(.degrees(8))
+                    .padding(14)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(isSelected ? AnyShapeStyle(Color.brandFill) : AnyShapeStyle(Color(.secondarySystemBackground)), in: .rect(cornerRadius: 22))
-            .opacity(isEnabled ? 1 : 0.4)
-            .contentShape(.rect(cornerRadius: 22))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .overlay(alignment: .topLeading) {
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill").font(.title2).padding(14)
+                }
+            }
+            .foregroundStyle(isSelected ? Color.black.opacity(0.85) : Color.primary)
+            .accessibilityElement(children: .combine)
     }
 }
 
@@ -107,93 +125,194 @@ private struct WhatStep: View {
     @Binding var preferences: Preferences
 
     var body: some View {
-        Form {
-            Section("Format") {
-                Picker("Format", selection: $preferences.media) {
-                    Text("Any").tag(Preferences.Media.any)
-                    Text("Movie").tag(Preferences.Media.movie)
-                    Text("Series").tag(Preferences.Media.tv)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            }
-            Section("Genres, up to \(Catalog.maxGenres)") {
+        HStack(spacing: 10) {
+            format("Any", symbol: "sparkles", .any)
+            format("Movie", symbol: "film", .movie)
+            format("Series", symbol: "tv", .tv)
+        }
+        .navigationTitle("What should it be?")
+        FilterSection("Genres, up to \(Catalog.maxGenres)") {
+            FlowLayout {
                 ForEach(Catalog.genres) { genre in
                     let isOn = preferences.genres.contains(genre.id)
                     Toggle(isOn: Binding { isOn } set: { _ in preferences.genres.toggle(genre.id, limit: Catalog.maxGenres) }) {
                         Text(genre.label)
                     }
-                    .toggleStyle(CheckmarkToggleStyle())
+                    .toggleStyle(ChipToggleStyle())
                     .disabled(!isOn && preferences.genres.count >= Catalog.maxGenres)
                 }
             }
         }
-        .readableWidth(760)
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("What should it be?")
+    }
+
+    private func format(_ title: LocalizedStringKey, symbol: String, _ media: Preferences.Media) -> some View {
+        let isOn = preferences.media == media
+        return ChoiceCard(isSelected: isOn) { preferences.media = media } content: {
+            IconTile(title: title, symbol: symbol, size: 30, isSelected: isOn)
+        }
+    }
+}
+
+/// A symbol above a word.
+private struct IconTile: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let size: CGFloat
+    let isSelected: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: symbol).symbolVariant(isSelected ? .fill : .none)
+                .font(.system(size: size, weight: .medium))
+                .foregroundStyle(isSelected ? Color.white : Color.warm)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            Text(title).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
+        }
+        .padding(.horizontal, 6).padding(.vertical, 14)
+        .frame(maxWidth: .infinity).frame(height: 112)
+    }
+}
+
+private struct FilterSection<Content: View>: View {
+    let title: LocalizedStringKey
+    let content: Content
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+            content
+        }
     }
 }
 
 private struct FineStep: View {
     @Binding var preferences: Preferences
 
-    private let years = Array((Catalog.firstReleaseYear...Catalog.currentYear).reversed())
-
     var body: some View {
-        Form {
-            Section {
-                if preferences.media != .tv {
-                    Picker("Movie length", selection: $preferences.runtime) {
-                        Text("Any").tag(Preferences.Runtime.any)
-                        Text("Up to 1½ h").tag(Preferences.Runtime.short)
-                        Text("Up to 2 h").tag(Preferences.Runtime.normal)
-                        Text("Over 2 h").tag(Preferences.Runtime.epic)
-                    }
+        Text("All optional.").foregroundStyle(.secondary)
+            .navigationTitle("Anything else?")
+        if preferences.media != .tv {
+            FilterSection("Movie length") {
+                HStack(spacing: 10) {
+                    length("Up to 1½ h", size: 24, .short)
+                    length("Up to 2 h", size: 34, .normal)
+                    length("Over 2 h", size: 46, .epic)
                 }
-                Picker("Rating", selection: $preferences.rating) {
-                    Text("Any").tag(Preferences.Rating.any)
-                    Text("Decent").tag(Preferences.Rating.average)
-                    Text("Top").tag(Preferences.Rating.top)
-                }
-                Picker("Popularity", selection: $preferences.notability) {
-                    Text("Any").tag(Preferences.Notability.any)
-                    Text("Mainstream").tag(Preferences.Notability.mainstream)
-                    Text("Hidden gem").tag(Preferences.Notability.gem)
-                }
-                Picker("Age rating", selection: $preferences.contentLevel) {
-                    Text("Any").tag(Preferences.ContentLevel.any)
-                    Text("Up to 6").tag(Preferences.ContentLevel.family)
-                    Text("Up to 12").tag(Preferences.ContentLevel.normal)
-                    Text("16 and over").tag(Preferences.ContentLevel.adult)
-                }
-            } header: {
-                Text("All optional.")
             }
-            Section("Released") {
-                yearPicker("From year", $preferences.releaseFrom)
-                yearPicker("To year", $preferences.releaseTo)
+        }
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Released").font(.headline)
+                Spacer()
+                Text(verbatim: "\(preferences.releaseFrom) – \(preferences.releaseTo)")
+                    .font(.headline.monospacedDigit()).foregroundStyle(Color.warm)
             }
-            Section("Absolutely not") {
+            .accessibilityHidden(true)
+            YearRange(from: $preferences.releaseFrom, to: $preferences.releaseTo, bounds: Catalog.firstReleaseYear...Catalog.currentYear)
+        }
+        choice("Rating", $preferences.rating) {
+            Text("Any").tag(Preferences.Rating.any)
+            Text("Decent").tag(Preferences.Rating.average)
+            Text("Top").tag(Preferences.Rating.top)
+        }
+        choice("Popularity", $preferences.notability) {
+            Text("Any").tag(Preferences.Notability.any)
+            Text("Mainstream").tag(Preferences.Notability.mainstream)
+            Text("Hidden gem").tag(Preferences.Notability.gem)
+        }
+        choice("Age rating", $preferences.contentLevel) {
+            Text("Any").tag(Preferences.ContentLevel.any)
+            Text("Up to 6").tag(Preferences.ContentLevel.family)
+            Text("Up to 12").tag(Preferences.ContentLevel.normal)
+            Text("16 and over").tag(Preferences.ContentLevel.adult)
+        }
+        FilterSection("Absolutely not") {
+            FlowLayout {
                 ForEach(Catalog.dealbreakers) { item in
                     Toggle(isOn: Binding { preferences.dealbreakers.contains(item.id) } set: { _ in preferences.dealbreakers.toggle(item.id) }) {
                         Text(item.label)
                     }
-                    .tint(.brandFill)
+                    .toggleStyle(ChipToggleStyle(symbol: "xmark"))
                 }
             }
         }
-        .readableWidth(760)
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Anything else?")
-        .onChange(of: preferences.releaseFrom) { _, from in preferences.releaseTo = max(from, preferences.releaseTo) }
-        .onChange(of: preferences.releaseTo) { _, to in preferences.releaseFrom = min(to, preferences.releaseFrom) }
     }
 
-    private func yearPicker(_ title: LocalizedStringKey, _ year: Binding<Int>) -> some View {
-        Picker(title, selection: year) {
-            ForEach(years, id: \.self) { Text($0, format: .number.grouping(.never)) }
+    /// Popcorn in three sizes. Tapping the chosen one again takes it back.
+    private func length(_ title: LocalizedStringKey, size: CGFloat, _ runtime: Preferences.Runtime) -> some View {
+        let isOn = preferences.runtime == runtime
+        return ChoiceCard(isSelected: isOn) { preferences.runtime = isOn ? .any : runtime } content: {
+            IconTile(title: title, symbol: "popcorn", size: size, isSelected: isOn)
         }
+    }
+
+    private func choice(_ title: LocalizedStringKey, _ selection: Binding<some Hashable>, @ViewBuilder options: () -> some View) -> some View {
+        FilterSection(title) {
+            Picker(title, selection: selection, content: options).pickerStyle(.segmented).labelsHidden()
+        }
+    }
+}
+
+/// Two handles on one line.
+private struct YearRange: View {
+    @Binding var from: Int
+    @Binding var to: Int
+    let bounds: ClosedRange<Int>
+    @State private var movesStart: Bool?
+
+    private let handle: CGFloat = 28
+
+    var body: some View {
+        GeometryReader { proxy in
+            let track = proxy.size.width - handle
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color(.tertiarySystemFill)).frame(height: 6)
+                Capsule().fill(Color.brandFill)
+                    .frame(width: position(to, on: track) - position(from, on: track) + handle, height: 6)
+                    .offset(x: position(from, on: track))
+                knob("From year", $from, in: bounds.lowerBound...to).offset(x: position(from, on: track))
+                knob("To year", $to, in: from...bounds.upperBound).offset(x: position(to, on: track))
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(.rect)
+            .gesture(drag(on: track))
+        }
+        .frame(height: 44)
+    }
+
+    private func position(_ year: Int, on track: CGFloat) -> CGFloat {
+        track * CGFloat(year - bounds.lowerBound) / CGFloat(bounds.count - 1)
+    }
+
+    private func knob(_ label: LocalizedStringKey, _ year: Binding<Int>, in range: ClosedRange<Int>) -> some View {
+        Circle().fill(.white).shadow(color: .black.opacity(0.25), radius: 3, y: 1).frame(width: handle, height: handle)
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityValue(Text(verbatim: String(year.wrappedValue)))
+            .accessibilityAdjustableAction { direction in
+                let next = year.wrappedValue + (direction == .increment ? 1 : -1)
+                if range.contains(next) { year.wrappedValue = next }
+            }
+    }
+
+    /// Moves the closer handle. If both are in the same place, the direction decides.
+    private func drag(on track: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                let start = value.startLocation.x - handle / 2
+                let toStart = abs(start - position(from, on: track)), toEnd = abs(start - position(to, on: track))
+                let isStart = movesStart ?? (from == to ? value.translation.width < 0 : toStart < toEnd)
+                movesStart = isStart
+                let share = min(1, max(0, (value.location.x - handle / 2) / track))
+                let year = bounds.lowerBound + Int((share * CGFloat(bounds.count - 1)).rounded())
+                if isStart { from = min(year, to) } else { to = max(year, from) }
+            }
+            .onEnded { _ in movesStart = nil }
     }
 }

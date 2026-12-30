@@ -5,7 +5,7 @@ import type { TmdbDetail, TmdbList, TmdbProvider } from './types.ts';
 
 const IMG = 'https://image.tmdb.org/t/p';
 
-export const imageUrl = (path: string | null | undefined, size: 'w92' | 'w342' | 'w500' | 'w780' | 'w1280') =>
+export const imageUrl = (path: string | null | undefined, size: 'w92' | 'w185' | 'w342' | 'w500' | 'w780' | 'w1280') =>
   path ? `${IMG}/${size}${path}` : null;
 
 export const languageTag = (locale: Locale) => (locale === 'en' ? 'en-US' : 'de-DE');
@@ -75,7 +75,7 @@ export function discover(p: DiscoverParams) {
 export const getDetail = (mediaType: MediaType, id: number, language: string) =>
   tmdb<TmdbDetail>(`/${mediaType}/${id}`, {
     language,
-    append_to_response: 'watch/providers,videos',
+    append_to_response: `watch/providers,videos,credits,recommendations,${mediaType === 'movie' ? 'release_dates' : 'content_ratings'}`,
     include_video_language: `${language.slice(0, 2)},en`
   });
 

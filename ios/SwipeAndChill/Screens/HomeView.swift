@@ -3,10 +3,6 @@ import SwiftUI
 struct HomeView: View {
     @Environment(Library.self) private var library
     @Environment(Router.self) private var router
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.locale) private var locale
-    @State private var posters: [URL] = []
-    @State private var postersLanguage: String?
     @State private var lastRoom = Identity.lastRoom
     @State private var isStarting = false
     @State private var start: StartView.Choice?
@@ -31,13 +27,7 @@ struct HomeView: View {
                 .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle).controlSize(.large)
                 .padding(.trailing, 16)
         }
-        .background { background }
-        .task(id: locale) {
-            let language = AppConfig.language
-            guard postersLanguage != language, let loaded = try? await API.shared.posters() else { return }
-            postersLanguage = language
-            withAnimation(.easeOut(duration: 0.9)) { posters = loaded }
-        }
+        .background { PosterBackdrop() }
         .onChange(of: router.cover == nil) { lastRoom = Identity.lastRoom }
         // A room link must not be blocked by the open choice.
         .onChange(of: router.joining == nil) { isStarting = false }
@@ -48,39 +38,9 @@ struct HomeView: View {
         .errorAlert($alert)
     }
 
-    private var background: some View {
-        // Very large text needs the whole screen, so it gets a plain background.
-        PosterWall(posters: typeSize.isAccessibilitySize ? [] : posters)
-            .overlay {
-                // Veils the posters behind the text, less above and below it.
-                LinearGradient(stops: [
-                    .init(color: Color(.systemBackground).opacity(0.45), location: 0),
-                    .init(color: Color(.systemBackground).opacity(0.3), location: 0.14),
-                    .init(color: Color(.systemBackground).opacity(0.82), location: 0.32),
-                    .init(color: Color(.systemBackground).opacity(0.82), location: 0.68),
-                    .init(color: Color(.systemBackground).opacity(0.3), location: 0.86),
-                    .init(color: Color(.systemBackground).opacity(0.45), location: 1)
-                ], startPoint: .top, endPoint: .bottom)
-            }
-            .background(Color(.systemBackground))
-            .ignoresSafeArea()
-    }
-
     private var content: some View {
         VStack(spacing: 0) {
-            Image(.logo).resizable().scaledToFit().frame(height: 112)
-                .accessibilityHidden(true)
-            Text("Swipe\(Text(verbatim: "&").foregroundStyle(.tint))Chill")
-                .font(.system(size: 52, weight: .heavy)).kerning(-2)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityLabel(Text(verbatim: "Swipe&Chill"))
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 16)
-            Text("Movies and series for tonight.")
-                .font(.callout).foregroundStyle(.primary.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .padding(.top, 8).padding(.bottom, 32)
-
+            AppTitle().padding(.bottom, 32)
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
                     Button { isStarting = true } label: { BusyLabel("Play", isBusy: isCreating) }.primaryAction().disabled(isCreating)

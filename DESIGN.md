@@ -194,6 +194,9 @@ The app should feel like it came with the phone. The brand shows in the posters,
 - **Liquid Glass belongs to the controls**, never to content: the tab bar, toolbars, `.glassProminent` for the one main action of a screen, `.glass` for the others. Cards and rows stay opaque.
 - **Light and dark.** The app follows the system. Colors in the asset catalog have a darker variant for light mode, so accents stay readable on white. Swipe cards are dark in both.
 - **Home.** Posters over the whole screen, veiled behind the logo, the name and two buttons in the center. "Play" asks in a sheet whether it is one device or a room.
+- **First start.** Sign in or go on without an account, then services, name, appearance and language. Both steps can be skipped, and nobody sees them twice.
+- **Choosing.** Options are things to tap, not form rows: tiles for moods, tilted once chosen, cards for a few choices, chips for many. Settings stay a plain form.
+- **Details.** Picture, poster and title on top, then the facts, where to watch, story, cast and similar titles. The TMDB notice closes the page.
 - **Waiting.** Content that loads shows its shape with `.skeleton()`, a button that works shows `BusyLabel`, a round being dealt shows the shuffled deck. No lone spinner in an empty screen.
 - **Asking first.** Signing out asks once, deleting the account twice.
 - **Large text.** Reading screens grow without limit. The card, the deck's buttons and the result stop at a size that still fits; the detail sheet has everything in full size. Very large text replaces the poster wall with a plain background.

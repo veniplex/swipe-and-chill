@@ -210,7 +210,7 @@ private struct LobbyView: View {
             }
             if isHost {
                 Section {
-                    ProviderRows()
+                    ProviderGrid().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 } header: {
                     Text("Streaming services")
                 } footer: {

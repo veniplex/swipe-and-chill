@@ -52,6 +52,35 @@ nonisolated struct TitleDetail: Codable, Sendable {
     let watchUrl: URL?
     let trailerUrl: URL?
     let tmdbUrl: URL
+    // Older servers don't send these.
+    let tagline: String?
+    let voteCount: Int?
+    let certification: String?
+    let seasons: Int?
+    /// Directors of a movie, creators of a series.
+    let makers: [String]?
+    let cast: [CastMember]?
+    let originalTitle: String?
+    let countries: [String]?
+    /// Such as "2024-03-14".
+    let releasedOn: String?
+    let similar: [SimilarTitle]?
+
+    struct CastMember: Codable, Hashable, Identifiable, Sendable {
+        let id: Int
+        let name: String
+        let role: String
+        let photo: URL?
+    }
+
+    struct SimilarTitle: Codable, Hashable, Sendable {
+        let id: Int
+        let mediaType: MediaType
+        let title: String
+        let posterUrl: URL?
+    }
+
+    var releaseDate: Date? { releasedOn.flatMap { try? Date($0, strategy: .iso8601.year().month().day()) } }
 }
 
 nonisolated enum MatchKind: String, Codable, Sendable {

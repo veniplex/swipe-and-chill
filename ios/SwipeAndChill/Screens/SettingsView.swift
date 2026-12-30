@@ -39,13 +39,7 @@ struct SettingsView: View {
                     } label: {
                         Label("Appearance", systemImage: "circle.lefthalf.filled")
                     }
-                    Picker(selection: $display.language) {
-                        Text("System").tag(String?.none)
-                        Text(verbatim: "Deutsch").tag(String?("de"))
-                        Text(verbatim: "English").tag(String?("en"))
-                    } label: {
-                        Label("Language", systemImage: "globe")
-                    }
+                    LanguagePicker()
                 }
                 Section {
                     Link(destination: AppConfig.sourceCode) { Label("Source code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right") }
@@ -170,10 +164,14 @@ private struct AccountNameField: View {
 
 private struct ProvidersView: View {
     var body: some View {
-        Form {
-            Section { ProviderRows() } footer: { Text("Pick none to see everything.") }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Pick none to see everything.").foregroundStyle(.secondary)
+                ProviderGrid()
+            }
+            .padding(20)
+            .readableWidth(760)
         }
-        .readableWidth(760)
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Streaming services")
         .navigationBarTitleDisplayMode(.inline)

@@ -69,6 +69,21 @@ export interface TitleDetail extends TitleRef {
   watchUrl: string | null;
   trailerUrl: string | null;
   tmdbUrl: string;
+  tagline: string | null;
+  voteCount: number;
+  /** Age rating in this region, such as "FSK 12". */
+  certification: string | null;
+  /** Series only. */
+  seasons: number | null;
+  /** Directors of a movie, creators of a series. */
+  makers: string[];
+  cast: { id: number; name: string; role: string; photo: string | null }[];
+  /** Only if it differs from the title. */
+  originalTitle: string | null;
+  countries: string[];
+  /** Such as "2024-03-14". */
+  releasedOn: string | null;
+  similar: (TitleRef & { title: string; posterUrl: string | null })[];
 }
 
 export type MatchKind = 'final' | 'close';

@@ -61,6 +61,46 @@
         }
       }
     },
+    "%lld seasons": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Staffel"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Staffeln"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld season"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld seasons"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld%% match": {
       "localizations": {
         "de": {
@@ -191,6 +231,16 @@
         }
       }
     },
+    "Almost done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast fertig"
+          }
+        }
+      }
+    },
     "Alone or together": {
       "localizations": {
         "de": {
@@ -311,6 +361,16 @@
         }
       }
     },
+    "Cast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besetzung"
+          }
+        }
+      }
+    },
     "Change preferences": {
       "localizations": {
         "de": {
@@ -391,6 +451,16 @@
         }
       }
     },
+    "Continue without an account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Konto fortfahren"
+          }
+        }
+      }
+    },
     "Couldn’t load the details.": {
       "localizations": {
         "de": {
@@ -407,6 +477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Streamingdienste konnten nicht geladen werden. Erneut versuchen."
+          }
+        }
+      }
+    },
+    "Country": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land"
           }
         }
       }
@@ -437,6 +517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Raum erstellen"
+          }
+        }
+      }
+    },
+    "Created by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idee"
           }
         }
       }
@@ -521,6 +611,26 @@
         }
       }
     },
+    "Details": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
+    "Directed by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regie"
+          }
+        }
+      }
+    },
     "Documentary": {
       "localizations": {
         "de": {
@@ -591,6 +701,16 @@
         }
       }
     },
+    "Everything can be changed later in the settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles lässt sich später in den Einstellungen ändern."
+          }
+        }
+      }
+    },
     "Everything synced": {
       "localizations": {
         "de": {
@@ -617,16 +737,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fantasy"
-          }
-        }
-      }
-    },
-    "Format": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Format"
           }
         }
       }
@@ -841,6 +951,16 @@
         }
       }
     },
+    "Match": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match"
+          }
+        }
+      }
+    },
     "Matches": {
       "localizations": {
         "de": {
@@ -917,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "Name in rooms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name in Räumen"
           }
         }
       }
@@ -1111,12 +1241,32 @@
         }
       }
     },
+    "Only titles from these come up. Pick none to see everything.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Titel aus diesen Diensten kommen ins Spiel. Ohne Auswahl wird alles gezeigt."
+          }
+        }
+      }
+    },
     "Opening the room …": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Raum wird geöffnet …"
+          }
+        }
+      }
+    },
+    "Original title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originaltitel"
           }
         }
       }
@@ -1217,6 +1367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bewertung"
+          }
+        }
+      }
+    },
+    "Ratings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertungen"
           }
         }
       }
@@ -1441,6 +1601,26 @@
         }
       }
     },
+    "Similar titles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähnliche Titel"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        }
+      }
+    },
     "So close": {
       "localizations": {
         "de": {
@@ -1487,6 +1667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schritt %lld von 3"
+          }
+        }
+      }
+    },
+    "Story": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handlung"
           }
         }
       }
@@ -1540,6 +1730,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "System"
+          }
+        }
+      }
+    },
+    "Texts, pictures and ratings come from TMDB. This app uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte, Bilder und Bewertungen kommen von TMDB. Diese App nutzt die TMDB-API, wird von TMDB aber weder unterstützt noch zertifiziert. Streaming-Daten von JustWatch."
           }
         }
       }
@@ -1874,6 +2074,16 @@
         }
       }
     },
+    "Which services?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist abonniert?"
+          }
+        }
+      }
+    },
     "Who’s watching?": {
       "localizations": {
         "de": {
@@ -1890,6 +2100,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit einem Code von Freunden"
+          }
+        }
+      }
+    },
+    "With an account, matches and settings follow you to every device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Konto sind Matches und Einstellungen auf jedem Gerät dabei."
           }
         }
       }
@@ -1930,6 +2150,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Name"
+          }
+        }
+      }
+    },
+    "out of 10": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "von 10"
           }
         }
       }
