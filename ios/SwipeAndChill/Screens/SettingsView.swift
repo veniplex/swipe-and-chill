@@ -48,6 +48,8 @@ struct SettingsView: View {
                 } footer: {
                     Text("This app uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.")
                 }
+                // Far away from signing out, so nobody hits it by accident.
+                if account.user != nil { deleteSection }
             }
             .readableWidth(760)
             .background(Color(.systemGroupedBackground))
@@ -67,11 +69,8 @@ struct SettingsView: View {
                 AccountNameField()
                 if let email = user.email { LabeledContent("Email", value: email) }
                 SyncRow()
-            } header: {
-                Text("Account")
-            }
-            Section {
                 Button("Sign out") { isSigningOut = true }
+                    .disabled(isBusy)
                     .alert("Sign out?", isPresented: $isSigningOut) {
                         Button("Sign out", role: .destructive) { account.signOut() }
                         Button("Cancel", role: .cancel) {}
@@ -82,20 +81,8 @@ struct SettingsView: View {
                             Text("Not everything is synced yet. The latest changes could be missing in your account.")
                         }
                     }
-                Button(role: .destructive) { isDeleting = true } label: { BusyLabel("Delete account", isBusy: isBusy) }
-                    .alert("Delete account?", isPresented: $isDeleting) {
-                        Button("Continue", role: .destructive) { isDeletingForGood = true }
-                        Button("Cancel", role: .cancel) {}
-                    } message: {
-                        Text("This deletes all matches, streaming services and seen titles.")
-                    }
-            }
-            .disabled(isBusy)
-            .alert("Really delete it for good?", isPresented: $isDeletingForGood) {
-                Button("Delete for good", role: .destructive, action: delete)
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This can’t be undone.")
+            } header: {
+                Text("Account")
             }
         } else {
             Section {
@@ -105,6 +92,25 @@ struct SettingsView: View {
             } footer: {
                 Text("With an account, your matches, streaming services and seen titles follow you between this app and the browser.")
             }
+        }
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button(role: .destructive) { isDeleting = true } label: { BusyLabel("Delete account", isBusy: isBusy) }
+                .alert("Delete account?", isPresented: $isDeleting) {
+                    Button("Continue", role: .destructive) { isDeletingForGood = true }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This deletes all matches, streaming services and seen titles.")
+                }
+        }
+        .disabled(isBusy)
+        .alert("Really delete it for good?", isPresented: $isDeletingForGood) {
+            Button("Delete for good", role: .destructive, action: delete)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This can’t be undone.")
         }
     }
 

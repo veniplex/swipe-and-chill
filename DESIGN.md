@@ -198,7 +198,7 @@ The app should feel like it came with the phone. The brand shows in the posters,
 - **Choosing.** Options are things to tap, not form rows: tiles for moods, tilted once chosen, cards for a few choices, chips for many. Settings stay a plain form.
 - **Details.** Picture, poster and title on top, then the facts, where to watch, story, cast and similar titles. The TMDB notice closes the page.
 - **Waiting.** Content that loads shows its shape with `.skeleton()`, a button that works shows `BusyLabel`, a round being dealt shows the shuffled deck. No lone spinner in an empty screen.
-- **Asking first.** Signing out asks once, deleting the account twice.
+- **Asking first.** Signing out asks once, deleting the account twice. Deleting sits alone at the end of the settings, away from signing out.
 - **Large text.** Reading screens grow without limit. The card, the deck's buttons and the result stop at a size that still fits; the detail sheet has everything in full size. Very large text replaces the poster wall with a plain background.
 - **VoiceOver.** The top card is one element with an action for each outcome. The wall is hidden, room codes are spelled out.
 - **Motion and touch.** Springs for the card, haptics when an outcome locks in and on a match. Reduce Motion stops the drifting wall and the flying cards.
