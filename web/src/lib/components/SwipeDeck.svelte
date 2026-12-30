@@ -19,24 +19,57 @@
   }
   let { cards, position, showScore = true, ondecision, onundo }: Props = $props();
 
+  /** How far a card has to go, or would go on its own, to decide. */
   const THRESHOLD = 100;
   let x = $state(0);
   let y = $state(0);
   let dragging = $state(false);
+  /** Turns the card the other way when it is held near its lower edge. */
+  let grip = $state(1);
   let leaving = $state<Decision | null>(null);
+  /** An undone card is put where it left, before it springs back. */
+  let returning = $state(false);
+  let flight = $state(0);
+  let landed: (() => void) | null = null;
+  /** Where cards left, so undo brings them back from there. */
+  const exits = new Map<string, { x: number; y: number }>();
   let sheet = $state<ResultCard | null>(null);
-  let origin = { x: 0, y: 0, at: 0 };
+  let deck = $state<HTMLElement>();
+  let origin = { x: 0, y: 0 };
+  let trail: { x: number; y: number; at: number }[] = [];
 
   const current = $derived(cards[position]);
-  const next = $derived(cards[position + 1]);
-  const intent = $derived<Decision | null>(
-    leaving ?? (y < -70 && Math.abs(y) > Math.abs(x) ? 'seen' : x > 50 ? 'like' : x < -50 ? 'skip' : null)
-  );
+  const stack = $derived(cards.slice(position, position + 4));
+  const intent = $derived(leaving ?? decisionAt(x, y, 30));
+  /** 1 once letting go decides. */
+  const strength = $derived(leaving ? 1 : Math.min(1, Math.max(Math.abs(x), -y) / THRESHOLD));
+  /** How far the top card is gone. The ones behind come forward with it. */
+  const progress = $derived(leaving ? 1 : Math.min(1, Math.hypot(x, y) / 300));
+
+  function decisionAt(x: number, y: number, distance: number): Decision | null {
+    if (y < -distance && Math.abs(y) > Math.abs(x)) return 'seen';
+    if (Math.abs(x) > distance) return x > 0 ? 'like' : 'skip';
+    return null;
+  }
+
+  const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+
+  function pose(depth: number) {
+    if (depth) {
+      const back = depth - progress;
+      return `translate3d(0, ${back * 5.5}%, 0) scale(${1 - back * 0.06})`;
+    }
+    const tilt = prefersReducedMotion.current ? 0 : 1;
+    return (
+      `translate3d(${x}px, ${y}px, 0) perspective(1000px) rotateX(${tilt * clamp(-y / 24, 12)}deg) ` +
+      `rotateY(${tilt * clamp(x / 24, 12)}deg) rotate(${tilt * grip * clamp(x / 20, 30)}deg) scale(${tilt && dragging ? 1.03 : 1})`
+    );
+  }
 
   const actions = {
-    skip: { icon: X, tone: 'text-skip border-skip/60 hover:bg-skip/15', stamp: 'border-skip text-skip' },
-    seen: { icon: Eye, tone: 'text-seen border-seen/60 hover:bg-seen/15', stamp: 'border-seen text-seen' },
-    like: { icon: Heart, tone: 'text-like border-like/60 hover:bg-like/15', stamp: 'border-like text-like' }
+    skip: { icon: X, tone: 'text-skip border-skip/60 hover:bg-skip/15', stamp: 'border-skip text-skip', tint: 'bg-skip' },
+    seen: { icon: Eye, tone: 'text-seen border-seen/60 hover:bg-seen/15', stamp: 'border-seen text-seen', tint: 'bg-seen' },
+    like: { icon: Heart, tone: 'text-like border-like/60 hover:bg-like/15', stamp: 'border-like text-like', tint: 'bg-like' }
   };
 
   // Warm up the next cards, so posters and details are there when needed.
@@ -48,15 +81,22 @@
   });
 
   function down(event: PointerEvent) {
-    if (leaving || event.button !== 0) return;
+    if (event.button !== 0 || dragging) return;
+    // Taking the next card does not wait for the last one to be gone.
+    landed?.();
+    const card = event.currentTarget as HTMLElement;
+    const box = card.getBoundingClientRect();
+    grip = event.clientY > box.top + box.height * 0.6 ? -1 : 1;
     dragging = true;
-    origin = { x: event.clientX, y: event.clientY, at: event.timeStamp };
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    origin = { x: event.clientX, y: event.clientY };
+    trail = [{ x: 0, y: 0, at: event.timeStamp }];
+    card.setPointerCapture(event.pointerId);
   }
   function move(event: PointerEvent) {
     if (!dragging) return;
     x = event.clientX - origin.x;
     y = event.clientY - origin.y;
+    trail = [...trail.filter(({ at }) => event.timeStamp - at < 80), { x, y, at: event.timeStamp }];
   }
   function up(event: PointerEvent) {
     if (!dragging) return;
@@ -66,12 +106,13 @@
       sheet = current;
       return;
     }
-    // A quick flick counts as much as a long drag.
-    const flick = Math.min(2, 260 / Math.max(event.timeStamp - origin.at, 1));
-    const reach = Math.max(1, flick);
-    if (y * reach < -THRESHOLD && Math.abs(y) > Math.abs(x)) decide('seen');
-    else if (x * reach > THRESHOLD) decide('like');
-    else if (x * reach < -THRESHOLD) decide('skip');
+    // Pixels per millisecond over the last moments. A quick flick counts as much as a long drag.
+    const recent = trail.filter(({ at }) => event.timeStamp - at < 80);
+    const [from = { x, y, at: event.timeStamp }] = recent;
+    const time = Math.max(event.timeStamp - from.at, 16);
+    const speed = { x: (x - from.x) / time, y: (y - from.y) / time };
+    const decision = decisionAt(x + speed.x * 150, y + speed.y * 150, THRESHOLD);
+    if (decision && decision === decisionAt(x, y, 15)) decide(decision, speed);
     else x = y = 0;
   }
   function cancel() {
@@ -79,25 +120,47 @@
     x = y = 0;
   }
 
-  async function decide(decision: Decision) {
-    if (!current || leaving) return;
+  /** Lets the card fly on the way it was going, or to its side after a button. */
+  async function decide(decision: Decision, speed = { x: 0, y: 0 }) {
+    if (!current || leaving || dragging) return;
     const card = current;
+    if (!x && !y) grip = 1;
     leaving = decision;
     if (!prefersReducedMotion.current) {
-      if (decision === 'seen') y = -window.innerHeight;
-      else x = (decision === 'like' ? 1 : -1) * Math.max(window.innerWidth, 600);
-      await new Promise((resolve) => setTimeout(resolve, 260));
+      const pushed = Math.hypot(speed.x, speed.y);
+      const sides = { skip: { x: -1, y: -0.12 }, seen: { x: 0, y: -1 }, like: { x: 1, y: -0.12 } };
+      const way = pushed > 0.3 ? speed : x || y ? { x, y } : sides[decision];
+      const distance = Math.hypot(window.innerWidth, window.innerHeight);
+      const length = Math.hypot(way.x, way.y);
+      flight = Math.max(240, Math.min(380, distance / Math.max(pushed, 0.1)));
+      x += (way.x / length) * distance;
+      y += (way.y / length) * distance;
+      await new Promise<void>((resolve) => {
+        landed = resolve;
+        setTimeout(resolve, flight);
+      });
     }
-    ondecision(card, decision);
-    await tick();
+    landed = null;
+    exits.set(titleKey(card), { x, y });
     leaving = null;
     x = y = 0;
+    ondecision(card, decision);
   }
 
-  function undo() {
-    if (position > 0 && !leaving) onundo?.(cards[position - 1]);
+  async function undo() {
+    if (position === 0 || leaving || dragging) return;
+    const card = cards[position - 1];
+    onundo?.(card);
+    const exit = exits.get(titleKey(card));
+    if (!exit || prefersReducedMotion.current) return;
+    returning = true;
+    ({ x, y } = exit);
+    await tick();
+    // Reading the layout makes the browser start from there.
+    void deck?.offsetWidth;
+    returning = false;
+    x = y = 0;
   }
-
   function onkeydown(event: KeyboardEvent) {
     if (sheet || event.target instanceof HTMLInputElement) return;
     if ((event.metaKey || event.ctrlKey) && event.key === 'z') undo();
@@ -112,37 +175,43 @@
 
 <svelte:window {onkeydown} />
 
-<div class="flex flex-1 flex-col items-center justify-center gap-5">
-  <div class="deck relative">
-    {#if next}
-      {#key titleKey(next)}
-        <div class="absolute inset-0 scale-[0.95] opacity-60" aria-hidden="true"><TitleCard card={next} {showScore} /></div>
-      {/key}
-    {/if}
-    {#if current}
-      {#key titleKey(current)}
-        <button
-          type="button"
-          class={['card absolute inset-0 rounded-card', dragging && 'dragging', leaving && 'leaving']}
-          style:transform="translate3d({x}px, {y}px, 0) rotate({x / 20}deg)"
-          onpointerdown={down}
-          onpointermove={move}
-          onpointerup={up}
-          onpointercancel={cancel}
-          onclick={(event) => event.detail === 0 && (sheet = current)}
-          aria-label={t('swipe.details', { title: current.title })}
-        >
-          <TitleCard card={current} {showScore} />
-          {#if intent}
-            <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
-              <span class={['rounded-2xl border-2 bg-black/75 px-5 py-2.5 text-2xl font-extrabold', actions[intent].stamp]}>
-                {t(`swipe.${intent}`)}
-              </span>
+<div class="flex flex-1 flex-col items-center justify-center gap-10">
+  <div
+    bind:this={deck}
+    class={['deck relative', (dragging || returning) && 'still', leaving && 'leaving']}
+    style:--flight="{flight}ms"
+  >
+    {#each stack as card, depth (titleKey(card))}
+      <button
+        type="button"
+        class={['card absolute inset-0 rounded-card', !depth && dragging && 'held']}
+        style:transform={pose(depth)}
+        style:z-index={3 - depth}
+        style:opacity={depth === 3 ? progress : 1}
+        inert={depth > (leaving ? 1 : 0)}
+        onpointerdown={down}
+        onpointermove={move}
+        onpointerup={up}
+        onpointercancel={cancel}
+        onclick={(event) => event.detail === 0 && (sheet = card)}
+        aria-label={t('swipe.details', { title: card.title })}
+      >
+        <TitleCard {card} {showScore} />
+        <span class="shade" style:opacity={depth && Math.min(0.75, (depth - progress) * 0.4)}></span>
+        {#if !depth && intent}
+          <span class={['absolute inset-0 rounded-card', actions[intent].tint]} style:opacity={strength * 0.22}></span>
+          <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+            <span
+              class={['rounded-2xl border-2 bg-black/75 px-5 py-2.5 text-2xl font-extrabold', actions[intent].stamp]}
+              style:opacity={strength}
+              style:scale={0.7 + strength * 0.3}
+            >
+              {t(`swipe.${intent}`)}
             </span>
-          {/if}
-        </button>
-      {/key}
-    {/if}
+          </span>
+        {/if}
+      </button>
+    {/each}
   </div>
 
   <p class="sr-only" aria-live="polite">{current?.title}</p>
@@ -181,19 +250,48 @@
 <style>
   .deck {
     aspect-ratio: 2 / 3;
-    width: min(100%, 26rem, calc((100dvh - 16rem) * 2 / 3));
+    width: min(100%, 26rem, calc((100dvh - 18rem) * 2 / 3));
   }
   .card {
     touch-action: none;
     user-select: none;
     cursor: grab;
-    transition: transform 400ms var(--ease-soft);
+    box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.8);
+    /* A little past the middle and back, like a spring. */
+    transition:
+      transform 420ms cubic-bezier(0.3, 1.45, 0.5, 1),
+      box-shadow 200ms;
   }
-  .card.dragging {
+  .card.held {
     cursor: grabbing;
-    transition: none;
+    box-shadow: 0 34px 60px -16px rgb(0 0 0 / 0.95);
   }
-  .card.leaving {
-    transition: transform 260ms ease-in;
+  .still .card {
+    transition: box-shadow 200ms;
+  }
+  .leaving .card {
+    transition: transform var(--flight) cubic-bezier(0.3, 0.3, 0.6, 1);
+  }
+  .leaving .card:first-child {
+    pointer-events: none;
+    transition-timing-function: linear;
+  }
+  /* The light edge and, further back, the dark. */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: black;
+    transition: opacity 200ms;
+  }
+  .still .shade {
+    transition: none;
   }
 </style>
