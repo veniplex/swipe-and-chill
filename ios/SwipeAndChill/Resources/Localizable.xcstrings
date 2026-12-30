@@ -151,6 +151,16 @@
         }
       }
     },
+    "After that, the title with the most likes wins.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach gewinnt der Titel mit den meisten Likes."
+          }
+        }
+      }
+    },
     "Age rating": {
       "localizations": {
         "de": {
@@ -991,6 +1001,16 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keins"
+          }
+        }
+      }
+    },
     "Not everything is synced yet. The latest changes could be missing in your account.": {
       "localizations": {
         "de": {
@@ -1660,6 +1680,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spannend"
+          }
+        }
+      }
+    },
+    "Time limit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitlimit"
+          }
+        }
+      }
+    },
+    "Time’s up! The winner:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit um! Das gewinnt:"
           }
         }
       }

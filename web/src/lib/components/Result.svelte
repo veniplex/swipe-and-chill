@@ -34,7 +34,7 @@
 
 <section class="stage items-center justify-center text-center">
   {#if match}
-    <h1 class="rise text-4xl font-extrabold sm:text-5xl">{t('result.final')}</h1>
+    <h1 class="rise text-4xl font-extrabold sm:text-5xl">{t(outcome.timeUp ? 'result.timeup' : 'result.final')}</h1>
     <div class="reveal relative mt-6">
       <div class="glow" aria-hidden="true"></div>
       <button type="button" onclick={() => (sheet = match)} class="relative block size-full rounded-card" aria-label={t('swipe.details', { title: match.title })}>

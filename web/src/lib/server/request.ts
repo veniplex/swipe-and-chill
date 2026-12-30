@@ -1,6 +1,6 @@
 /** Validation for JSON bodies. Error messages are stable codes, not UI text. */
 import { error } from '@sveltejs/kit';
-import { DEALBREAKERS, GENRES, MAX_GENRES, MAX_MOODS, MOODS, RELEASE_DEFAULT_START, RELEASE_MIN_YEAR, currentYear } from '#lib/constants.ts';
+import { DEALBREAKERS, GENRES, MAX_GENRES, MAX_MOODS, MOODS, RELEASE_DEFAULT_START, RELEASE_MIN_YEAR, TIME_LIMITS, currentYear } from '#lib/constants.ts';
 import type { Locale, Preferences, SessionFilters } from '#lib/types.ts';
 
 type Json = Record<string, unknown>;
@@ -49,7 +49,8 @@ export function parseFilters(value: unknown, defaultRegion: string): SessionFilt
   const f = isObject(value) ? value : {};
   const providers = Array.isArray(f.providers) ? f.providers.filter((id) => Number.isInteger(id)).slice(0, 40) : [];
   const region = typeof f.region === 'string' && /^[A-Z]{2}$/.test(f.region) ? f.region : defaultRegion;
-  return { providers: providers as number[], region };
+  const timeLimit = TIME_LIMITS.find((minutes) => minutes === f.timeLimit) ?? null;
+  return { providers: providers as number[], region, timeLimit };
 }
 
 /** Title keys such as "movie:123". */

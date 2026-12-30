@@ -63,6 +63,8 @@ In English and German. The films in the pictures are made up. Sadly, also *Cat B
 <summary><b>When is it a match?</b></summary>
 
 On one device you swipe together, so the first *I'm in* wins. In a room everybody swipes alone, and it is a match when everyone who is online likes the same title.
+
+New titles keep coming until there is a match. The host of a room can also set a time limit: when it is over, the title with the most likes wins.
 </details>
 
 <details>

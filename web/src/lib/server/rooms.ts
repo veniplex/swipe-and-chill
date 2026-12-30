@@ -2,7 +2,7 @@
 import { error } from '@sveltejs/kit';
 import { Timestamp } from 'firebase-admin/firestore';
 import { TMDB_DEFAULT_REGION } from '$app/env/private';
-import { CODE_LENGTH, MAX_PLAYERS } from '#lib/constants.ts';
+import { CODE_LENGTH, MAX_PLAYERS, MAX_ROOM_CARDS, REFILL_BELOW } from '#lib/constants.ts';
 import { evaluateRound } from '#lib/matching/room.ts';
 import { titleKey, type Decision, type Locale, type Preferences, type ResultCard, type RoomOutcome, type RoomPhase, type RoomState, type SessionFilters, type TitleRef } from '#lib/types.ts';
 import { db, pingRoom } from './firebase.ts';
@@ -41,6 +41,10 @@ interface Round {
   id: string;
   preferences: Record<string, { answers: Preferences; hidden: string[] }>;
   cards: ResultCard[] | null;
+  /** No more titles to deal. */
+  isComplete: boolean;
+  /** When the host's time limit ends the round. The clock starts with the first deck. */
+  endsAt: number | null;
   swipes: Record<string, Record<string, Decision>>;
   outcome: RoomOutcome | null;
 }
@@ -91,7 +95,10 @@ function verdict({ round, ...room }: Room): RoomOutcome | null {
   const swipes = Object.entries(round.swipes).flatMap(([player, decisions]) =>
     Object.entries(decisions).map(([title, decision]) => ({ player, title, decision }))
   );
-  return evaluateRound(round.cards, activePlayers({ round, ...room }), swipes);
+  return evaluateRound(round.cards, activePlayers({ round, ...room }), swipes, {
+    isComplete: round.isComplete,
+    isTimeUp: Boolean(round.endsAt && round.endsAt <= Date.now())
+  });
 }
 
 /** Changes a room. Simultaneous requests are applied one after the other. */
@@ -105,30 +112,45 @@ function change(code: string, apply: (room: Room) => void): Promise<Room> {
   });
 }
 
-/** Deals the deck once all active players have answered. */
+/** Whether someone is about to run out of cards. */
+function needsMore(room: Room): boolean {
+  const { round } = room;
+  if (!round?.cards || round.outcome || round.isComplete) return false;
+  const dealt = round.cards.length;
+  return activePlayers(room).some((token) => dealt - Object.keys(round.swipes[token] ?? {}).length < REFILL_BELOW);
+}
+
+/** Deals the deck once all active players have answered, and more before anyone runs out. */
 async function deal(code: string, room: Room, locale: Locale): Promise<Room> {
   const { round } = room;
-  if (!round || round.cards) return room;
+  if (!round || (round.cards && !needsMore(room))) return room;
   const answers = Object.values(round.preferences);
-  if (answers.length === 0 || !activePlayers(room).every((token) => token in round.preferences)) return room;
+  if (!round.cards && (answers.length === 0 || !activePlayers(room).every((token) => token in round.preferences))) return room;
+  const dealt = round.cards ?? [];
 
   let cards: ResultCard[];
   try {
     cards = await buildResults({
       preferences: answers.map((a) => a.answers),
       filters: room.filters,
-      hidden: { permanent: new Set(answers.flatMap((a) => a.hidden)), temporary: new Set(room.matched) },
+      hidden: { permanent: new Set(answers.flatMap((a) => a.hidden)), temporary: new Set([...room.matched, ...dealt.map(titleKey)]) },
       locale
     });
   } catch (cause) {
     console.error('deck for room failed', cause);
+    if (round.cards) return room; // The next swipe or poll tries again.
     error(502, 'tmdb_unavailable');
   }
   return change(code, (latest) => {
     // Someone else's request may have been faster.
-    if (latest.round?.id !== round.id || latest.round.cards) return;
-    latest.round.cards = cards;
-    if (cards.length === 0) latest.round.outcome = { kind: 'empty', items: [] };
+    if (latest.round?.id !== round.id || (latest.round.cards ?? []).length !== dealt.length) return;
+    if (dealt.length === 0) {
+      const { timeLimit } = latest.filters;
+      latest.round.endsAt = timeLimit ? Date.now() + timeLimit * 60_000 : null;
+      if (cards.length === 0) latest.round.outcome = { kind: 'empty', items: [] };
+    }
+    latest.round.cards = [...dealt, ...cards];
+    latest.round.isComplete = cards.length === 0 || latest.round.cards.length >= MAX_ROOM_CARDS;
   });
 }
 
@@ -157,7 +179,8 @@ function describe(code: string, room: Room, token: string): RoomState {
       })),
     cards: phase === 'swiping' ? round!.cards! : [],
     swiped: Object.keys(round?.swipes[token] ?? {}),
-    outcome: round?.outcome ?? null
+    outcome: round?.outcome ?? null,
+    endsAt: round?.endsAt ?? null
   };
 }
 
@@ -230,7 +253,7 @@ export async function readRoom(code: string, token: string, locale: Locale): Pro
     latest = await change(code, (room) => Object.assign(member(room, token), { hasLeft: false, lastSeen: Date.now() }));
   }
   latest = await deal(code, latest, locale);
-  const hasMovedOn = Boolean(latest.round?.cards) !== Boolean(room.round?.cards) || Boolean(latest.round?.outcome) !== Boolean(room.round?.outcome);
+  const hasMovedOn = latest.round?.cards?.length !== room.round?.cards?.length || Boolean(latest.round?.outcome) !== Boolean(room.round?.outcome);
   if (hasMovedOn || me.hasLeft) await pingRoom(code);
   return describe(code, latest, token);
 }
@@ -242,7 +265,7 @@ export const startRound = (code: string, token: string, filters: SessionFilters,
     if (room.round && !room.round.outcome) error(409, 'round_running');
     if (room.round?.outcome?.kind === 'final') room.matched.push(...room.round.outcome.items.map(titleKey));
     room.filters = filters;
-    room.round = { id: crypto.randomUUID(), preferences: {}, cards: null, swipes: {}, outcome: null };
+    room.round = { id: crypto.randomUUID(), preferences: {}, cards: null, isComplete: false, endsAt: null, swipes: {}, outcome: null };
   });
 
 export const submitPreferences = (code: string, token: string, answers: Preferences, hidden: string[], locale: Locale) =>

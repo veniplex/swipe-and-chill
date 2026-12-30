@@ -26,6 +26,10 @@ final class LocalGame {
     private(set) var cards: [ResultCard] = []
     private var decisions: [(card: ResultCard, decision: Decision)] = []
     private var roundID = ""
+    /// Running while more titles are on their way.
+    @ObservationIgnored private(set) var refill: Task<Void, Never>?
+    /// No more titles to deal.
+    @ObservationIgnored private var isComplete = false
     /// Matches of earlier rounds, so the next one brings something new.
     private var matched: [String] = []
 
@@ -89,6 +93,8 @@ final class LocalGame {
             cards = try await dealCards(preferences, library.filters, library.hiddenKeys + matched)
             try await pause
             decisions = []
+            refill = nil
+            isComplete = false
             roundID = UUID().uuidString.lowercased()
             stage = cards.isEmpty ? .result(.empty) : .swiping
         } catch {
@@ -105,9 +111,30 @@ final class LocalGame {
         }
         library.hide(card, as: decision)
         decisions.append((card, decision))
+        if isComplete { finishWithoutMatch() } else { dealMore() }
+    }
+
+    /// Adds titles before the deck runs out, so the round goes on until there is a match.
+    private func dealMore() {
+        guard refill == nil, remaining.count < Catalog.refillBelow else { return }
+        let round = roundID
+        refill = Task {
+            let new = try? await dealCards(preferences, library.filters, library.hiddenKeys + matched + cards.map(\.id))
+            guard round == roundID, stage == .swiping else { return }
+            refill = nil
+            let known = Set(cards.map(\.id))
+            let fresh = (new ?? []).filter { !known.contains($0.id) }
+            cards += fresh
+            // After an error the next swipe tries again.
+            isComplete = new != nil && fresh.isEmpty
+            finishWithoutMatch()
+        }
+    }
+
+    private func finishWithoutMatch() {
         guard remaining.isEmpty else { return }
-        // `cards` is sorted by score. Titles already seen are no suggestion.
-        let skipped = decisions.filter { $0.decision == .skip }.map(\.card)
+        // Titles already seen are no suggestion.
+        let skipped = decisions.filter { $0.decision == .skip }.map(\.card).sorted { $0.matchScore > $1.matchScore }
         finish(skipped.isEmpty ? .empty : Outcome(kind: .close, items: Array(skipped.prefix(3))))
     }
 

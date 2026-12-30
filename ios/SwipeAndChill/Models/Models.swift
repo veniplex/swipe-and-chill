@@ -66,6 +66,8 @@ nonisolated struct Outcome: Codable, Hashable, Sendable {
 
     let kind: Kind
     let items: [ResultCard]
+    /// The time ran out, so the most liked title won.
+    var timeUp: Bool?
 
     static let empty = Outcome(kind: .empty, items: [])
 }
@@ -73,6 +75,8 @@ nonisolated struct Outcome: Codable, Hashable, Sendable {
 nonisolated struct SessionFilters: Codable, Hashable, Sendable {
     var providers: [Int]
     var region = "DE"
+    /// Minutes until the most liked title wins, in rooms only.
+    var timeLimit: Int?
 }
 
 nonisolated struct RoomPlayer: Codable, Hashable, Identifiable, Sendable {
@@ -100,6 +104,9 @@ nonisolated struct RoomState: Codable, Hashable, Sendable {
     /// Keys of the cards this player has already swiped.
     var swiped: [String]
     let outcome: Outcome?
+    /// When the time is up, in milliseconds.
+    let endsAt: Int?
 
+    var end: Date? { endsAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
     var me: RoomPlayer? { players.first(where: \.isMe) }
 }

@@ -28,6 +28,8 @@ export interface Preferences {
 export interface SessionFilters {
   providers: number[];
   region: string;
+  /** Minutes until the most liked title wins, in rooms only. */
+  timeLimit?: number | null;
 }
 
 export interface TitleRef {
@@ -91,6 +93,8 @@ export interface RoomOutcome {
   /** `empty`: nothing on TMDB fits everyone's wishes. */
   kind: MatchKind | 'empty';
   items: ResultCard[];
+  /** The time ran out, so the most liked title won. */
+  timeUp?: boolean;
 }
 
 /** Everything a client needs to draw a room. Computed on the server. */
@@ -104,6 +108,8 @@ export interface RoomState {
   /** Keys ("movie:123") of the cards this player has already swiped. */
   swiped: string[];
   outcome: RoomOutcome | null;
+  /** When the time is up, in milliseconds. */
+  endsAt: number | null;
 }
 
 export const titleKey = (title: TitleRef) => `${title.mediaType}:${title.id}`;

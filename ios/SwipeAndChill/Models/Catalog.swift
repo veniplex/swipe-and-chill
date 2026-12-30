@@ -50,6 +50,10 @@ nonisolated enum Catalog {
     static let maxPlayers = 6
     static let maxMoods = 3
     static let maxGenres = 3
+    /// A round deals more once somebody has fewer cards than this left.
+    static let refillBelow = 5
+    /// Minutes a host can limit a round to.
+    static let timeLimits = [3, 5, 10]
     static let codeLength = 6
     static let maxNameLength = 24
     static let firstReleaseYear = 1920

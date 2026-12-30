@@ -15,6 +15,10 @@ The web app and its API are built with SvelteKit 3, Svelte 5 and TypeScript and 
 - **Rooms.** A room is one Firestore document that only the server can read or
   write. After every change the server touches `pings/{code}`; clients listen to
   that, then fetch the state, and poll as a fallback.
+- **Decks.** Titles are dealt 20 at a time, and again before anyone runs out: in a
+  room by the server, on one device by asking for a deck without the titles
+  already dealt. A round ends with a match, at the host's time limit, when TMDB
+  has nothing left, or after 200 titles in a room.
 - **Matching.** `web/src/lib/matching` is a pure, unit-tested scoring engine.
 
 ## Run it locally

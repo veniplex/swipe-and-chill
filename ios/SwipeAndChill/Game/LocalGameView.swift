@@ -37,10 +37,14 @@ struct LocalGameView: View {
         case .loading:
             LoadingDeck().task { await game.deal() }
         case .swiping:
-            SwipeDeck(
-                cards: game.remaining, showScore: !game.isSurprise, canUndo: game.canUndo,
-                decide: { game.decide($0, $1) }, undo: { game.undo() }
-            )
+            if game.remaining.isEmpty {
+                LoadingDeck()
+            } else {
+                SwipeDeck(
+                    cards: game.remaining, showScore: !game.isSurprise, canUndo: game.canUndo,
+                    decide: { game.decide($0, $1) }, undo: { game.undo() }
+                )
+            }
         case .result(let outcome):
             ResultView(outcome: outcome, showScore: !game.isSurprise) {
                 if outcome.kind == .empty, !game.isSurprise {

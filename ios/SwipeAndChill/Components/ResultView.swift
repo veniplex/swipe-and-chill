@@ -34,7 +34,7 @@ struct ResultView<Actions: View>: View {
 
     private func match(_ card: ResultCard) -> some View {
         VStack(spacing: 20) {
-            Text("It’s a match!").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+            Text(outcome.timeUp == true ? "Time’s up! The winner:" : "It’s a match!").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
             Button { detail = TitlePreview(card, showScore: showScore) } label: {
                 TitleCard(card: card, showScore: showScore).multilineTextAlignment(.leading)
             }

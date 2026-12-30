@@ -10,6 +10,8 @@ struct RoomView: View {
     @State private var alert: String?
     @State private var isBusy = false
     @State private var preferences = Preferences()
+    /// Minutes, set by the host.
+    @State private var timeLimit: Int?
     /// What this player swiped, newest last, for undo.
     @State private var history: [(card: ResultCard, decision: Decision)] = []
 
@@ -25,6 +27,12 @@ struct RoomView: View {
             .onDisappear { room.leave() }
             .onChange(of: room.lost) { _, lost in
                 if let lost { fail(lost) }
+            }
+            .onChange(of: room.state?.filters.timeLimit, initial: true) { _, new in timeLimit = new }
+            .task(id: room.state?.endsAt) {
+                guard let end = room.state?.end else { return }
+                try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow) + 0.3))
+                if !Task.isCancelled { await room.refresh() }
             }
             .onChange(of: room.state?.roundId, initial: true) {
                 history = []
@@ -43,7 +51,19 @@ struct RoomView: View {
         } else {
             NavigationStack {
                 stage
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { leave } }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) { leave }
+                        if failure == nil, room.state?.phase == .swiping, let end = room.state?.end {
+                            ToolbarItem(placement: .principal) {
+                                Label {
+                                    Text(timerInterval: min(.now, end)...end)
+                                } icon: {
+                                    Image(systemName: "timer")
+                                }
+                                .labelStyle(.titleAndIcon).font(.headline.monospacedDigit())
+                            }
+                        }
+                    }
                     .safeAreaInset(edge: .top) {
                         if !room.isConnected, failure == nil {
                             Label("Connection lost. Trying again …", systemImage: "wifi.exclamationmark")
@@ -65,7 +85,7 @@ struct RoomView: View {
         } else if let state = room.state {
             switch state.phase {
             case .lobby:
-                LobbyView(state: state, isBusy: isBusy, start: start)
+                LobbyView(state: state, isBusy: isBusy, timeLimit: $timeLimit, start: start)
             case .preferences:
                 if isBusy {
                     LoadingDeck()
@@ -127,7 +147,9 @@ struct RoomView: View {
     }
 
     private func start() {
-        act { try await room.start(filters: library.filters) }
+        var filters = library.filters
+        filters.timeLimit = timeLimit
+        act { [filters] in try await room.start(filters: filters) }
     }
 
     private func submit() {
@@ -160,6 +182,7 @@ struct RoomView: View {
 private struct LobbyView: View {
     let state: RoomState
     let isBusy: Bool
+    @Binding var timeLimit: Int?
     let start: () -> Void
 
     private var isHost: Bool { state.me?.isHost == true }
@@ -192,6 +215,14 @@ private struct LobbyView: View {
                     Text("Streaming services")
                 } footer: {
                     Text("Pick none to see everything.")
+                }
+                Section {
+                    Picker("Time limit", selection: $timeLimit) {
+                        Text("None").tag(Int?.none)
+                        ForEach(Catalog.timeLimits, id: \.self) { Text("\($0) min").tag(Int?($0)) }
+                    }
+                } footer: {
+                    Text("After that, the title with the most likes wins.")
                 }
             }
         }
