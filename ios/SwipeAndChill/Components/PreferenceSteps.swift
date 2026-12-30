@@ -201,8 +201,8 @@ private struct FineStep: View {
             FilterSection("Movie length") {
                 HStack(spacing: 10) {
                     length("Up to 1½ h", size: 24, .short)
-                    length("Up to 2 h", size: 34, .normal)
-                    length("Over 2 h", size: 46, .epic)
+                    length("Up to 2 h", size: 32, .normal)
+                    length("Over 2 h", size: 40, .epic)
                 }
             }
         }
@@ -281,7 +281,11 @@ private struct YearRange: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(.rect)
-            .gesture(drag(on: track))
+            .gesture(HorizontalPan { x, translation in
+                move(to: x, translation: translation, on: track)
+            } ended: {
+                movesStart = nil
+            })
         }
         .frame(height: 44)
     }
@@ -302,17 +306,42 @@ private struct YearRange: View {
     }
 
     /// Moves the closer handle. If both are in the same place, the direction decides.
-    private func drag(on track: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 4)
-            .onChanged { value in
-                let start = value.startLocation.x - handle / 2
-                let toStart = abs(start - position(from, on: track)), toEnd = abs(start - position(to, on: track))
-                let isStart = movesStart ?? (from == to ? value.translation.width < 0 : toStart < toEnd)
-                movesStart = isStart
-                let share = min(1, max(0, (value.location.x - handle / 2) / track))
-                let year = bounds.lowerBound + Int((share * CGFloat(bounds.count - 1)).rounded())
-                if isStart { from = min(year, to) } else { to = max(year, from) }
-            }
-            .onEnded { _ in movesStart = nil }
+    private func move(to x: CGFloat, translation: CGFloat, on track: CGFloat) {
+        let start = x - translation - handle / 2
+        let toStart = abs(start - position(from, on: track)), toEnd = abs(start - position(to, on: track))
+        let isStart = movesStart ?? (from == to ? translation < 0 : toStart < toEnd)
+        movesStart = isStart
+        let share = min(1, max(0, (x - handle / 2) / track))
+        let year = bounds.lowerBound + Int((share * CGFloat(bounds.count - 1)).rounded())
+        if isStart { from = min(year, to) } else { to = max(year, from) }
+    }
+}
+
+/// A sideways drag. Unlike `DragGesture` it leaves vertical ones to the page, so it still scrolls.
+private struct HorizontalPan: UIGestureRecognizerRepresentable {
+    let moved: (_ x: CGFloat, _ translation: CGFloat) -> Void
+    let ended: () -> Void
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            return abs(velocity.x) > abs(velocity.y)
+        }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        switch pan.state {
+        case .began, .changed: moved(context.converter.localLocation.x, context.converter.localTranslation?.x ?? 0)
+        default: ended()
+        }
     }
 }

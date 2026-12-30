@@ -100,7 +100,9 @@ private struct SetupView: View {
                     withAnimation(.spring(duration: 0.4, bounce: 0.5)) { game.playerCount = number }
                 } label: {
                     Image(.logo).resizable().scaledToFit()
-                        .saturation(isIn ? 1 : 0).opacity(isIn ? 1 : 0.2)
+                        // The card is almost as light as the page.
+                        .shadow(color: .black.opacity(0.22), radius: 5, y: 2)
+                        .saturation(isIn ? 1 : 0).opacity(isIn ? 1 : 0.35)
                         .scaleEffect(isIn ? 1 : 0.86)
                         .rotationEffect(.degrees(isIn ? (number.isMultiple(of: 2) ? 5 : -5) : 0))
                         .contentShape(.rect)

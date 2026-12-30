@@ -44,6 +44,8 @@ struct TitleSheet: View {
                 .navigationDestination(for: TitlePreview.self) { TitlePage(preview: $0) { dismiss() } }
         }
         .presentationDetents([.large])
+        // The picture fades into it; the sheet's own glass would leave an edge.
+        .presentationBackground(Color(.systemBackground))
     }
 }
 

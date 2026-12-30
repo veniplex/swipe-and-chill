@@ -52,7 +52,9 @@ struct ProviderGrid: View {
                                 .foregroundStyle(.white, Color.brandFill).offset(x: 7, y: -7)
                         }
                     }
-                Text(provider.name).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                Text(provider.name).font(.subheadline.weight(.semibold))
+                    // A single word would be hyphenated.
+                    .lineLimit(provider.name.contains(" ") ? 2 : 1).minimumScaleFactor(0.7)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
