@@ -1,3 +1,4 @@
+import Network
 import SwiftUI
 
 @main
@@ -24,6 +25,12 @@ struct SwipeAndChillApp: App {
                 .environment(\.locale, display.locale)
                 .preferredColorScheme(display.theme.colorScheme)
                 .task { await account.observe() }
+                .task {
+                    // Back online: catch up on what didn't reach the account.
+                    for await path in NWPathMonitor() where path.status == .satisfied && library.syncFailed {
+                        await library.refresh()
+                    }
+                }
                 .onOpenURL { url in
                     if !Account.handle(url) { router.open(url) }
                 }
