@@ -1,7 +1,7 @@
 import Foundation
 @testable import SwipeAndChill
 
-func makeCard(_ id: Int, _ type: MediaType = .movie, score: Int = 80) -> ResultCard {
+nonisolated func makeCard(_ id: Int, _ type: MediaType = .movie, score: Int = 80) -> ResultCard {
     ResultCard(
         tmdbID: id, mediaType: type, title: "Title \(id)", overview: "", posterUrl: nil, backdropUrl: nil,
         year: 2020, genres: [], rating: 7, matchScore: score, tmdbUrl: nil
