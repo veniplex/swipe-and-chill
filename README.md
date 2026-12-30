@@ -1,4 +1,4 @@
-<p align="center"><a href="https://swipeandchill.veniplex.dev"><img src="web/static/icons/icon-192.png" alt="Swipe&amp;Chill" width="120"></a></p>
+<p align="center"><a href="https://swipeandchill.veniplex.dev"><img src="web/static/favicon.svg" alt="Swipe&amp;Chill" width="120"></a></p>
 
 <h1 align="center">Swipe&amp;Chill</h1>
 
