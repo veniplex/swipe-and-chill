@@ -8,11 +8,13 @@
   import { library } from '#lib/client/library.svelte.ts';
   import { RoomClient } from '#lib/client/room.svelte.ts';
   import { toast } from '#lib/client/toast.svelte.ts';
-  import { MAX_PLAYERS } from '#lib/constants.ts';
+  import { MAX_PLAYERS, TIME_LIMITS } from '#lib/constants.ts';
   import { getLocale, t } from '#lib/i18n/index.ts';
   import { defaultPreferences } from '#lib/preferences.ts';
   import { titleKey, type Decision, type Preferences, type ResultCard } from '#lib/types.ts';
   import Button from '#lib/components/Button.svelte';
+  import Choice from '#lib/components/Choice.svelte';
+  import Countdown from '#lib/components/Countdown.svelte';
   import Loading from '#lib/components/Loading.svelte';
   import PreferenceSteps from '#lib/components/PreferenceSteps.svelte';
   import ProviderPicker from '#lib/components/ProviderPicker.svelte';
@@ -30,6 +32,8 @@
   /** What this player swiped, newest last, for undo. */
   let history = $state<{ card: ResultCard; decision: Decision }[]>([]);
   let recordedRound = '';
+  /** Minutes, or empty for none. */
+  let timeLimit = $state('');
 
   const live = $derived(room.state);
   const me = $derived(live?.players.find((p) => p.isMe));
@@ -43,13 +47,12 @@
     name = library.name || guestName.get();
     if (name) enter();
     else stage = 'name';
-    window.addEventListener('pagehide', leave);
-    return () => {
-      window.removeEventListener('pagehide', leave);
-      leave();
-    };
+    return () => room.leave();
   });
-  const leave = () => room.leave();
+
+  // The browser may keep the page to come back to, so it must not stop for good.
+  const hide = () => room.stepOut();
+  const back = () => document.visibilityState === 'visible' && stage === 'inside' && room.refresh();
 
   async function enter() {
     stage = 'loading';
@@ -57,6 +60,7 @@
       await room.join(name.trim());
       if (!library.name) guestName.set(name.trim());
       lastRoom.set(code);
+      timeLimit = String(room.state?.filters.timeLimit ?? '');
       stage = 'inside';
     } catch (cause) {
       fail(cause);
@@ -98,7 +102,7 @@
     busy = false;
   }
 
-  const start = () => act(() => room.start({ providers: library.providers, region: 'DE' }));
+  const start = () => act(() => room.start({ providers: library.providers, region: 'DE', timeLimit: Number(timeLimit) || null }));
   const submit = () => {
     const answers = $state.snapshot(preferences);
     library.setPreferences(answers);
@@ -132,6 +136,8 @@
   }
 </script>
 
+<svelte:window onpagehide={hide} onpageshow={back} />
+<svelte:document onvisibilitychange={back} />
 <svelte:head><title>{t('room.title', { code })} · Swipe&Chill</title></svelte:head>
 
 {#snippet playerList(showReady: boolean)}
@@ -181,6 +187,12 @@
         <h2 class="mt-9 text-xl font-bold">{t('setup.providers')}</h2>
         <p class="mt-1 mb-4 text-muted">{t('setup.providers.hint')}</p>
         <ProviderPicker selected={library.providers} ontoggle={(id, on) => library.setProvider(id, on)} />
+        <h2 class="mt-9 mb-4 text-xl font-bold">{t('room.time')}</h2>
+        <Choice
+          label={t('room.time.hint')}
+          options={[{ value: '', label: t('room.time.none') }, ...TIME_LIMITS.map((n) => ({ value: String(n), label: t('card.minutes', { n }) }))]}
+          bind:value={timeLimit}
+        />
         <div class="sticky bottom-0 -mx-5 mt-auto bg-void px-5 pt-5 pb-3.5">
           <Button class="w-full" onclick={start} disabled={busy}>{t('room.start')}</Button>
         </div>
@@ -198,11 +210,13 @@
     <Loading text={t('room.waiting.prefs')}>{@render playerList(true)}</Loading>
   {:else if live.phase === 'swiping' && remaining.length}
     <section class="stage overflow-x-clip">
+      {#if live.endsAt}<Countdown endsAt={live.endsAt} onend={room.refresh} />{/if}
       <SwipeDeck cards={deck} position={last ? 1 : 0} ondecision={decide} onundo={undo} />
     </section>
   {:else if live.phase === 'swiping'}
     <section class="stage items-center justify-center gap-6 text-center">
       <h1 class="text-2xl font-extrabold" role="status">{t('room.waiting.swipes')}</h1>
+      {#if live.endsAt}<Countdown endsAt={live.endsAt} onend={room.refresh} />{/if}
       <ul class="grid w-full max-w-sm gap-4 text-left">
         {#each live.players.filter((p) => p.isOnline) as player (player.id)}
           <li>

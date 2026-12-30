@@ -19,7 +19,12 @@ final class Router {
     }
 
     var tab = Tab.play
-    var cover: Cover?
+    var cover: Cover? {
+        didSet {
+            // Leaving belongs to closing the cover. The view also disappears when something covers it.
+            if case .room(let room, _) = oldValue, cover?.id != oldValue?.id { room.leave() }
+        }
+    }
     /// The sheet for joining a room, with the code from a link if there was one.
     var joining: JoinRequest?
 

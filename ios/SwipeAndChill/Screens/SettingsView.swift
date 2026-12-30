@@ -3,40 +3,50 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(Account.self) private var account
     @Environment(Library.self) private var library
-    @Environment(\.openURL) private var openURL
+    @Environment(Display.self) private var display
     @State private var isSigningIn = false
+    @State private var isSigningOut = false
+    @State private var isResetting = false
     @State private var isDeleting = false
+    @State private var isDeletingForGood = false
     @State private var isBusy = false
     @State private var alert: String?
 
     var body: some View {
+        @Bindable var display = display
         NavigationStack {
             Form {
                 if Account.isAvailable { accountSection }
                 Section {
                     NavigationLink { ProvidersView() } label: {
-                        LabeledContent { Text(library.data.providers.count, format: .number) } label: {
+                        LabeledContent { count(library.data.providers.count) } label: {
                             Label("Streaming services", systemImage: "tv")
                         }
                     }
                     NavigationLink { HiddenTitlesView(seen: true) } label: {
-                        LabeledContent { Text(library.seen.count, format: .number) } label: {
+                        LabeledContent { count(library.seen.count) } label: {
                             Label("Seen it", systemImage: "eye")
                         }
                     }
                     NavigationLink { HiddenTitlesView(seen: false) } label: {
-                        LabeledContent { Text(library.skipped.count, format: .number) } label: {
+                        LabeledContent { count(library.skipped.count) } label: {
                             Label("Not tonight", systemImage: "moon.zzz")
                         }
                     }
+                    resetButton
+                } footer: {
+                    Text("Start over with all titles. Name, streaming services and settings stay.")
                 }
                 Section {
-                    Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
-                        LabeledContent { Text(languageName) } label: {
-                            Label { Text("Language").foregroundStyle(Color.primary) } icon: { Image(systemName: "globe") }
-                        }
+                    Picker(selection: $display.theme) {
+                        ForEach(Display.Theme.allCases, id: \.self) { Text($0.label) }
+                    } label: {
+                        Label("Appearance", systemImage: "circle.lefthalf.filled")
                     }
+                    LanguagePicker()
                 }
+                // Far away from signing out, so nobody hits it by accident.
+                if account.user != nil { deleteSection }
                 Section {
                     Link(destination: AppConfig.sourceCode) { Label("Source code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right") }
                 } header: {
@@ -53,8 +63,8 @@ struct SettingsView: View {
         .errorAlert($alert)
     }
 
-    private var languageName: String {
-        Locale.current.localizedString(forLanguageCode: AppConfig.language) ?? AppConfig.language
+    private func count(_ value: Int) -> some View {
+        Text(value, format: .number).skeleton(library.isLoadingAccount)
     }
 
     @ViewBuilder private var accountSection: some View {
@@ -62,22 +72,22 @@ struct SettingsView: View {
             Section {
                 AccountNameField()
                 if let email = user.email { LabeledContent("Email", value: email) }
-                if library.syncFailed {
-                    Button("Couldn’t sync with your account. Try again.", systemImage: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90") {
-                        Task { await library.refresh() }
+                SyncRow()
+                Button("Sign out") { isSigningOut = true }
+                    .disabled(isBusy)
+                    .alert("Sign out?", isPresented: $isSigningOut) {
+                        Button("Sign out", role: .destructive) { account.signOut() }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        if case .synced = library.syncState {
+                            Text("Your data stays in your account and is removed from this device.")
+                        } else {
+                            Text("Not everything is synced yet. The latest changes could be missing in your account.")
+                        }
                     }
-                }
             } header: {
                 Text("Account")
             }
-            Section {
-                Button("Sign out") { account.signOut() }
-                Button("Delete account", role: .destructive) { isDeleting = true }
-                    .confirmationDialog("Permanently delete your account with all matches and seen titles?", isPresented: $isDeleting, titleVisibility: .visible) {
-                        Button("Delete account", role: .destructive, action: delete)
-                    }
-            }
-            .disabled(isBusy)
         } else {
             Section {
                 Button("Sign in") { isSigningIn = true }
@@ -86,6 +96,36 @@ struct SettingsView: View {
             } footer: {
                 Text("With an account, your matches, streaming services and seen titles follow you between this app and the browser.")
             }
+        }
+    }
+
+    private var resetButton: some View {
+        Button("Reset swipes", role: .destructive) { isResetting = true }
+            .disabled(isBusy || library.isLoadingAccount || library.data.matches.isEmpty && library.data.hidden.isEmpty)
+            .alert("Reset all swipes?", isPresented: $isResetting) {
+                Button("Reset", role: .destructive) { library.reset() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This deletes all matches and everything under “Seen it” and “Not tonight”. This can’t be undone.")
+            }
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button(role: .destructive) { isDeleting = true } label: { BusyLabel("Delete account", isBusy: isBusy) }
+                .alert("Delete account?", isPresented: $isDeleting) {
+                    Button("Continue", role: .destructive) { isDeletingForGood = true }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This deletes all matches, streaming services and seen titles.")
+                }
+        }
+        .disabled(isBusy)
+        .alert("Really delete it for good?", isPresented: $isDeletingForGood) {
+            Button("Delete for good", role: .destructive, action: delete)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This can’t be undone.")
         }
     }
 
@@ -98,6 +138,30 @@ struct SettingsView: View {
     }
 }
 
+/// Whether this device and the account hold the same data.
+private struct SyncRow: View {
+    @Environment(Library.self) private var library
+
+    var body: some View {
+        switch library.syncState {
+        case .syncing:
+            LabeledContent { ProgressView() } label: { Label("Syncing …", systemImage: "icloud") }
+        case .synced(let date):
+            LabeledContent {
+                Text(date, format: .dateTime.hour().minute())
+            } label: {
+                Label { Text("Everything synced") } icon: { Image(systemName: "checkmark.icloud").foregroundStyle(Color.like) }
+            }
+        case .failed:
+            LabeledContent {
+                Button("Try again") { Task { await library.refresh() } }
+            } label: {
+                Label { Text("Not synced") } icon: { Image(systemName: "exclamationmark.icloud").foregroundStyle(Color.skip) }
+            }
+        }
+    }
+}
+
 private struct AccountNameField: View {
     @Environment(Library.self) private var library
     @State private var name = ""
@@ -105,7 +169,11 @@ private struct AccountNameField: View {
 
     var body: some View {
         LabeledContent("Name") {
-            NameField(name: $name).multilineTextAlignment(.trailing).focused($isFocused)
+            if library.isLoadingAccount {
+                Text(verbatim: "xxxxxxxx").skeleton()
+            } else {
+                NameField(name: $name).multilineTextAlignment(.trailing).focused($isFocused)
+            }
         }
         .onChange(of: library.data.name, initial: true) { _, new in name = new }
         .onChange(of: isFocused) { _, focused in
@@ -117,10 +185,14 @@ private struct AccountNameField: View {
 
 private struct ProvidersView: View {
     var body: some View {
-        Form {
-            Section { ProviderRows() } footer: { Text("Pick none to see everything.") }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Pick none to see everything.").foregroundStyle(.secondary)
+                ProviderGrid()
+            }
+            .padding(20)
+            .readableWidth(760)
         }
-        .readableWidth(760)
         .background(Color(.systemGroupedBackground))
         .navigationTitle("Streaming services")
         .navigationBarTitleDisplayMode(.inline)

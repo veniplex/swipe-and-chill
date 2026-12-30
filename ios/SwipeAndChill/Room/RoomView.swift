@@ -6,10 +6,13 @@ struct RoomView: View {
 
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var failure: String?
     @State private var alert: String?
     @State private var isBusy = false
     @State private var preferences = Preferences()
+    /// Minutes, set by the host.
+    @State private var timeLimit: Int?
     /// What this player swiped, newest last, for undo.
     @State private var history: [(card: ResultCard, decision: Decision)] = []
 
@@ -22,9 +25,18 @@ struct RoomView: View {
         content
             .errorAlert($alert)
             .task { await enter() }
-            .onDisappear { room.leave() }
+            // Back in the app: don't wait for the next poll.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, room.state != nil { Task { await room.refresh() } }
+            }
             .onChange(of: room.lost) { _, lost in
                 if let lost { fail(lost) }
+            }
+            .onChange(of: room.state?.filters.timeLimit, initial: true) { _, new in timeLimit = new }
+            .task(id: room.state?.endsAt) {
+                guard let end = room.state?.end else { return }
+                try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow) + 0.3))
+                if !Task.isCancelled { await room.refresh() }
             }
             .onChange(of: room.state?.roundId, initial: true) {
                 history = []
@@ -43,7 +55,19 @@ struct RoomView: View {
         } else {
             NavigationStack {
                 stage
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { leave } }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) { leave }
+                        if failure == nil, room.state?.phase == .swiping, let end = room.state?.end {
+                            ToolbarItem(placement: .principal) {
+                                Label {
+                                    Text(timerInterval: min(.now, end)...end)
+                                } icon: {
+                                    Image(systemName: "timer")
+                                }
+                                .labelStyle(.titleAndIcon).font(.headline.monospacedDigit())
+                            }
+                        }
+                    }
                     .safeAreaInset(edge: .top) {
                         if !room.isConnected, failure == nil {
                             Label("Connection lost. Trying again …", systemImage: "wifi.exclamationmark")
@@ -65,7 +89,7 @@ struct RoomView: View {
         } else if let state = room.state {
             switch state.phase {
             case .lobby:
-                LobbyView(state: state, isBusy: isBusy, start: start)
+                LobbyView(state: state, isBusy: isBusy, timeLimit: $timeLimit, start: start)
             case .preferences:
                 if isBusy {
                     LoadingDeck()
@@ -89,7 +113,7 @@ struct RoomView: View {
                 if let outcome = state.outcome {
                     ResultView(outcome: outcome) {
                         if state.me?.isHost == true {
-                            Button("Another round", action: start).secondaryAction().disabled(isBusy)
+                            Button(action: start) { BusyLabel("Another round", isBusy: isBusy) }.secondaryAction().disabled(isBusy)
                         } else {
                             Text("The host can start another round.").font(.footnote).foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity)
@@ -99,7 +123,7 @@ struct RoomView: View {
                 }
             }
         } else {
-            ProgressView()
+            LoadingDeck(text: "Opening the room …")
         }
     }
 
@@ -107,7 +131,7 @@ struct RoomView: View {
         do {
             try await room.join(name: name)
             Identity.lastRoom = room.code
-            await room.stayInSync()
+            room.startSync()
         } catch {
             if !Task.isCancelled { fail(ErrorText.message(for: error)) }
         }
@@ -127,7 +151,9 @@ struct RoomView: View {
     }
 
     private func start() {
-        act { try await room.start(filters: library.filters) }
+        var filters = library.filters
+        filters.timeLimit = timeLimit
+        act { [filters] in try await room.start(filters: filters) }
     }
 
     private func submit() {
@@ -160,6 +186,7 @@ struct RoomView: View {
 private struct LobbyView: View {
     let state: RoomState
     let isBusy: Bool
+    @Binding var timeLimit: Int?
     let start: () -> Void
 
     private var isHost: Bool { state.me?.isHost == true }
@@ -187,11 +214,19 @@ private struct LobbyView: View {
             }
             if isHost {
                 Section {
-                    ProviderRows()
+                    ProviderGrid().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 } header: {
-                    Text("Your streaming services")
+                    Text("Streaming services")
                 } footer: {
                     Text("Pick none to see everything.")
+                }
+                Section {
+                    Picker("Time limit", selection: $timeLimit) {
+                        Text("None").tag(Int?.none)
+                        ForEach(Catalog.timeLimits, id: \.self) { Text("\($0) min").tag(Int?($0)) }
+                    }
+                } footer: {
+                    Text("After that, the title with the most likes wins.")
                 }
             }
         }
@@ -202,7 +237,7 @@ private struct LobbyView: View {
         .navigationBarTitleDisplayMode(.inline)
         .bottomAction {
             if isHost {
-                Button("Start round", action: start).primaryAction().disabled(isBusy)
+                Button(action: start) { BusyLabel("Start round", isBusy: isBusy) }.primaryAction().disabled(isBusy)
             } else {
                 Text("Waiting for the host to start …").foregroundStyle(.secondary).padding(.vertical, 12)
             }

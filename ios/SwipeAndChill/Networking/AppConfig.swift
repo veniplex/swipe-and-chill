@@ -17,7 +17,13 @@ nonisolated enum AppConfig {
 
     /// The language the app is shown in, as the API expects it.
     static var language: String {
-        Bundle.main.preferredLocalizations.first?.hasPrefix("de") == true ? "de" : "en"
+        let wanted = UserDefaults.standard.stringArray(forKey: "AppleLanguages")
+        return Bundle.preferredLocalizations(from: ["en", "de"], forPreferences: wanted).first ?? "en"
+    }
+
+    /// Keeps the region of the device unless another language was chosen while the app runs.
+    static var locale: Locale {
+        Locale.current.language.languageCode?.identifier == language ? .current : Locale(identifier: language)
     }
 
     private static func string(_ key: String) -> String {

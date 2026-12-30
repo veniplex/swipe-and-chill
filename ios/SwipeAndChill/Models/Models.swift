@@ -52,6 +52,35 @@ nonisolated struct TitleDetail: Codable, Sendable {
     let watchUrl: URL?
     let trailerUrl: URL?
     let tmdbUrl: URL
+    // Older servers don't send these.
+    let tagline: String?
+    let voteCount: Int?
+    let certification: String?
+    let seasons: Int?
+    /// Directors of a movie, creators of a series.
+    let makers: [String]?
+    let cast: [CastMember]?
+    let originalTitle: String?
+    let countries: [String]?
+    /// Such as "2024-03-14".
+    let releasedOn: String?
+    let similar: [SimilarTitle]?
+
+    struct CastMember: Codable, Hashable, Identifiable, Sendable {
+        let id: Int
+        let name: String
+        let role: String
+        let photo: URL?
+    }
+
+    struct SimilarTitle: Codable, Hashable, Sendable {
+        let id: Int
+        let mediaType: MediaType
+        let title: String
+        let posterUrl: URL?
+    }
+
+    var releaseDate: Date? { releasedOn.flatMap { try? Date($0, strategy: .iso8601.year().month().day()) } }
 }
 
 nonisolated enum MatchKind: String, Codable, Sendable {
@@ -66,6 +95,8 @@ nonisolated struct Outcome: Codable, Hashable, Sendable {
 
     let kind: Kind
     let items: [ResultCard]
+    /// The time ran out, so the most liked title won.
+    var timeUp: Bool?
 
     static let empty = Outcome(kind: .empty, items: [])
 }
@@ -73,6 +104,8 @@ nonisolated struct Outcome: Codable, Hashable, Sendable {
 nonisolated struct SessionFilters: Codable, Hashable, Sendable {
     var providers: [Int]
     var region = "DE"
+    /// Minutes until the most liked title wins, in rooms only.
+    var timeLimit: Int?
 }
 
 nonisolated struct RoomPlayer: Codable, Hashable, Identifiable, Sendable {
@@ -100,6 +133,9 @@ nonisolated struct RoomState: Codable, Hashable, Sendable {
     /// Keys of the cards this player has already swiped.
     var swiped: [String]
     let outcome: Outcome?
+    /// When the time is up, in milliseconds.
+    let endsAt: Int?
 
+    var end: Date? { endsAt.map { Date(timeIntervalSince1970: Double($0) / 1000) } }
     var me: RoomPlayer? { players.first(where: \.isMe) }
 }

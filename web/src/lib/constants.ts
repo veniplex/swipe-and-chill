@@ -80,7 +80,14 @@ export const CERTIFICATIONS: Record<string, Record<Exclude<ContentLevel, 'any'>,
 export const MAX_PLAYERS = 6;
 export const MAX_MOODS = 3;
 export const MAX_GENRES = 3;
+/** Titles dealt at once. More follow until there is a match. */
 export const DECK_SIZE = 20;
+/** Deal more once somebody has fewer cards than this left. */
+export const REFILL_BELOW = 5;
+/** Every swipe reads and writes the whole room, so its deck cannot grow forever. */
+export const MAX_ROOM_CARDS = 200;
+/** Minutes a host can limit a round to. */
+export const TIME_LIMITS = [3, 5, 10];
 export const RATING_THRESHOLD = { any: undefined, average: 6, top: 7.5 } as const;
 
 export const RELEASE_MIN_YEAR = 1920;

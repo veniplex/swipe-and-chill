@@ -9,17 +9,24 @@ nonisolated struct APIError: Error, Equatable {
 nonisolated enum ErrorText {
     static func message(for error: any Error) -> String {
         guard let error = error as? APIError else {
-            return String(localized: "No connection. Check your internet and try again.")
+            return text("No connection. Check your internet and try again.")
         }
         return switch error.code {
-        case "room_not_found", "not_in_room", "invalid_code": String(localized: "This room no longer exists.")
-        case "room_full": String(localized: "The room is full.")
-        case "room_started": String(localized: "A round is already running in this room.")
-        case "accounts_not_configured": String(localized: "Rooms aren’t set up on this server.")
-        case "tmdb_not_configured": String(localized: "The movie database isn’t set up on this server.")
-        case "tmdb_unavailable": String(localized: "The movie database isn’t responding right now.")
-        default: String(localized: "The server isn’t responding right now. Try again in a moment.")
+        case "room_not_found", "not_in_room", "invalid_code": text("This room no longer exists.")
+        case "room_full": text("The room is full.")
+        case "room_started": text("A round is already running in this room.")
+        case "accounts_not_configured": text("Rooms aren’t set up on this server.")
+        case "tmdb_not_configured": text("The movie database isn’t set up on this server.")
+        case "tmdb_unavailable": text("The movie database isn’t responding right now.")
+        default: text("The server isn’t responding right now. Try again in a moment.")
         }
+    }
+
+    /// In the language chosen in the app, which may differ from the one it was started in.
+    private static func text(_ resource: LocalizedStringResource) -> String {
+        var resource = resource
+        resource.locale = AppConfig.locale
+        return String(localized: resource)
     }
 }
 

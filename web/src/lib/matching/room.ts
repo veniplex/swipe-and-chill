@@ -13,13 +13,21 @@ export interface RoomSwipe {
 export interface RoundResult {
   kind: 'final' | 'close';
   items: ResultCard[];
+  timeUp?: boolean;
+}
+
+export interface RoundProgress {
+  /** There are no more titles to deal. */
+  isComplete: boolean;
+  /** The host's time limit has passed. */
+  isTimeUp: boolean;
 }
 
 /**
  * @param players tokens of everyone who still counts, i.e. who is online
  * @returns the result, or null while the round is still open
  */
-export function evaluateRound(cards: ResultCard[], players: string[], swipes: RoomSwipe[]): RoundResult | null {
+export function evaluateRound(cards: ResultCard[], players: string[], swipes: RoomSwipe[], { isComplete, isTimeUp }: RoundProgress): RoundResult | null {
   if (cards.length === 0 || players.length === 0) return null;
   const active = new Set(players);
 
@@ -33,13 +41,13 @@ export function evaluateRound(cards: ResultCard[], players: string[], swipes: Ro
 
   const votes = (card: ResultCard) => likes.get(titleKey(card))?.size ?? 0;
 
-  // `cards` is sorted by score, so the best shared like wins.
-  const match = cards.find((card) => votes(card) === active.size);
-  if (match) return { kind: 'final', items: [match] };
-
-  const everyoneDone = players.every((player) => (swiped.get(player)?.size ?? 0) >= cards.length);
-  if (!everyoneDone) return null;
-
+  // Most liked first, then the best score.
   const ranked = [...cards].sort((a, b) => votes(b) - votes(a) || b.matchScore - a.matchScore);
+  const best = ranked[0];
+  if (votes(best) === active.size) return { kind: 'final', items: [best] };
+  if (isTimeUp && votes(best) > 0) return { kind: 'final', items: [best], timeUp: true };
+
+  const everyoneDone = isComplete && players.every((player) => (swiped.get(player)?.size ?? 0) >= cards.length);
+  if (!everyoneDone && !isTimeUp) return null;
   return { kind: 'close', items: ranked.slice(0, 3) };
 }

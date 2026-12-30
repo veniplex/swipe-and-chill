@@ -10,6 +10,8 @@ import { playerToken } from './identity.ts';
 
 /** Covers for lost pings, and tells the server that this player is still here. */
 const POLL_MS = 10_000;
+/** One failed request, such as right after coming back to the tab, is no lost connection. */
+const RETRY_MS = 1_500;
 
 export class RoomClient {
   state = $state.raw<RoomState | null>(null);
@@ -26,6 +28,7 @@ export class RoomClient {
   /** Older responses must not overwrite newer ones. */
   #sent = 0;
   #applied = 0;
+  #failed = false;
 
   constructor(code: string, locale: () => Locale) {
     this.code = code;
@@ -41,6 +44,7 @@ export class RoomClient {
     const ticket = ++this.#sent;
     const state = await request();
     this.connected = true;
+    this.#failed = false;
     if (ticket > this.#applied) {
       this.#applied = ticket;
       this.state = state;
@@ -69,7 +73,11 @@ export class RoomClient {
       if (cause instanceof ApiError && (cause.status === 404 || cause.status === 403)) {
         this.lost = cause;
         this.stop();
-      } else this.connected = false;
+      } else if (this.#failed) this.connected = false;
+      else {
+        this.#failed = true;
+        setTimeout(() => this.#stopped || void this.refresh(), RETRY_MS);
+      }
     }
   };
 
@@ -100,6 +108,11 @@ export class RoomClient {
 
   leave() {
     this.stop();
+    this.stepOut();
+  }
+
+  /** Tells the others this player is gone for now. The next refresh undoes it. */
+  stepOut() {
     if (this.state) api.room.leave(this.code, this.#token);
   }
 }

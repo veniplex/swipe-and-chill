@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ is our Swipe&Chill match": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ist unser Swipe&Chill Match"
-          }
-        }
-      }
-    },
     "%lld min": {
       "localizations": {
         "de": {
@@ -64,6 +54,46 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Personen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld seasons": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Staffel"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Staffeln"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld season"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld seasons"
                 }
               }
             }
@@ -161,6 +191,16 @@
         }
       }
     },
+    "After that, the title with the most likes wins.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach gewinnt der Titel mit den meisten Likes."
+          }
+        }
+      }
+    },
     "Age rating": {
       "localizations": {
         "de": {
@@ -187,6 +227,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fertig geswipt! Warten auf die anderen …"
+          }
+        }
+      }
+    },
+    "Almost done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast fertig"
+          }
+        }
+      }
+    },
+    "Alone or together": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allein oder zusammen"
           }
         }
       }
@@ -227,6 +287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch Wünsche?"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
           }
         }
       }
@@ -281,12 +351,42 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Cast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besetzung"
+          }
+        }
+      }
+    },
     "Change preferences": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wünsche anpassen"
+          }
+        }
+      }
+    },
+    "Choose how to play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie wird gespielt?"
           }
         }
       }
@@ -321,6 +421,16 @@
         }
       }
     },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
     "Continue with GitHub": {
       "localizations": {
         "de": {
@@ -337,6 +447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weiter mit Google"
+          }
+        }
+      }
+    },
+    "Continue without an account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Konto fortfahren"
           }
         }
       }
@@ -361,12 +481,12 @@
         }
       }
     },
-    "Couldn’t sync with your account. Try again.": {
+    "Country": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abgleich mit deinem Konto fehlgeschlagen. Erneut versuchen."
+            "value": "Land"
           }
         }
       }
@@ -401,6 +521,16 @@
         }
       }
     },
+    "Created by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idee"
+          }
+        }
+      }
+    },
     "Crime": {
       "localizations": {
         "de": {
@@ -417,6 +547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Düster"
+          }
+        }
+      }
+    },
+    "Dark mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
           }
         }
       }
@@ -447,6 +587,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konto löschen"
+          }
+        }
+      }
+    },
+    "Delete account?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto löschen?"
+          }
+        }
+      }
+    },
+    "Delete for good": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endgültig löschen"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
+    "Directed by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regie"
           }
         }
       }
@@ -521,6 +701,26 @@
         }
       }
     },
+    "Everything can be changed later in the settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles lässt sich später in den Einstellungen ändern."
+          }
+        }
+      }
+    },
+    "Everything synced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles synchronisiert"
+          }
+        }
+      }
+    },
     "Family": {
       "localizations": {
         "de": {
@@ -537,26 +737,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fantasy"
-          }
-        }
-      }
-    },
-    "Find something everyone’s into tonight.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Findet heute Abend etwas, das allen gefällt."
-          }
-        }
-      }
-    },
-    "Format": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Format"
           }
         }
       }
@@ -656,7 +836,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist euer Match!"
+            "value": "Es ist ein Match!"
           }
         }
       }
@@ -741,6 +921,26 @@
         }
       }
     },
+    "Light mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
+        }
+      }
+    },
+    "Loading": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt"
+          }
+        }
+      }
+    },
     "Mainstream": {
       "localizations": {
         "de": {
@@ -751,12 +951,32 @@
         }
       }
     },
+    "Match": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match"
+          }
+        }
+      }
+    },
     "Matches": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Matches"
+          }
+        }
+      }
+    },
+    "Matches show up here after the first round.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der ersten Runde stehen die Matches hier."
           }
         }
       }
@@ -791,6 +1011,16 @@
         }
       }
     },
+    "Movies and series for tonight.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filme und Serien für heute Abend."
+          }
+        }
+      }
+    },
     "Mystery": {
       "localizations": {
         "de": {
@@ -807,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Name"
+          }
+        }
+      }
+    },
+    "Name in rooms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name in Räumen"
           }
         }
       }
@@ -871,22 +1111,52 @@
         }
       }
     },
-    "No title fits everyone’s wishes. Loosen the filters a little.": {
+    "No title fits all wishes. Try fewer filters.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Titel passt zu allen Wünschen. Lockert die Filter ein wenig."
+            "value": "Kein Titel passt zu allen Wünschen. Mit weniger Filtern klappt es eher."
           }
         }
       }
     },
-    "No title won everyone over. These came closest.": {
+    "No title was a full match. These came closest.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Titel hat alle überzeugt. Diese kommen am nächsten."
+            "value": "Kein Titel hat ganz überzeugt. Diese kommen am nächsten."
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keins"
+          }
+        }
+      }
+    },
+    "Not everything is synced yet. The latest changes could be missing in your account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch ist nicht alles synchronisiert. Die letzten Änderungen könnten im Konto fehlen."
+          }
+        }
+      }
+    },
+    "Not synced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht synchronisiert"
           }
         }
       }
@@ -961,6 +1231,46 @@
         }
       }
     },
+    "On this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät"
+          }
+        }
+      }
+    },
+    "Only titles from these come up. Pick none to see everything.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Titel aus diesen Diensten kommen ins Spiel. Ohne Auswahl wird alles gezeigt."
+          }
+        }
+      }
+    },
+    "Opening the room …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raum wird geöffnet …"
+          }
+        }
+      }
+    },
+    "Original title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originaltitel"
+          }
+        }
+      }
+    },
     "Over 2 h": {
       "localizations": {
         "de": {
@@ -977,16 +1287,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gib das Gerät weiter. Die Antworten der anderen bleiben geheim."
-          }
-        }
-      }
-    },
-    "Permanently delete your account with all matches and seen titles?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konto mit allen Matches und gesehenen Titeln endgültig löschen?"
           }
         }
       }
@@ -1016,7 +1316,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Auswahl zeigen wir alles."
+            "value": "Ohne Auswahl wird alles gezeigt."
           }
         }
       }
@@ -1031,22 +1331,22 @@
         }
       }
     },
-    "Play on this device": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf diesem Gerät spielen"
-          }
-        }
-      }
-    },
     "Popularity": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bekanntheit"
+          }
+        }
+      }
+    },
+    "Random round": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zufallsrunde"
           }
         }
       }
@@ -1071,12 +1371,32 @@
         }
       }
     },
+    "Ratings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertungen"
+          }
+        }
+      }
+    },
     "Ready": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bereit"
+          }
+        }
+      }
+    },
+    "Really delete it for good?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirklich endgültig löschen?"
           }
         }
       }
@@ -1117,6 +1437,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Titel aus dieser Liste entfernen?"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
+        }
+      }
+    },
+    "Reset all swipes?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Swipes zurücksetzen?"
+          }
+        }
+      }
+    },
+    "Reset swipes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipes zurücksetzen"
           }
         }
       }
@@ -1221,12 +1571,12 @@
         }
       }
     },
-    "Shuffling your cards …": {
+    "Shuffling the cards …": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wir mischen eure Karten …"
+            "value": "Karten werden gemischt …"
           }
         }
       }
@@ -1251,12 +1601,52 @@
         }
       }
     },
+    "Sign out?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abmelden?"
+          }
+        }
+      }
+    },
     "Signing in didn’t work. Please try again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Die Anmeldung hat nicht geklappt. Versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "Signing in …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung läuft …"
+          }
+        }
+      }
+    },
+    "Similar titles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähnliche Titel"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
           }
         }
       }
@@ -1291,6 +1681,16 @@
         }
       }
     },
+    "Start over with all titles. Name, streaming services and settings stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Titel kommen wieder ins Spiel. Name, Streamingdienste und Einstellungen bleiben."
+          }
+        }
+      }
+    },
     "Start round": {
       "localizations": {
         "de": {
@@ -1311,22 +1711,22 @@
         }
       }
     },
+    "Story": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handlung"
+          }
+        }
+      }
+    },
     "Streaming services": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Streamingdienste"
-          }
-        }
-      }
-    },
-    "Surprise us": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Überrasch uns"
           }
         }
       }
@@ -1343,6 +1743,46 @@
     },
     "Swipe%@Chill": {
       "shouldTranslate": false
+    },
+    "Swipe&Chill match: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe&Chill Match: %@"
+          }
+        }
+      }
+    },
+    "Syncing …": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird synchronisiert …"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
+    },
+    "Texts, pictures and ratings come from TMDB. This app uses the TMDB API but is not endorsed or certified by TMDB. Streaming data by JustWatch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte, Bilder und Bewertungen kommen von TMDB. Diese App nutzt die TMDB-API, wird von TMDB aber weder unterstützt noch zertifiziert. Streaming-Daten von JustWatch."
+          }
+        }
+      }
     },
     "That didn’t work": {
       "localizations": {
@@ -1424,6 +1864,36 @@
         }
       }
     },
+    "This can’t be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "This deletes all matches and everything under “Seen it” and “Not tonight”. This can’t be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Matches und alles unter „Schon gesehen“ und „Heute nicht“ wird gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "This deletes all matches, streaming services and seen titles.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Matches, Streamingdienste und gesehenen Titel werden gelöscht."
+          }
+        }
+      }
+    },
     "This email address already uses the other sign-in. Try that one.": {
       "localizations": {
         "de": {
@@ -1460,6 +1930,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spannend"
+          }
+        }
+      }
+    },
+    "Time limit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitlimit"
+          }
+        }
+      }
+    },
+    "Time’s up! The winner:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit um! Das gewinnt:"
           }
         }
       }
@@ -1634,12 +2124,42 @@
         }
       }
     },
+    "Which services?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist abonniert?"
+          }
+        }
+      }
+    },
     "Who’s watching?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wer schaut mit?"
+            "value": "Wer schaut?"
+          }
+        }
+      }
+    },
+    "With a code from friends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Code von Freunden"
+          }
+        }
+      }
+    },
+    "With an account, matches and settings follow you to every device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Konto sind Matches und Einstellungen auf jedem Gerät dabei."
           }
         }
       }
@@ -1664,6 +2184,16 @@
         }
       }
     },
+    "Your data stays in your account and is removed from this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten bleiben im Konto und werden von diesem Gerät entfernt."
+          }
+        }
+      }
+    },
     "Your name": {
       "localizations": {
         "de": {
@@ -1674,22 +2204,12 @@
         }
       }
     },
-    "Your picks show up here after the first round.": {
+    "out of 10": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach eurer ersten Runde stehen die Treffer hier."
-          }
-        }
-      }
-    },
-    "Your streaming services": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eure Streamingdienste"
+            "value": "von 10"
           }
         }
       }

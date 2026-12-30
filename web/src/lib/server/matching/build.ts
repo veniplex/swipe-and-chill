@@ -5,7 +5,7 @@ import { aggregate, resolveGenreIds, type AggregatedPreferences } from '#lib/mat
 import { computeMatchScore } from '#lib/matching/score.ts';
 import { dedupe, passesHardFilters, type HiddenSets } from '#lib/matching/filters.ts';
 import { discover, imageUrl, languageTag, type DiscoverParams } from '#lib/server/tmdb/client.ts';
-import type { TmdbTitle } from '#lib/server/tmdb/types.ts';
+import type { TmdbList, TmdbTitle } from '#lib/server/tmdb/types.ts';
 
 /** TMDB has no age ratings for series, so "family" narrows to these TV genres. */
 const FAMILY_TV_GENRES = '10751|10762';
@@ -71,22 +71,51 @@ export interface BuildOptions {
   locale: Locale;
 }
 
-/** Throws when TMDB is unreachable; an empty array means nothing fits. */
+/** TMDB lists 20 titles per page. */
+const MAX_PAGES = 32;
+
+/**
+ * The best titles that are not hidden. To deal more, hide the ones already dealt.
+ * Throws when TMDB is unreachable; an empty array means nothing (else) fits.
+ */
 export async function buildResults({ preferences, filters, hidden, locale }: BuildOptions): Promise<ResultCard[]> {
   const agg = aggregate(preferences);
   const noSeries = agg.dealbreakers.has('no_series');
   const mediaTypes: MediaType[] = agg.media === 'any' ? (noSeries ? ['movie'] : ['movie', 'tv']) : [agg.media];
 
-  // Two pages per type give the scorer enough to choose from.
-  const requests = mediaTypes.flatMap((mediaType) => {
-    const query = buildQuery(agg, mediaType, filters);
-    return [1, 2].map(async (page) => ({ mediaType, list: await discover({ ...query, page }) }));
-  });
-  const settled = await Promise.allSettled(requests);
-  const lists = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
-  if (lists.length === 0) throw new Error('TMDB unavailable', { cause: settled[0] });
+  let cards: ResultCard[] = [];
+  let failure: PromiseRejectedResult | undefined;
+  const pages = new Map(mediaTypes.map((mediaType) => [mediaType, MAX_PAGES]));
+  // Two pages per type give the scorer enough to choose from. If most of them are
+  // hidden, look further, twice as far each time.
+  for (let from = 1, to = 2; cards.length < DECK_SIZE && from <= Math.max(...pages.values()); from = to + 1, to *= 2) {
+    const requests = mediaTypes.flatMap((mediaType) => {
+      const query = buildQuery(agg, mediaType, filters);
+      const last = Math.min(to, pages.get(mediaType)!);
+      return Array.from({ length: Math.max(0, last - from + 1) }, async (_, i) => ({
+        mediaType,
+        list: await discover({ ...query, page: from + i })
+      }));
+    });
+    const settled = await Promise.allSettled(requests);
+    const lists = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+    failure ??= settled.find((r) => r.status === 'rejected');
+    for (const { mediaType, list } of lists) pages.set(mediaType, Math.min(MAX_PAGES, list.total_pages));
+    cards = dedupe([...cards, ...toCards(lists, agg, hidden, locale)]);
+    if (failure) break;
+  }
+  if (cards.length === 0 && failure) throw new Error('TMDB unavailable', { cause: failure });
 
-  const cards = lists.flatMap(({ mediaType, list }) =>
+  return cards.sort((a, b) => b.matchScore - a.matchScore).slice(0, DECK_SIZE);
+}
+
+function toCards(
+  lists: { mediaType: MediaType; list: TmdbList }[],
+  agg: AggregatedPreferences,
+  hidden: HiddenSets,
+  locale: Locale
+): ResultCard[] {
+  return lists.flatMap(({ mediaType, list }) =>
     list.results
       .filter((item) =>
         passesHardFilters({ id: item.id, mediaType, genreIds: item.genre_ids, year: yearOf(item) }, agg, hidden)
@@ -107,8 +136,4 @@ export async function buildResults({ preferences, filters, hidden, locale }: Bui
         return toCard(item, mediaType, locale, score);
       })
   );
-
-  return dedupe(cards)
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, DECK_SIZE);
 }

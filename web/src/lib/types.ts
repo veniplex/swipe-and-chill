@@ -28,6 +28,8 @@ export interface Preferences {
 export interface SessionFilters {
   providers: number[];
   region: string;
+  /** Minutes until the most liked title wins, in rooms only. */
+  timeLimit?: number | null;
 }
 
 export interface TitleRef {
@@ -67,6 +69,21 @@ export interface TitleDetail extends TitleRef {
   watchUrl: string | null;
   trailerUrl: string | null;
   tmdbUrl: string;
+  tagline: string | null;
+  voteCount: number;
+  /** Age rating in this region, such as "FSK 12". */
+  certification: string | null;
+  /** Series only. */
+  seasons: number | null;
+  /** Directors of a movie, creators of a series. */
+  makers: string[];
+  cast: { id: number; name: string; role: string; photo: string | null }[];
+  /** Only if it differs from the title. */
+  originalTitle: string | null;
+  countries: string[];
+  /** Such as "2024-03-14". */
+  releasedOn: string | null;
+  similar: (TitleRef & { title: string; posterUrl: string | null })[];
 }
 
 export type MatchKind = 'final' | 'close';
@@ -91,6 +108,8 @@ export interface RoomOutcome {
   /** `empty`: nothing on TMDB fits everyone's wishes. */
   kind: MatchKind | 'empty';
   items: ResultCard[];
+  /** The time ran out, so the most liked title won. */
+  timeUp?: boolean;
 }
 
 /** Everything a client needs to draw a room. Computed on the server. */
@@ -104,6 +123,8 @@ export interface RoomState {
   /** Keys ("movie:123") of the cards this player has already swiped. */
   swiped: string[];
   outcome: RoomOutcome | null;
+  /** When the time is up, in milliseconds. */
+  endsAt: number | null;
 }
 
 export const titleKey = (title: TitleRef) => `${title.mediaType}:${title.id}`;

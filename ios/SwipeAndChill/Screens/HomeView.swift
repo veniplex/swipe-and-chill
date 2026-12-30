@@ -3,11 +3,9 @@ import SwiftUI
 struct HomeView: View {
     @Environment(Library.self) private var library
     @Environment(Router.self) private var router
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var posters: [URL] = []
-    /// Where the title begins, as a share of the screen. The posters fade out there.
-    @State private var titleTop = 0.45
     @State private var lastRoom = Identity.lastRoom
+    @State private var isStarting = false
+    @State private var start: StartView.Choice?
     @State private var isAskingName = false
     @State private var isCreating = false
     @State private var alert: String?
@@ -17,84 +15,51 @@ struct HomeView: View {
     var body: some View {
         @Bindable var router = router
         GeometryReader { proxy in
-            let bottom = proxy.safeAreaInsets.bottom + 16
-            let screen = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
             ScrollView {
                 content
-                    .frame(maxWidth: 460)
-                    .onGeometryChange(for: Double.self) {
-                        1 - ($0.size.height + bottom) / screen
-                    } action: { titleTop = min(max($0, 0.2), 0.8) }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 16)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
+                    .padding(24)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background { background }
-        .task(id: posters.isEmpty) {
-            guard posters.isEmpty, let loaded = try? await API.shared.posters() else { return }
-            withAnimation(.easeOut(duration: 0.9)) { posters = loaded }
+        .overlay(alignment: .topTrailing) {
+            Button("Settings", systemImage: "gearshape") { router.tab = .settings }
+                .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle).controlSize(.large)
+                .padding(.trailing, 16)
         }
+        .background { PosterBackdrop() }
         .onChange(of: router.cover == nil) { lastRoom = Identity.lastRoom }
+        // A room link must not be blocked by the open choice.
+        .onChange(of: router.joining == nil) { isStarting = false }
+        // Only one sheet at a time, so the choice waits until this one is gone.
+        .sheet(isPresented: $isStarting, onDismiss: begin) { StartView(lastRoom: lastRoom, choice: $start) }
         .sheet(item: $router.joining) { JoinRoomView(code: $0.code, name: name, enter: enter) }
         .sheet(isPresented: $isAskingName) { NameView(done: create) }
         .errorAlert($alert)
     }
 
-    private var background: some View {
-        // Very large text needs the whole screen, so it gets a plain background.
-        PosterWall(posters: typeSize.isAccessibilitySize ? [] : posters)
-            .opacity(typeSize.isAccessibilitySize ? 0 : 1)
-            .mask {
-                LinearGradient(stops: [
-                    // Dimmed behind the status bar too.
-                    .init(color: .black.opacity(0.35), location: 0), .init(color: .black, location: 0.1),
-                    .init(color: .black, location: titleTop * 0.55), .init(color: .clear, location: titleTop + 0.05)
-                ], startPoint: .top, endPoint: .bottom)
-            }
-            .background(Color(.systemBackground))
-            .ignoresSafeArea()
-    }
-
     private var content: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Swipe\(Text(verbatim: "&").foregroundStyle(.tint))Chill")
-                .font(.system(size: 52, weight: .heavy)).kerning(-2)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityLabel(Text(verbatim: "Swipe&Chill"))
-                .accessibilityAddTraits(.isHeader)
-            Text("Find something everyone’s into tonight.")
-                .font(.title3).foregroundStyle(.primary.opacity(0.75))
-                .padding(.top, 4).padding(.bottom, 24)
-
+        VStack(spacing: 0) {
+            AppTitle().padding(.bottom, 32)
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
-                    Button("Play on this device") { router.cover = .game(surprise: false) }.primaryAction()
-                    Button("Surprise us", systemImage: "dice") { router.cover = .game(surprise: true) }.secondaryAction()
+                    Button { isStarting = true } label: { BusyLabel("Play", isBusy: isCreating) }.primaryAction().disabled(isCreating)
+                    Button("Random round", systemImage: "dice") { router.cover = .game(surprise: true) }.secondaryAction()
                 }
             }
-
-            Text("Everyone on their own device").font(.headline).padding(.top, 28).padding(.bottom, 12)
-            GlassEffectContainer(spacing: 10) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { roomButtons }
-                    VStack(spacing: 10) { roomButtons }
-                }
-            }
-            if let lastRoom {
-                Button("Back to room \(lastRoom)", systemImage: "arrow.uturn.backward") { rejoin(lastRoom) }
-                    .padding(.top, 16)
-            }
+            .frame(maxWidth: 280)
         }
     }
 
-    @ViewBuilder private var roomButtons: some View {
-        Button("Create a room") {
-            if name.isEmpty { isAskingName = true } else { create(name: name) }
+    private func begin() {
+        defer { start = nil }
+        switch start {
+        case .thisDevice: router.cover = .game(surprise: false)
+        case .create: if name.isEmpty { isAskingName = true } else { create(name: name) }
+        case .join: router.joining = .init()
+        case .rejoin(let code): rejoin(code)
+        case nil: break
         }
-        .secondaryAction().disabled(isCreating)
-        Button("Join") { router.joining = .init() }.secondaryAction()
     }
 
     private func create(name: String) {
@@ -112,6 +77,54 @@ struct HomeView: View {
     private func enter(_ room: RoomClient, name: String) {
         if library.data.name.isEmpty { Identity.guestName = name }
         router.cover = .room(room, name: name)
+    }
+}
+
+/// Asks whether to play on one device or in a room.
+private struct StartView: View {
+    enum Choice { case thisDevice, create, join, rejoin(String) }
+
+    let lastRoom: String?
+    @Binding var choice: Choice?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                row("On this device", detail: "Alone or together", symbol: "iphone", .thisDevice)
+                row("Create a room", detail: "Everyone on their own device", symbol: "plus", .create)
+                row("Join a room", detail: "With a code from friends", symbol: "person.2", .join)
+                if let lastRoom {
+                    Button("Back to room \(lastRoom)", systemImage: "arrow.uturn.backward") { choose(.rejoin(lastRoom)) }
+                }
+            }
+            .navigationTitle("Choose how to play")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        // Opaque, or the red button behind it makes the small text hard to read.
+        .presentationBackground(Color(.systemGroupedBackground))
+    }
+
+    private func row(_ title: LocalizedStringKey, detail: LocalizedStringKey, symbol: String, _ choice: Choice) -> some View {
+        Button { choose(choice) } label: {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Color.primary)
+                    Text(detail).font(.subheadline).foregroundStyle(Color.secondary)
+                }
+            } icon: {
+                Image(systemName: symbol)
+            }
+        }
+    }
+
+    private func choose(_ choice: Choice) {
+        self.choice = choice
+        dismiss()
     }
 }
 

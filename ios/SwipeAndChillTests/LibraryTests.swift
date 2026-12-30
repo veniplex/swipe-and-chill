@@ -91,6 +91,55 @@ struct LibraryTests {
         #expect(!library.syncFailed)
     }
 
+    @Test func theSyncStateFollowsTheAccount() async {
+        let remote = FakeRemote()
+        let library = Library(file: temporaryFile(), remote: remote)
+        library.setProvider(8, selected: true)
+        await remote.setOffline(true)
+        await library.attach(to: user)
+        #expect(library.syncState == .failed)
+        #expect(library.data.providers == [8])
+
+        // The first load failed, and trying again still moves the guest's data.
+        await remote.setOffline(false)
+        await remote.setDuringLoad { @MainActor in
+            #expect(library.syncState == .syncing)
+            #expect(library.isLoadingAccount)
+        }
+        await library.refresh()
+        #expect(library.syncState != .failed && library.syncState != .syncing)
+        #expect(!library.isLoadingAccount)
+        #expect(await remote.merged.count == 1)
+
+        library.setProvider(9, selected: true)
+        #expect(library.syncState == .syncing)
+    }
+
+    @Test func aChangeDuringARefreshIsKept() async {
+        let remote = FakeRemote()
+        let library = Library(file: temporaryFile(), remote: remote)
+        await library.attach(to: user)
+        await remote.setDuringLoad { @MainActor in library.setProvider(8, selected: true) }
+        await library.refresh()
+        #expect(library.data.providers == [8])
+    }
+
+    @Test func aResetForgetsOnlyWhatWasSwiped() async {
+        let remote = FakeRemote()
+        let library = Library(file: temporaryFile(), remote: remote)
+        await library.attach(to: user, fallbackName: "Ada")
+        library.setProvider(8, selected: true)
+        library.hide(makeCard(1), as: .seen)
+        library.hide(makeCard(2), as: .skip)
+        library.addMatch(roundID: "a", source: .local, outcome: Outcome(kind: .final, items: [makeCard(3)]))
+        library.reset()
+        #expect(library.data.matches.isEmpty && library.data.hidden.isEmpty)
+        #expect(library.data.providers == [8])
+        #expect(library.data.name == "Ada")
+        await library.refresh() // waits for pending changes
+        #expect(await remote.changes.last == .reset)
+    }
+
     @Test func aRoundIsRecordedOnce() {
         let library = Library(file: temporaryFile(), remote: nil)
         let outcome = Outcome(kind: .final, items: [makeCard(1)])

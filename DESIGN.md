@@ -75,7 +75,7 @@ Motion is physical and purposeful: the drag-and-fling of swiping, the spring-bac
 **Key Characteristics:**
 - Poster-first: the card is always the hero; chrome stays thin
 - Pill-shaped controls throughout — everything round, nothing sharp
-- Tonal dark layering instead of shadow; glow accents on brand elements only
+- Tonal dark layering instead of shadow, except on the swipe cards; glow accents on brand elements only
 - Semantic color discipline: Flush = primary action, Burn = genre/metadata, Like/Skip/Seen = outcomes
 - Physical, tactile motion — swipes, springs, scale presses
 
@@ -128,12 +128,12 @@ A near-black void anchors the system; two lit-from-within warm accents cut throu
 
 This system is flat-by-default. Depth is expressed through three dark surface steps (Void → Surface → Raised), not through drop shadows. The further from the viewport edge, the lighter the surface — not by much, but enough to read.
 
-One exception: the primary button casts a soft Flush glow (`0 8px 30px -10px`). It marks the most important action, and there is one per screen.
+Two exceptions. Swipe cards are things to pick up, so they cast a shadow, a deeper one while held. And the primary button casts a soft Flush glow (`0 8px 30px -10px`). It marks the most important action, and there is one per screen.
 
 The header is the only glass surface (`bg-void/70` with a blur). It floats over the poster wall and has to stay readable.
 
 ### Named Rules
-**The Flat-By-Default Rule.** No drop shadows on cards, containers, or panels. Tonal surface layering is the only structural depth signal. The primary button's glow is the only shadow.
+**The Flat-By-Default Rule.** No drop shadows on containers or panels. Tonal surface layering is the only structural depth signal. Only the swipe cards and the primary button's glow are exempt.
 
 **The One Glass Rule.** The glass backdrop-filter is reserved for the header. Not for cards, dialogs or buttons.
 
@@ -150,7 +150,9 @@ Every choice is a native control or carries `aria-pressed`. Moods are tiles with
 - Top right the score, on solid black. Bottom: title, facts, genres in Burn, two lines of overview.
 - Dragging shows the outcome's label in its color. Right: I'm in, left: not tonight, up: seen it.
 - Four buttons below do the same, arrow keys too, and undo brings back the last card. The buttons always carry their label.
-- Snap back 400ms, fling 260ms, `x / 20` degrees of rotation.
+- A stack: the cards behind are smaller, lower and darker, and come forward as the top one leaves. A thin light edge and a soft shadow lift them off each other.
+- The card follows the finger, lifts, tilts and turns `x / 20` degrees, the other way when held near its lower edge. The label and a tint of its color grow until letting go decides.
+- It flies on in the direction and at the speed it was let go, 240–380ms, or springs back in 420ms. The next card can be taken at once, and undo brings a card back from where it left.
 
 ### Dialogs (`Dialog.svelte`)
 A native `<dialog>`: a sheet from the bottom on phones, centered on larger screens.
@@ -193,6 +195,12 @@ The app should feel like it came with the phone. The brand shows in the posters,
 - **System first.** `TabView`, `NavigationStack`, `List`, `Form`, sheets and menus with their default look. The system font instead of Inter.
 - **Liquid Glass belongs to the controls**, never to content: the tab bar, toolbars, `.glassProminent` for the one main action of a screen, `.glass` for the others. Cards and rows stay opaque.
 - **Light and dark.** The app follows the system. Colors in the asset catalog have a darker variant for light mode, so accents stay readable on white. Swipe cards are dark in both.
+- **Home.** Posters over the whole screen, veiled behind the logo, the name and two buttons in the center. "Play" asks in a sheet whether it is one device or a room.
+- **First start.** Sign in or go on without an account, then services, name, appearance and language. Both steps can be skipped, and nobody sees them twice.
+- **Choosing.** Options are things to tap, not form rows: tiles for moods, tilted once chosen, cards for a few choices, chips for many. Settings stay a plain form.
+- **Details.** Picture, poster and title on top, then the facts, where to watch, story, cast and similar titles. The TMDB notice closes the page.
+- **Waiting.** Content that loads shows its shape with `.skeleton()`, a button that works shows `BusyLabel`, a round being dealt shows the shuffled deck. No lone spinner in an empty screen.
+- **Asking first.** Signing out and resetting the swipes ask once, deleting the account twice. Resetting sits with the hidden titles, deleting alone near the end of the settings, away from signing out. Only the about section comes after it.
 - **Large text.** Reading screens grow without limit. The card, the deck's buttons and the result stop at a size that still fits; the detail sheet has everything in full size. Very large text replaces the poster wall with a plain background.
 - **VoiceOver.** The top card is one element with an action for each outcome. The wall is hidden, room codes are spelled out.
 - **Motion and touch.** Springs for the card, haptics when an outcome locks in and on a match. Reduce Motion stops the drifting wall and the flying cards.

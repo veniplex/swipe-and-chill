@@ -36,6 +36,7 @@ struct RemoteImage: View {
     let url: URL?
     var alignment = Alignment.center
     @State private var loaded: (url: URL, image: UIImage)?
+    @State private var failed: URL?
 
     private var image: UIImage? {
         guard let url else { return nil }
@@ -47,13 +48,20 @@ struct RemoteImage: View {
             .overlay(alignment: alignment) {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill().transition(.opacity)
-                } else if url == nil {
-                    Image(systemName: "film").font(.largeTitle).foregroundStyle(.tertiary)
+                } else if url == nil || failed == url {
+                    Image(systemName: "film").resizable().scaledToFit().frame(maxWidth: 36).padding(6)
+                        .foregroundStyle(.tertiary)
+                } else {
+                    Color(.secondarySystemFill).skeleton()
                 }
             }
             .clipped()
             .task(id: url) {
-                guard let url, image == nil, let new = await ImageStore.shared.load(url) else { return }
+                guard let url, image == nil else { return }
+                guard let new = await ImageStore.shared.load(url) else {
+                    if !Task.isCancelled { failed = url }
+                    return
+                }
                 withAnimation(.easeOut(duration: 0.25)) { loaded = (url, new) }
             }
             .accessibilityHidden(true)

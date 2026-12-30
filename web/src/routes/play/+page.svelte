@@ -5,7 +5,7 @@
   import { page } from '$app/state';
   import { api, errorKey } from '#lib/client/api.ts';
   import { library } from '#lib/client/library.svelte.ts';
-  import { MAX_PLAYERS } from '#lib/constants.ts';
+  import { MAX_PLAYERS, REFILL_BELOW } from '#lib/constants.ts';
   import { getLocale, t } from '#lib/i18n/index.ts';
   import { defaultPreferences } from '#lib/preferences.ts';
   import { titleKey, type Decision, type Preferences, type ResultCard, type RoomOutcome } from '#lib/types.ts';
@@ -28,6 +28,8 @@
     preferences: Preferences[];
     roundId: string;
     cards: ResultCard[];
+    /** No more titles to deal. */
+    complete: boolean;
     position: number;
     decisions: Decision[];
     outcome: RoomOutcome | null;
@@ -52,6 +54,7 @@
       preferences: [],
       roundId: '',
       cards: [],
+      complete: false,
       position: 0,
       decisions: [],
       outcome: null,
@@ -96,19 +99,23 @@
     } else deal();
   }
 
+  const fetchCards = (dealt: ResultCard[]) =>
+    api.deck(
+      $state.snapshot(game.preferences),
+      { providers: library.providers, region: 'DE' },
+      [...library.hiddenKeys(), ...game.matched, ...dealt.map(titleKey)],
+      getLocale()
+    );
+
   async function deal() {
     game.stage = 'loading';
     try {
       const [cards] = await Promise.all([
-        api.deck(
-          $state.snapshot(game.preferences),
-          { providers: library.providers, region: 'DE' },
-          [...library.hiddenKeys(), ...game.matched],
-          getLocale()
-        ),
+        fetchCards([]),
         new Promise((resolve) => setTimeout(resolve, MIN_LOADING_MS))
       ]);
       game.cards = cards;
+      game.complete = false;
       game.position = 0;
       game.decisions = [];
       game.roundId = crypto.randomUUID();
@@ -120,13 +127,29 @@
     }
   }
 
+  let refill: Promise<void> | null = null;
+
+  /** Adds more titles, so the round goes on until there is a match. */
+  const dealMore = () => (refill ??= append().finally(() => (refill = null)));
+  async function append() {
+    const { roundId } = game;
+    try {
+      const cards = await fetchCards(game.cards);
+      if (game.roundId !== roundId) return;
+      game.cards.push(...cards);
+      game.complete = cards.length === 0;
+    } catch {
+      /* the next swipe tries again */
+    }
+  }
+
   function finish(kind: 'final' | 'close', items: ResultCard[]) {
     game.outcome = { kind, items };
     game.stage = 'result';
     library.addMatch({ roundId: game.roundId, source: 'local', kind, items: $state.snapshot(items) });
   }
 
-  function decide(card: ResultCard, decision: Decision) {
+  async function decide(card: ResultCard, decision: Decision) {
     if (decision === 'like') {
       game.matched.push(titleKey(card));
       return finish('final', [card]);
@@ -134,9 +157,17 @@
     library.hide(card, decision);
     game.decisions.push(decision);
     game.position += 1;
+    if (!game.complete && game.cards.length - game.position < REFILL_BELOW) {
+      const more = dealMore();
+      if (game.position >= game.cards.length) {
+        game.stage = 'loading';
+        await more;
+        game.stage = 'swipe';
+      }
+    }
     if (game.position >= game.cards.length) {
-      // `cards` is sorted by score: skipped titles beat ones already seen.
-      const open = game.cards.filter((_, i) => game.decisions[i] === 'skip');
+      // Skipped titles beat ones already seen.
+      const open = game.cards.filter((_, i) => game.decisions[i] === 'skip').sort((a, b) => b.matchScore - a.matchScore);
       if (open.length) finish('close', open.slice(0, 3));
       else {
         game.outcome = { kind: 'empty', items: [] };
