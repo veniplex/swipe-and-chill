@@ -1,0 +1,567 @@
+[
+  {
+    "id": 27205,
+    "type": "movie",
+    "name": "Inception",
+    "poster": "/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+    "backdrop": "/s3TBrRGB1iav7gFOCNx3H31MoES.jpg",
+    "genres": [
+      28,
+      878,
+      12
+    ],
+    "rating": 8.4,
+    "year": 2010,
+    "runtime": 148,
+    "de": "Ein Dieb stiehlt Geheimnisse aus Träumen und soll nun einen Gedanken einpflanzen.",
+    "en": "A thief who steals secrets from dreams is asked to plant an idea instead."
+  },
+  {
+    "id": 157336,
+    "type": "movie",
+    "name": "Interstellar",
+    "poster": "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+    "backdrop": "/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
+    "genres": [
+      12,
+      18,
+      878
+    ],
+    "rating": 8.4,
+    "year": 2014,
+    "runtime": 169,
+    "de": "Eine Crew reist durch ein Wurmloch, um der Menschheit eine neue Heimat zu suchen.",
+    "en": "A crew travels through a wormhole to find humanity a new home."
+  },
+  {
+    "id": 155,
+    "type": "movie",
+    "name": "The Dark Knight",
+    "poster": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+    "backdrop": "/nMKdUUepR0i5zn0y1T4CsSB5chy.jpg",
+    "genres": [
+      18,
+      28,
+      80,
+      53
+    ],
+    "rating": 8.5,
+    "year": 2008,
+    "runtime": 152,
+    "de": "Batman trifft in Gotham auf einen Gegner, der nur Chaos will.",
+    "en": "Batman faces an enemy in Gotham who only wants chaos."
+  },
+  {
+    "id": 603,
+    "type": "movie",
+    "name": "The Matrix",
+    "poster": "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+    "backdrop": "/fNG7i7RqMErkcqhohV2a6cV1Ehy.jpg",
+    "genres": [
+      28,
+      878
+    ],
+    "rating": 8.2,
+    "year": 1999,
+    "runtime": 136,
+    "de": "Ein Hacker erfährt, dass seine Welt eine Simulation ist.",
+    "en": "A hacker learns that his world is a simulation."
+  },
+  {
+    "id": 550,
+    "type": "movie",
+    "name": "Fight Club",
+    "poster": "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+    "backdrop": "/hZkgoQYus5vegHoetLkCJzb17zJ.jpg",
+    "genres": [
+      18
+    ],
+    "rating": 8.4,
+    "year": 1999,
+    "runtime": 139,
+    "de": "Zwei Männer gründen einen Club, dessen erste Regel jeder kennt.",
+    "en": "Two men start a club whose first rule everyone knows."
+  },
+  {
+    "id": 680,
+    "type": "movie",
+    "name": "Pulp Fiction",
+    "poster": "/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
+    "backdrop": "/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg",
+    "genres": [
+      53,
+      80
+    ],
+    "rating": 8.5,
+    "year": 1994,
+    "runtime": 154,
+    "de": "Gangster, ein Boxer und ein Koffer: drei Geschichten aus Los Angeles.",
+    "en": "Gangsters, a boxer and a briefcase: three stories from Los Angeles."
+  },
+  {
+    "id": 13,
+    "type": "movie",
+    "name": "Forrest Gump",
+    "poster": "/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg",
+    "backdrop": "/qdIMHd4sEfJSckfVJfKQvisL02a.jpg",
+    "genres": [
+      35,
+      18,
+      10749
+    ],
+    "rating": 8.5,
+    "year": 1994,
+    "runtime": 142,
+    "de": "Ein gutherziger Mann stolpert durch Jahrzehnte amerikanischer Geschichte.",
+    "en": "A kind-hearted man stumbles through decades of American history."
+  },
+  {
+    "id": 278,
+    "type": "movie",
+    "name": "The Shawshank Redemption",
+    "poster": "/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
+    "backdrop": "/kXfqcdQKsToO0OUXHcrrNCHDBzO.jpg",
+    "genres": [
+      18,
+      80
+    ],
+    "rating": 8.7,
+    "year": 1994,
+    "runtime": 142,
+    "de": "Zwei Häftlinge finden über Jahre hinweg Freundschaft und Hoffnung.",
+    "en": "Two inmates find friendship and hope over many years."
+  },
+  {
+    "id": 238,
+    "type": "movie",
+    "name": "The Godfather",
+    "poster": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+    "backdrop": "/tmU7GeKVybMWFButWEGl2M4GeiP.jpg",
+    "genres": [
+      18,
+      80
+    ],
+    "rating": 8.7,
+    "year": 1972,
+    "runtime": 175,
+    "de": "Der jüngste Sohn einer Mafiafamilie übernimmt gegen seinen Willen das Geschäft.",
+    "en": "The youngest son of a mafia family reluctantly takes over the business."
+  },
+  {
+    "id": 496243,
+    "type": "movie",
+    "name": "Parasite",
+    "poster": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+    "backdrop": "/TU9NIjwzjoKPwQHoHshkFcQUCG.jpg",
+    "genres": [
+      35,
+      53,
+      18
+    ],
+    "rating": 8.5,
+    "year": 2019,
+    "runtime": 133,
+    "de": "Eine arme Familie schleicht sich Stück für Stück in ein reiches Haus ein.",
+    "en": "A poor family works its way into a rich household, one by one."
+  },
+  {
+    "id": 129,
+    "type": "movie",
+    "name": "Spirited Away",
+    "poster": "/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+    "backdrop": null,
+    "genres": [
+      16,
+      10751,
+      14
+    ],
+    "rating": 8.5,
+    "year": 2001,
+    "runtime": 125,
+    "de": "Ein Mädchen landet in einer Geisterwelt und muss seine Eltern retten.",
+    "en": "A girl ends up in a spirit world and has to save her parents."
+  },
+  {
+    "id": 76341,
+    "type": "movie",
+    "name": "Mad Max: Fury Road",
+    "poster": "/hA2ple9q4qnwxp3hKVNhroipsir.jpg",
+    "backdrop": null,
+    "genres": [
+      28,
+      12,
+      878
+    ],
+    "rating": 7.6,
+    "year": 2015,
+    "runtime": 121,
+    "de": "Eine Verfolgungsjagd durch die Wüste, die fast nie anhält.",
+    "en": "A chase through the desert that hardly ever stops."
+  },
+  {
+    "id": 299534,
+    "type": "movie",
+    "name": "Avengers: Endgame",
+    "poster": "/or06FN3Dka5tukK1e9sl16pB3iy.jpg",
+    "backdrop": "/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+    "genres": [
+      12,
+      878,
+      28
+    ],
+    "rating": 8.2,
+    "year": 2019,
+    "runtime": 181,
+    "de": "Die übrigen Helden versuchen, das Unmögliche rückgängig zu machen.",
+    "en": "The remaining heroes try to undo the impossible."
+  },
+  {
+    "id": 324857,
+    "type": "movie",
+    "name": "Spider-Man: Into the Spider-Verse",
+    "poster": "/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
+    "backdrop": null,
+    "genres": [
+      16,
+      28,
+      12
+    ],
+    "rating": 8.4,
+    "year": 2018,
+    "runtime": 117,
+    "de": "Miles lernt, dass er nicht der einzige Spider-Man ist.",
+    "en": "Miles learns that he is not the only Spider-Man."
+  },
+  {
+    "id": 19995,
+    "type": "movie",
+    "name": "Avatar",
+    "poster": "/kyeqWdyUXW608qlYkRqosgbbJyK.jpg",
+    "backdrop": "/vL5LR6WdxWPjLPFRLe133jXWsh5.jpg",
+    "genres": [
+      28,
+      12,
+      14,
+      878
+    ],
+    "rating": 7.6,
+    "year": 2009,
+    "runtime": 162,
+    "de": "Ein Ex-Soldat verliebt sich in die Welt, die er ausspionieren soll.",
+    "en": "A former marine falls for the world he was sent to spy on."
+  },
+  {
+    "id": 671,
+    "type": "movie",
+    "name": "Harry Potter and the Philosopher's Stone",
+    "poster": "/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg",
+    "backdrop": "/hziiv14OpD73u9gAak4XDDfBKa2.jpg",
+    "genres": [
+      12,
+      14
+    ],
+    "rating": 7.9,
+    "year": 2001,
+    "runtime": 152,
+    "de": "Ein Junge erfährt an seinem elften Geburtstag, dass er ein Zauberer ist.",
+    "en": "A boy learns on his eleventh birthday that he is a wizard."
+  },
+  {
+    "id": 120,
+    "type": "movie",
+    "name": "The Lord of the Rings: The Fellowship of the Ring",
+    "poster": "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+    "backdrop": "/x2RS3uTcsJJ9IfjNPcgDmukoEcQ.jpg",
+    "genres": [
+      12,
+      14,
+      28
+    ],
+    "rating": 8.4,
+    "year": 2001,
+    "runtime": 179,
+    "de": "Neun Gefährten brechen auf, um einen Ring zu vernichten.",
+    "en": "Nine companions set out to destroy a ring."
+  },
+  {
+    "id": 372058,
+    "type": "movie",
+    "name": "Your Name.",
+    "poster": "/q719jXXEzOoYaps6babgKnONONX.jpg",
+    "backdrop": "/dIWwZW7dJJtqC6CgWzYkNVKIUm8.jpg",
+    "genres": [
+      16,
+      10749,
+      18
+    ],
+    "rating": 8.5,
+    "year": 2016,
+    "runtime": 106,
+    "de": "Zwei Jugendliche tauschen im Schlaf die Körper und suchen einander.",
+    "en": "Two teenagers swap bodies in their sleep and search for each other."
+  },
+  {
+    "id": 438631,
+    "type": "movie",
+    "name": "Dune",
+    "poster": "/d5NXSklXo0qyIYkgV94XAgMIckC.jpg",
+    "backdrop": "/jYEW5xZkZk2WTrdbMGAPFuBqbDc.jpg",
+    "genres": [
+      878,
+      12
+    ],
+    "rating": 7.8,
+    "year": 2021,
+    "runtime": 155,
+    "de": "Eine Adelsfamilie übernimmt den gefährlichsten Planeten des Imperiums.",
+    "en": "A noble family takes over the most dangerous planet in the empire."
+  },
+  {
+    "id": 872585,
+    "type": "movie",
+    "name": "Oppenheimer",
+    "poster": "/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+    "backdrop": "/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg",
+    "genres": [
+      18,
+      36
+    ],
+    "rating": 8.1,
+    "year": 2023,
+    "runtime": 181,
+    "de": "Die Geschichte des Physikers, der die Atombombe entwickelte.",
+    "en": "The story of the physicist who developed the atomic bomb."
+  },
+  {
+    "id": 346698,
+    "type": "movie",
+    "name": "Barbie",
+    "poster": "/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",
+    "backdrop": "/nHf61UzkfFno5X1ofIhugCPus2R.jpg",
+    "genres": [
+      35,
+      12
+    ],
+    "rating": 7.0,
+    "year": 2023,
+    "runtime": 114,
+    "de": "Barbie verlässt ihre perfekte Welt und lernt die echte kennen.",
+    "en": "Barbie leaves her perfect world and discovers the real one."
+  },
+  {
+    "id": 545611,
+    "type": "movie",
+    "name": "Everything Everywhere All at Once",
+    "poster": "/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",
+    "backdrop": "/ss0Os3uWJfQAENILHZUdX8Tt1OC.jpg",
+    "genres": [
+      28,
+      12,
+      878
+    ],
+    "rating": 7.8,
+    "year": 2022,
+    "runtime": 139,
+    "de": "Eine Waschsalonbesitzerin muss alle Versionen ihres Lebens retten.",
+    "en": "A laundromat owner has to save every version of her life."
+  },
+  {
+    "id": 354912,
+    "type": "movie",
+    "name": "Coco",
+    "poster": "/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg",
+    "backdrop": "/askg3SMvhqEl4OL52YuvdtY40Yb.jpg",
+    "genres": [
+      10751,
+      16,
+      10402,
+      12
+    ],
+    "rating": 8.2,
+    "year": 2017,
+    "runtime": 105,
+    "de": "Miguel reist ins Land der Toten, um seine Familie zu verstehen.",
+    "en": "Miguel travels to the Land of the Dead to understand his family."
+  },
+  {
+    "id": 862,
+    "type": "movie",
+    "name": "Toy Story",
+    "poster": "/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+    "backdrop": "/3Rfvhy1Nl6sSGJwyjb0QiZzZYlB.jpg",
+    "genres": [
+      16,
+      12,
+      10751,
+      35
+    ],
+    "rating": 8.0,
+    "year": 1995,
+    "runtime": 81,
+    "de": "Ein Cowboy bekommt Konkurrenz im Kinderzimmer.",
+    "en": "A cowboy doll faces competition in the kids’ room."
+  },
+  {
+    "id": 11,
+    "type": "movie",
+    "name": "Star Wars",
+    "poster": "/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg",
+    "backdrop": "/zqkmTXzjkAgXmEWLRsY4UpTWCeo.jpg",
+    "genres": [
+      12,
+      28,
+      878
+    ],
+    "rating": 8.2,
+    "year": 1977,
+    "runtime": 121,
+    "de": "Ein Farmerjunge schließt sich dem Widerstand gegen ein Imperium an.",
+    "en": "A farm boy joins the resistance against an empire."
+  },
+  {
+    "id": 1399,
+    "type": "tv",
+    "name": "Game of Thrones",
+    "poster": "/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+    "backdrop": "/2OMB0ynKlyIenMJWI2Dy9IWT4c.jpg",
+    "genres": [
+      10765,
+      18,
+      10759
+    ],
+    "rating": 8.5,
+    "year": 2011,
+    "runtime": 60,
+    "de": "Adelshäuser kämpfen um einen Thron, während im Norden etwas erwacht.",
+    "en": "Noble houses fight for a throne while something wakes in the north."
+  },
+  {
+    "id": 1396,
+    "type": "tv",
+    "name": "Breaking Bad",
+    "poster": "/ggFHVNu6YYI5L9pCfOacjizRGt.jpg",
+    "backdrop": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    "genres": [
+      18,
+      80
+    ],
+    "rating": 8.9,
+    "year": 2008,
+    "runtime": 47,
+    "de": "Ein Chemielehrer baut ein Drogenimperium auf.",
+    "en": "A chemistry teacher builds a drug empire."
+  },
+  {
+    "id": 66732,
+    "type": "tv",
+    "name": "Stranger Things",
+    "poster": "/49WJfeN0moxb9IPfGn8AIqMGskD.jpg",
+    "backdrop": "/56v2KjBlU4XaOv9rVYEQypROD7P.jpg",
+    "genres": [
+      18,
+      10765,
+      9648
+    ],
+    "rating": 8.6,
+    "year": 2016,
+    "runtime": 50,
+    "de": "In einer Kleinstadt verschwindet ein Junge, und ein seltsames Mädchen taucht auf.",
+    "en": "A boy vanishes in a small town and a strange girl appears."
+  },
+  {
+    "id": 94605,
+    "type": "tv",
+    "name": "Arcane",
+    "poster": "/fqldf2t8ztc9aiwn3k6mlX3tvRT.jpg",
+    "backdrop": "/rkB4LyZHo1NHXFEDHl9vSD9r1lI.jpg",
+    "genres": [
+      16,
+      10765,
+      10759,
+      9648
+    ],
+    "rating": 8.7,
+    "year": 2021,
+    "runtime": 41,
+    "de": "Zwei Schwestern landen auf verschiedenen Seiten eines Konflikts.",
+    "en": "Two sisters end up on opposite sides of a conflict."
+  },
+  {
+    "id": 100088,
+    "type": "tv",
+    "name": "The Last of Us",
+    "poster": "/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg",
+    "backdrop": "/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg",
+    "genres": [
+      18
+    ],
+    "rating": 8.6,
+    "year": 2023,
+    "runtime": 55,
+    "de": "Ein Schmuggler bringt ein Mädchen quer durch ein zerstörtes Land.",
+    "en": "A smuggler takes a girl across a ruined country."
+  },
+  {
+    "id": 82856,
+    "type": "tv",
+    "name": "The Mandalorian",
+    "poster": "/eU1i6eHXlzMOlEq0ku1Rzq7Y4wA.jpg",
+    "backdrop": "/9ijMGlJKqcslswWUzTEwScm82Gs.jpg",
+    "genres": [
+      10765,
+      10759,
+      18
+    ],
+    "rating": 8.4,
+    "year": 2019,
+    "runtime": 40,
+    "de": "Ein Kopfgeldjäger beschützt ein sehr kleines, sehr mächtiges Wesen.",
+    "en": "A bounty hunter protects a very small, very powerful being."
+  },
+  {
+    "id": 2316,
+    "type": "tv",
+    "name": "The Office",
+    "poster": "/qWnJzyZhyy74gjpSjIXWmuk0ifX.jpg",
+    "backdrop": "/vNpuAxGTl9HsUbHqam3E9CzqCvX.jpg",
+    "genres": [
+      35
+    ],
+    "rating": 8.6,
+    "year": 2005,
+    "runtime": 22,
+    "de": "Alltag in einer Papierfirma mit einem Chef, der geliebt werden will.",
+    "en": "Everyday life at a paper company whose boss wants to be loved."
+  },
+  {
+    "id": 97546,
+    "type": "tv",
+    "name": "Ted Lasso",
+    "poster": "/5fhZdwP1DVJ0FyVH6vrFdHwpXIn.jpg",
+    "backdrop": null,
+    "genres": [
+      35,
+      18
+    ],
+    "rating": 8.4,
+    "year": 2020,
+    "runtime": 35,
+    "de": "Ein Footballtrainer übernimmt ahnungslos einen englischen Fußballclub.",
+    "en": "A football coach takes over an English soccer club without a clue."
+  },
+  {
+    "id": 87108,
+    "type": "tv",
+    "name": "Chernobyl",
+    "poster": "/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg",
+    "backdrop": "/20eIP9o5ebArmu2HxJutaBjhLf4.jpg",
+    "genres": [
+      18
+    ],
+    "rating": 8.7,
+    "year": 2019,
+    "runtime": 65,
+    "de": "Fünf Folgen über die Reaktorkatastrophe und ihre Vertuschung.",
+    "en": "Five episodes about the reactor disaster and its cover-up."
+  }
+]

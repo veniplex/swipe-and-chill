@@ -1,96 +1,106 @@
 # Swipe&Chill
 
-Find a film or series everyone agrees on — fast, cinematic, and fun. One or
-several people answer a few quick preference questions, then swipe Tinder-style
-until there's a match.
+Find a film or series everyone agrees on. Everybody answers a few quick
+questions, then you swipe until there is a match: together on one device, or in
+a room where everyone swipes on their own, in the browser or in the iOS app.
 
-**Live:** https://swipeandchill.veniplex.dev
-
-Netflix × Tinder × Letterboxd — cleaner, faster, more playful.
-
-## Features
-
-- **Instant entry** on `/` — no landing page, no footer. Start a local game,
-  create a public room, or join by code.
-- **Local matcher** — set preferences per player, then one person swipes for the
-  group. Right = it's a match (ends the game), left = not tonight (hidden 24h),
-  hide button = already seen (hidden permanently).
-- **Public rooms** with Supabase Realtime — invite link + 6-char code, up to 6
-  players, host starts, everyone swipes the same deck in the same order. A title
-  everyone swipes right becomes the match; otherwise the top 3 by votes show as a
-  *close match*.
-- **Transparent MatchScore** (0–100) on every card from a pure, unit-tested
-  scoring engine (genre/mood/rating/popularity/notability/release/runtime fit).
-- **Preferences**: vibe/mood, media type, genres, runtime, release range slider,
-  content level, watch language, notability, rating, streaming providers (hard
-  filter), dealbreakers, and a chaos "surprise me" mode.
-- **Google sign-in** (optional) to save profile, providers, history, and hidden
-  titles. Guests work fully without an account.
-- **DE / EN** i18n, cinematic dark UI, reduced-motion support, lazy posters.
-
-## Tech stack
-
-SvelteKit 2 · Svelte 5 (runes) · TailwindCSS v4 · TypeScript · Supabase
-(Auth + Postgres + Realtime) · TMDB · Vercel (adapter + Analytics + Speed
-Insights).
-
-All TMDB requests run server-side — secrets never reach the client.
-
-## Getting started
-
-```bash
-npm install
-cp .env.example .env   # fill in Supabase + TMDB credentials
-npm run dev
-```
-
-The local matcher works as soon as TMDB credentials are set. Rooms and sign-in
-additionally need Supabase configured.
-
-### Scripts
-
-| Command | Description |
+| Folder | What |
 | --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build (Vercel adapter) |
-| `npm run check` | Type-check with `svelte-check` |
-| `npm run test` | Run the matching unit tests (Vitest) |
+| [`web/`](./web) | Web app and the API both apps use (SvelteKit, Vercel) |
+| [`ios/`](./ios) | iPhone and iPad app (SwiftUI, iOS 26+) |
+| [`firebase/`](./firebase) | Database rules and local emulators for both |
 
-## Environment variables
+[`PRODUCT.md`](./PRODUCT.md) and [`DESIGN.md`](./DESIGN.md) describe what the
+product is and how it looks.
 
-See [`.env.example`](./.env.example). TMDB keys and the Supabase **secret key**
-(`SUPABASE_SECRET_KEY`, the modern `sb_secret_…` key from Dashboard → Project
-Settings → API Keys → Secret keys) are **server-only**; only `PUBLIC_*` values
-reach the browser. The legacy `SUPABASE_SERVICE_ROLE_KEY` is still accepted as a
-fallback. Rooms and any server-side writes on behalf of guests need this key set
-in **all** Vercel environments (Production, Preview, Development).
+## How it fits together
 
-## Supabase
+- **One account.** Both apps sign in to the same Firebase project with Google or
+  GitHub. Matches, streaming services, seen and skipped titles live in Firestore
+  under `users/{uid}`, readable only by their owner. What a guest collected moves
+  into the account on the first sign-in. Playing never requires an account.
+- **One API.** TMDB requests, matching and rooms run in `web/src/routes/api`. The
+  iOS app calls the same endpoints, so a room can mix browsers and iPhones.
+- **Rooms.** A room is one Firestore document that only the server can read or
+  write. After every change the server touches `pings/{code}`; clients listen to
+  that, then fetch the state, and poll as a fallback.
+- **Matching.** `web/src/lib/matching` is a pure, unit-tested scoring engine.
 
-Apply the single consolidated migration on a fresh database:
+## Run it locally
+
+You need Node 22.17+, Java 25+ for the Firebase emulators, and Xcode 26+ for the
+iOS app.
 
 ```bash
-supabase db push   # or paste supabase/migrations/0001_init.sql into the SQL editor
+cd web
+npm install
+cp .env.example .env        # works as it is, add a TMDB token
+npm run dev:firebase        # sign-in and database, http://127.0.0.1:4000
+npm run dev                 # in a second terminal: http://localhost:5173
 ```
 
-`0001_init.sql` creates the schema + indexes, triggers (auto profile on signup,
-expiry cleanup), Row Level Security policies, **and the table GRANTs** the API
-roles need. The GRANTs are essential — without them every request fails with
-`permission denied for table …` (a privilege error, not RLS) for both the
-service-role/secret key and authenticated users.
+No TMDB token yet? Run `npm run dev:tmdb-stub` next to it and set
+`TMDB_API_BASE` as described in `.env.example`. It serves a few sample titles.
 
-Rooms expire after 24h — schedule `select public.cleanup_expired();` via pg_cron.
-Configure Google as an auth provider and add `<site>/auth/callback` as a redirect
-URL.
+Everything listens on this computer only. The emulators know no real Google or
+GitHub accounts: choose or invent a test account when signing in. Their data is
+gone when they stop.
 
-## PWA & icons
+For iOS, open `ios/SwipeAndChill.xcodeproj` and run the `SwipeAndChill` scheme in
+a simulator. The Debug configuration talks to the local servers above. A real
+iPhone cannot reach them; use the Release configuration with the live site there.
 
-The app is installable (`static/manifest.webmanifest` + `src/service-worker.ts`).
-Regenerate the icon set with `node scripts/gen-icons.mjs`.
+| Check | Command |
+| --- | --- |
+| Web types | `npm run check` in `web/` |
+| Web tests | `npm test` in `web/` |
+| iOS tests | ⌘U in Xcode |
 
-## Matching engine
+## Go live
 
-The scoring logic lives in [`src/lib/matching`](./src/lib/matching)
-(`aggregate.ts`, `score.ts`, `filters.ts`) — pure and deterministic, covered by
-`matching.spec.ts`. Result building (TMDB queries + filtering + scoring) is
-server-only in `src/lib/server/matching/build.ts`.
+**Firebase** ([console](https://console.firebase.google.com))
+
+1. Create a project and a Firestore database (production mode). Deploy the rules
+   from `firebase/`:
+   `npx firebase-tools@16 deploy --only firestore --project <project-id>`
+2. Authentication → Sign-in method: enable Google and GitHub. GitHub needs an
+   [OAuth app](https://github.com/settings/developers) with the callback URL
+   `https://<site>/__/auth/handler`.
+3. Google Cloud console → APIs & Services → Credentials → the *Web client* made
+   by Firebase: add `https://<site>` as a JavaScript origin and
+   `https://<site>/__/auth/handler` as a redirect URI.
+4. Authentication → Settings → Authorized domains: add `<site>`.
+5. Project settings → Your apps: add a web app, and an iOS app with the bundle ID
+   `dev.veniplex.swipeandchill`.
+6. Project settings → Service accounts: generate a private key for the server.
+
+`<site>` is `swipeandchill.veniplex.dev`. Sign-in runs under that address on the
+website and in the app; `web/src/hooks.server.ts` passes it on to Firebase.
+
+**Vercel**
+
+Set the project's Root Directory to `web` and add the variables from
+[`web/.env.example`](./web/.env.example), without `PUBLIC_FIREBASE_EMULATOR`.
+`PUBLIC_FIREBASE_AUTH_DOMAIN` is `<site>`, `FIREBASE_SERVICE_ACCOUNT` the content
+of the key file. The key and the TMDB token stay on the server; only `PUBLIC_*`
+values reach the browser.
+
+**App Store**
+
+1. Create `ios/Config/Release.local.xcconfig` (not in git) with
+   `DEVELOPMENT_TEAM` and the Firebase values listed in `Release.xcconfig`. The
+   Google button appears once `GOOGLE_REVERSED_CLIENT_ID` is set.
+2. Archive in Xcode.
+3. App Review guideline 4.8 asks apps with Google or GitHub sign-in for an
+   equivalent such as Sign in with Apple. That is not built yet and needs a paid
+   developer account.
+
+Invite links open the website. To have them open the app directly, the site needs
+an `apple-app-site-association` file with your team ID and the app the matching
+Associated Domains entitlement.
+
+## Data
+
+Titles and images come from [TMDB](https://www.themoviedb.org), streaming
+availability from JustWatch. This product uses the TMDB API but is not endorsed
+or certified by TMDB.

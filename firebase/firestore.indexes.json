@@ -1,0 +1,12 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "users", "fieldPath": "seen", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "skipped", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "preferences", "indexes": [] },
+    { "collectionGroup": "matches", "fieldPath": "items", "indexes": [] },
+    { "collectionGroup": "rooms", "fieldPath": "players", "indexes": [] },
+    { "collectionGroup": "rooms", "fieldPath": "round", "indexes": [] },
+    { "collectionGroup": "rooms", "fieldPath": "matched", "indexes": [] }
+  ]
+}

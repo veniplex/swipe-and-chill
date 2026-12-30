@@ -1,0 +1,11 @@
+// The local stack: `npm run dev` and `npm run dev:firebase` in web/.
+#include "Shared.xcconfig"
+// `$()` keeps the double slash from starting a comment.
+API_BASE_URL = http:/$()/localhost:5173
+// The emulators accept any key.
+FIREBASE_EMULATOR = YES
+FIREBASE_API_KEY = demo
+FIREBASE_PROJECT_ID = demo-swipeandchill
+FIREBASE_APP_ID = 1:1234567890:ios:0123456789abcdef
+// Own values, e.g. DEVELOPMENT_TEAM or this Mac's address for a real iPhone.
+#include? "Debug.local.xcconfig"

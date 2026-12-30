@@ -1,11 +1,27 @@
+# Web (SvelteKit)
 node_modules
-/build
-/.svelte-kit
-/package
+/web/build
+/web/.svelte-kit
+/web/package
 .env
 .env.*
 !.env.example
 .vercel
-.DS_Store
 vite.config.ts.timestamp-*
+
+# iOS (Xcode)
+xcuserdata/
+DerivedData/
+/ios/build/
+/ios/Config/*.local.xcconfig
+
+# Firebase CLI
+.firebase/
+.firebaserc
+*-debug.log
+*service-account*.json
+*adminsdk*.json
+GoogleService-Info.plist
+
+.DS_Store
 .claude/worktrees/
