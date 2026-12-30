@@ -19,8 +19,6 @@ This ends that. Everybody answers a few quick questions, then you swipe until th
 
 ## How a movie night goes
 
-<img src="docs/images/swipe.webp" alt="One film is swiped away, one is marked as seen, the third one is a match" width="250" align="right">
-
 1. **Say who is watching.** One to six people, and the streaming services you pay for.
 2. **Say what you are in the mood for.** Funny, dark, cozy, brain off. Three short steps, and you can skip all of them.
 3. **Swipe.** Right is *I'm in*, left is *Not tonight*, up is *Seen it*. Tap a card for the trailer and where to watch it.
@@ -28,7 +26,7 @@ This ends that. Everybody answers a few quick questions, then you swipe until th
 
 Nobody agrees on anything? Then you get the three titles that came closest. That is still better than the menu of your streaming service.
 
-<br clear="right">
+<p align="center"><img src="docs/images/swipe.webp" alt="One film is swiped away, one is marked as seen, the third one is a match" width="250"></p>
 
 ## Things it does
 
