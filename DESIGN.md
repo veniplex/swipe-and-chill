@@ -155,6 +155,9 @@ Every choice is a native control or carries `aria-pressed`. Moods are tiles with
 ### Dialogs (`Dialog.svelte`)
 A native `<dialog>`: a sheet from the bottom on phones, centered on larger screens.
 
+### Logo (`web/static/logo.svg`)
+A swipe card in Ink with Flush sunglasses, the next card behind it. It stands on Void or without a background, and always keeps its colors and its tilt. `node scripts/gen-icons.mjs` makes the icons of both apps from this one file.
+
 ### Icons
 Lucide on the web, SF Symbols on iOS. No emoji.
 

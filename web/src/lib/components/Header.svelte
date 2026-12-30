@@ -12,7 +12,10 @@
 
 <header class="sticky top-0 z-40 bg-void/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
   <div class="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4 sm:px-6">
-    <a href="/" class="mr-auto text-lg font-extrabold tracking-tight">Swipe<span class="text-flush">&amp;</span>Chill</a>
+    <a href="/" aria-label="Swipe&Chill" class="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight">
+      <img src="/logo.svg" alt="" class="size-9" />
+      <span class="hidden sm:inline">Swipe<span class="text-flush">&amp;</span>Chill</span>
+    </a>
     <nav class="flex gap-1">
       {#each links as { href, label, icon: Icon } (href)}
         {const active = $derived(page.url.pathname === href)}
