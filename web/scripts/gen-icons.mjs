@@ -11,6 +11,7 @@ const VOID = '#07070b';
 const IOS_ASSETS = '../ios/SwipeAndChill/Resources/AppIcon.icon/Assets';
 
 const logo = readFileSync('static/logo.svg', 'utf8');
+writeFileSync('../ios/SwipeAndChill/Resources/Assets.xcassets/Logo.imageset/Logo.svg', logo);
 const layers = Object.fromEntries(
   [...logo.matchAll(/^  <g id="(\w+)">(.*?)<\/g>$/gms)].map(([, id, shapes]) => [id, shapes])
 );

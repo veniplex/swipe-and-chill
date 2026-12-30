@@ -631,6 +631,16 @@
         }
       }
     },
+    "How are you playing?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie spielt ihr?"
+          }
+        }
+      }
+    },
     "Included with": {
       "localizations": {
         "de": {
@@ -961,6 +971,26 @@
         }
       }
     },
+    "On this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät"
+          }
+        }
+      }
+    },
+    "One device for everyone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gerät für alle"
+          }
+        }
+      }
+    },
     "Over 2 h": {
       "localizations": {
         "de": {
@@ -1027,16 +1057,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spielen"
-          }
-        }
-      }
-    },
-    "Play on this device": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf diesem Gerät spielen"
           }
         }
       }
@@ -1640,6 +1660,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wer schaut mit?"
+          }
+        }
+      }
+    },
+    "With a code from friends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Code von Freunden"
           }
         }
       }

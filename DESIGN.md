@@ -193,6 +193,7 @@ The app should feel like it came with the phone. The brand shows in the posters,
 - **System first.** `TabView`, `NavigationStack`, `List`, `Form`, sheets and menus with their default look. The system font instead of Inter.
 - **Liquid Glass belongs to the controls**, never to content: the tab bar, toolbars, `.glassProminent` for the one main action of a screen, `.glass` for the others. Cards and rows stay opaque.
 - **Light and dark.** The app follows the system. Colors in the asset catalog have a darker variant for light mode, so accents stay readable on white. Swipe cards are dark in both.
+- **Home.** Posters over the whole screen, veiled behind the logo, the name and two buttons in the center. "Play" asks in a sheet whether it is one device or a room.
 - **Large text.** Reading screens grow without limit. The card, the deck's buttons and the result stop at a size that still fits; the detail sheet has everything in full size. Very large text replaces the poster wall with a plain background.
 - **VoiceOver.** The top card is one element with an action for each outcome. The wall is hidden, room codes are spelled out.
 - **Motion and touch.** Springs for the card, haptics when an outcome locks in and on a match. Reduce Motion stops the drifting wall and the flying cards.
