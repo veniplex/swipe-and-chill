@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A small deck being shuffled.
 struct LoadingDeck: View {
-    var text: LocalizedStringKey = "Shuffling your cards …"
+    var text: LocalizedStringKey = "Shuffling the cards …"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

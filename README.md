@@ -39,7 +39,7 @@ Nobody agrees on anything? Then you get the three titles that came closest. That
 - **A match score for the whole group.** Genres, mood, rating, length and age of a film count, for everybody. Blame the math, not each other.
 - **Dealbreakers.** No horror means no horror.
 - **No wrong swipes.** There is an undo button, and *Not tonight* is over after a day.
-- **Surprise us.** No questions, just cards. For the truly exhausted.
+- **Random round.** No questions, just cards. For the truly exhausted.
 - **A list of your matches**, for the next time somebody asks what that one film was called.
 
 In English and German. The films in the pictures are made up. Sadly, also *Cat Burglar*.

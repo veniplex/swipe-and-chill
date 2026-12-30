@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ is our Swipe&Chill match": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ist unser Swipe&Chill Match"
-          }
-        }
-      }
-    },
     "%lld min": {
       "localizations": {
         "de": {
@@ -191,6 +181,16 @@
         }
       }
     },
+    "Alone or together": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allein oder zusammen"
+          }
+        }
+      }
+    },
     "Animation": {
       "localizations": {
         "de": {
@@ -227,6 +227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch Wünsche?"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
           }
         }
       }
@@ -287,6 +297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wünsche anpassen"
+          }
+        }
+      }
+    },
+    "Choose how to play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie wird gespielt?"
           }
         }
       }
@@ -421,6 +441,16 @@
         }
       }
     },
+    "Dark mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
+          }
+        }
+      }
+    },
     "Date night": {
       "localizations": {
         "de": {
@@ -541,16 +571,6 @@
         }
       }
     },
-    "Find something everyone’s into tonight.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Findet heute Abend etwas, das allen gefällt."
-          }
-        }
-      }
-    },
     "Format": {
       "localizations": {
         "de": {
@@ -631,16 +651,6 @@
         }
       }
     },
-    "How are you playing?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wie spielt ihr?"
-          }
-        }
-      }
-    },
     "Included with": {
       "localizations": {
         "de": {
@@ -666,7 +676,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist euer Match!"
+            "value": "Es ist ein Match!"
           }
         }
       }
@@ -751,6 +761,16 @@
         }
       }
     },
+    "Light mode": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
+          }
+        }
+      }
+    },
     "Mainstream": {
       "localizations": {
         "de": {
@@ -767,6 +787,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matches"
+          }
+        }
+      }
+    },
+    "Matches show up here after the first round.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der ersten Runde stehen die Matches hier."
           }
         }
       }
@@ -797,6 +827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filmlänge"
+          }
+        }
+      }
+    },
+    "Movies and series for tonight.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filme und Serien für heute Abend."
           }
         }
       }
@@ -881,22 +921,22 @@
         }
       }
     },
-    "No title fits everyone’s wishes. Loosen the filters a little.": {
+    "No title fits all wishes. Try fewer filters.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Titel passt zu allen Wünschen. Lockert die Filter ein wenig."
+            "value": "Kein Titel passt zu allen Wünschen. Mit weniger Filtern klappt es eher."
           }
         }
       }
     },
-    "No title won everyone over. These came closest.": {
+    "No title was a full match. These came closest.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Titel hat alle überzeugt. Diese kommen am nächsten."
+            "value": "Kein Titel hat ganz überzeugt. Diese kommen am nächsten."
           }
         }
       }
@@ -981,16 +1021,6 @@
         }
       }
     },
-    "One device for everyone": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Gerät für alle"
-          }
-        }
-      }
-    },
     "Over 2 h": {
       "localizations": {
         "de": {
@@ -1046,7 +1076,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Auswahl zeigen wir alles."
+            "value": "Ohne Auswahl wird alles gezeigt."
           }
         }
       }
@@ -1067,6 +1097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bekanntheit"
+          }
+        }
+      }
+    },
+    "Random round": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zufallsrunde"
           }
         }
       }
@@ -1241,12 +1281,12 @@
         }
       }
     },
-    "Shuffling your cards …": {
+    "Shuffling the cards …": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wir mischen eure Karten …"
+            "value": "Karten werden gemischt …"
           }
         }
       }
@@ -1341,16 +1381,6 @@
         }
       }
     },
-    "Surprise us": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Überrasch uns"
-          }
-        }
-      }
-    },
     "Swipe with me! Room code %@": {
       "localizations": {
         "de": {
@@ -1363,6 +1393,26 @@
     },
     "Swipe%@Chill": {
       "shouldTranslate": false
+    },
+    "Swipe&Chill match: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe&Chill Match: %@"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        }
+      }
     },
     "That didn’t work": {
       "localizations": {
@@ -1659,7 +1709,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wer schaut mit?"
+            "value": "Wer schaut?"
           }
         }
       }
@@ -1700,26 +1750,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Name"
-          }
-        }
-      }
-    },
-    "Your picks show up here after the first round.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach eurer ersten Runde stehen die Treffer hier."
-          }
-        }
-      }
-    },
-    "Your streaming services": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eure Streamingdienste"
           }
         }
       }

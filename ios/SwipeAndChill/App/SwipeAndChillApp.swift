@@ -5,6 +5,7 @@ struct SwipeAndChillApp: App {
     @State private var library: Library
     @State private var account: Account
     @State private var router = Router()
+    @State private var display = Display()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -19,6 +20,9 @@ struct SwipeAndChillApp: App {
                 .environment(library)
                 .environment(account)
                 .environment(router)
+                .environment(display)
+                .environment(\.locale, display.locale)
+                .preferredColorScheme(display.theme.colorScheme)
                 .task { await account.observe() }
                 .onOpenURL { url in
                     if !Account.handle(url) { router.open(url) }

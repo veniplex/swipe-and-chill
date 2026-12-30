@@ -1,6 +1,6 @@
 /** All user-facing text. Both languages must have the same keys. */
 const de = {
-  'app.tagline': 'Findet heute Abend etwas, das allen gefällt.',
+  'app.tagline': 'Filme und Serien für heute Abend.',
   'common.back': 'Zurück',
   'common.next': 'Weiter',
   'common.close': 'Schließen',
@@ -17,7 +17,7 @@ const de = {
   'nav.language': 'Sprache: Deutsch. Zu Englisch wechseln',
 
   'home.local': 'Auf diesem Gerät spielen',
-  'home.surprise': 'Überrasch uns',
+  'home.surprise': 'Zufallsrunde',
   'home.friends': 'Jeder auf dem eigenen Gerät',
   'home.create': 'Raum erstellen',
   'home.join': 'Beitreten',
@@ -25,13 +25,13 @@ const de = {
   'home.rejoin': 'Zurück in Raum {code}',
   'home.rejoin.dismiss': 'Raum vergessen',
 
-  'setup.title': 'Wer schaut mit?',
+  'setup.title': 'Wer schaut?',
   'setup.players.one': '1 Person',
   'setup.players': '{n} Personen',
   'setup.fewer': 'Eine Person weniger',
   'setup.more': 'Eine Person mehr',
-  'setup.providers': 'Eure Streamingdienste',
-  'setup.providers.hint': 'Ohne Auswahl zeigen wir alles.',
+  'setup.providers': 'Streamingdienste',
+  'setup.providers.hint': 'Ohne Auswahl wird alles gezeigt.',
   'setup.providers.error': 'Streamingdienste konnten nicht geladen werden.',
 
   'turn.title': 'Person {n} ist dran',
@@ -69,7 +69,7 @@ const de = {
   'pref.dealbreakers': 'Auf keinen Fall',
   'pref.finish': 'Los geht’s',
 
-  'loading.title': 'Wir mischen eure Karten …',
+  'loading.title': 'Karten werden gemischt …',
 
   'swipe.like': 'Passt',
   'swipe.skip': 'Heute nicht',
@@ -90,13 +90,13 @@ const de = {
   'detail.tmdb': 'Auf TMDB ansehen',
   'detail.error': 'Details konnten nicht geladen werden.',
 
-  'result.final': 'Das ist euer Match!',
+  'result.final': 'Es ist ein Match!',
   'result.close': 'Knapp dran!',
-  'result.close.hint': 'Kein Titel hat alle überzeugt. Diese drei kommen am nächsten.',
+  'result.close.hint': 'Kein Titel hat ganz überzeugt. Diese drei kommen am nächsten.',
   'result.empty': 'Nichts gefunden',
-  'result.empty.hint': 'Kein Titel passt zu allen Wünschen. Lockert die Filter ein wenig.',
+  'result.empty.hint': 'Kein Titel passt zu allen Wünschen. Mit weniger Filtern klappt es eher.',
   'result.share': 'Teilen',
-  'result.share.text': '{title} ist unser Swipe&Chill Match',
+  'result.share.text': 'Swipe&Chill Match: {title}',
   'result.again': 'Noch eine Runde',
   'result.adjust': 'Wünsche anpassen',
 
@@ -120,7 +120,7 @@ const de = {
 
   'matches.title': 'Matches',
   'matches.empty': 'Noch keine Matches',
-  'matches.empty.hint': 'Nach eurer ersten Runde stehen die Treffer hier.',
+  'matches.empty.hint': 'Nach der ersten Runde stehen die Matches hier.',
   'matches.close': 'Knapp dran',
   'matches.room': 'Raum',
   'matches.remove': 'Match vom {date} entfernen',
@@ -166,13 +166,13 @@ const de = {
   'error.tmdb_unavailable': 'Die Filmdatenbank antwortet gerade nicht.',
 
   'share.subtitle': 'Ein Swipe&Chill Match',
-  'share.cta': 'Findet euren Film'
+  'share.cta': 'Jetzt einen Film finden'
 };
 
 export type TranslationKey = keyof typeof de;
 
 const en: Record<TranslationKey, string> = {
-  'app.tagline': 'Find something everyone’s into tonight.',
+  'app.tagline': 'Movies and series for tonight.',
   'common.back': 'Back',
   'common.next': 'Next',
   'common.close': 'Close',
@@ -189,7 +189,7 @@ const en: Record<TranslationKey, string> = {
   'nav.language': 'Language: English. Switch to German',
 
   'home.local': 'Play on this device',
-  'home.surprise': 'Surprise us',
+  'home.surprise': 'Random round',
   'home.friends': 'Everyone on their own device',
   'home.create': 'Create a room',
   'home.join': 'Join',
@@ -202,7 +202,7 @@ const en: Record<TranslationKey, string> = {
   'setup.players': '{n} people',
   'setup.fewer': 'One person fewer',
   'setup.more': 'One person more',
-  'setup.providers': 'Your streaming services',
+  'setup.providers': 'Streaming services',
   'setup.providers.hint': 'Pick none to see everything.',
   'setup.providers.error': 'Couldn’t load the streaming services.',
 
@@ -241,7 +241,7 @@ const en: Record<TranslationKey, string> = {
   'pref.dealbreakers': 'Absolutely not',
   'pref.finish': 'Let’s go',
 
-  'loading.title': 'Shuffling your cards …',
+  'loading.title': 'Shuffling the cards …',
 
   'swipe.like': 'I’m in',
   'swipe.skip': 'Not tonight',
@@ -264,11 +264,11 @@ const en: Record<TranslationKey, string> = {
 
   'result.final': 'It’s a match!',
   'result.close': 'So close!',
-  'result.close.hint': 'No title won everyone over. These three came closest.',
+  'result.close.hint': 'No title was a full match. These three came closest.',
   'result.empty': 'Nothing found',
-  'result.empty.hint': 'No title fits everyone’s wishes. Loosen the filters a little.',
+  'result.empty.hint': 'No title fits all wishes. Try fewer filters.',
   'result.share': 'Share',
-  'result.share.text': '{title} is our Swipe&Chill match',
+  'result.share.text': 'Swipe&Chill match: {title}',
   'result.again': 'Another round',
   'result.adjust': 'Change preferences',
 
@@ -292,7 +292,7 @@ const en: Record<TranslationKey, string> = {
 
   'matches.title': 'Matches',
   'matches.empty': 'No matches yet',
-  'matches.empty.hint': 'Your picks show up here after the first round.',
+  'matches.empty.hint': 'Matches show up here after the first round.',
   'matches.close': 'So close',
   'matches.room': 'Room',
   'matches.remove': 'Remove match from {date}',
@@ -338,7 +338,7 @@ const en: Record<TranslationKey, string> = {
   'error.tmdb_unavailable': 'The movie database isn’t responding right now.',
 
   'share.subtitle': 'A Swipe&Chill match',
-  'share.cta': 'Find your movie'
+  'share.cta': 'Find a movie'
 };
 
 export const dictionaries = { de, en };

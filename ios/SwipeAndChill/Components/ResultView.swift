@@ -19,7 +19,7 @@ struct ResultView<Actions: View>: View {
                 ContentUnavailableView {
                     Label("Nothing found", systemImage: "magnifyingglass")
                 } description: {
-                    Text("No title fits everyone’s wishes. Loosen the filters a little.")
+                    Text("No title fits all wishes. Try fewer filters.")
                 } actions: {
                     actions
                 }
@@ -49,7 +49,7 @@ struct ResultView<Actions: View>: View {
             VStack(spacing: 10) {
                 Button("Where to watch") { detail = TitlePreview(card, showScore: showScore) }.primaryAction()
                 HStack(spacing: 10) {
-                    ShareLink(item: card.shareURL, message: Text("\(card.title) is our Swipe&Chill match"))
+                    ShareLink(item: card.shareURL, message: Text("Swipe&Chill match: \(card.title)"))
                         .labelStyle(.titleOnly).secondaryAction()
                     actions
                 }
@@ -75,7 +75,7 @@ struct ResultView<Actions: View>: View {
             } header: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("So close!").font(.largeTitle.bold()).foregroundStyle(Color.primary)
-                    Text("No title won everyone over. These came closest.").font(.body).foregroundStyle(Color.secondary)
+                    Text("No title was a full match. These came closest.").font(.body).foregroundStyle(Color.secondary)
                 }
                 .textCase(nil)
                 .padding(.bottom, 12)

@@ -189,7 +189,7 @@ private struct LobbyView: View {
                 Section {
                     ProviderRows()
                 } header: {
-                    Text("Your streaming services")
+                    Text("Streaming services")
                 } footer: {
                     Text("Pick none to see everything.")
                 }

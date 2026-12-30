@@ -72,7 +72,7 @@ struct HomeView: View {
                 .accessibilityLabel(Text(verbatim: "Swipe&Chill"))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
-            Text("Find something everyone’s into tonight.")
+            Text("Movies and series for tonight.")
                 .font(.callout).foregroundStyle(.primary.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .padding(.top, 8).padding(.bottom, 32)
@@ -80,7 +80,7 @@ struct HomeView: View {
             GlassEffectContainer(spacing: 10) {
                 VStack(spacing: 10) {
                     Button("Play") { isStarting = true }.primaryAction().disabled(isCreating)
-                    Button("Surprise us", systemImage: "dice") { router.cover = .game(surprise: true) }.secondaryAction()
+                    Button("Random round", systemImage: "dice") { router.cover = .game(surprise: true) }.secondaryAction()
                 }
             }
             .frame(maxWidth: 280)
@@ -127,14 +127,14 @@ private struct StartView: View {
     var body: some View {
         NavigationStack {
             List {
-                row("On this device", detail: "One device for everyone", symbol: "iphone", .thisDevice)
+                row("On this device", detail: "Alone or together", symbol: "iphone", .thisDevice)
                 row("Create a room", detail: "Everyone on their own device", symbol: "plus", .create)
                 row("Join a room", detail: "With a code from friends", symbol: "person.2", .join)
                 if let lastRoom {
                     Button("Back to room \(lastRoom)", systemImage: "arrow.uturn.backward") { choose(.rejoin(lastRoom)) }
                 }
             }
-            .navigationTitle("How are you playing?")
+            .navigationTitle("Choose how to play")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }

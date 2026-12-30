@@ -3,13 +3,14 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(Account.self) private var account
     @Environment(Library.self) private var library
-    @Environment(\.openURL) private var openURL
+    @Environment(Display.self) private var display
     @State private var isSigningIn = false
     @State private var isDeleting = false
     @State private var isBusy = false
     @State private var alert: String?
 
     var body: some View {
+        @Bindable var display = display
         NavigationStack {
             Form {
                 if Account.isAvailable { accountSection }
@@ -31,10 +32,17 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
-                        LabeledContent { Text(languageName) } label: {
-                            Label { Text("Language").foregroundStyle(Color.primary) } icon: { Image(systemName: "globe") }
-                        }
+                    Picker(selection: $display.theme) {
+                        ForEach(Display.Theme.allCases, id: \.self) { Text($0.label) }
+                    } label: {
+                        Label("Appearance", systemImage: "circle.lefthalf.filled")
+                    }
+                    Picker(selection: $display.language) {
+                        Text("System").tag(String?.none)
+                        Text(verbatim: "Deutsch").tag(String?("de"))
+                        Text(verbatim: "English").tag(String?("en"))
+                    } label: {
+                        Label("Language", systemImage: "globe")
                     }
                 }
                 Section {
@@ -51,10 +59,6 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $isSigningIn) { SignInView() }
         .errorAlert($alert)
-    }
-
-    private var languageName: String {
-        Locale.current.localizedString(forLanguageCode: AppConfig.language) ?? AppConfig.language
     }
 
     @ViewBuilder private var accountSection: some View {

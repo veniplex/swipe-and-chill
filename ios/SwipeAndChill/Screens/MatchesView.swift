@@ -29,7 +29,7 @@ struct MatchesView: View {
                 if library.data.matches.isEmpty {
                     ContentUnavailableView(
                         "No matches yet", systemImage: "heart",
-                        description: Text("Your picks show up here after the first round.")
+                        description: Text("Matches show up here after the first round.")
                     )
                 }
             }
