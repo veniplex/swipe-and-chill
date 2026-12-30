@@ -25,3 +25,9 @@ GoogleService-Info.plist
 
 .DS_Store
 .claude/worktrees/
+
+# Agent skills are installed per person, not part of the project
+/.agents/
+/.claude/skills/
+/.impeccable/
+/skills-lock.json
